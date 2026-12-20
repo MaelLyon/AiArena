@@ -1,0 +1,19 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+replays/
+
+arena.db*
+
+node_modules/
+src/AiArena.Server/wwwroot/
+
+deploy/.env
+backups/
+
+# Built web outputs and the packaged Twitch extension
+web/dist/
+web/dist-extension/
+web/*.zip

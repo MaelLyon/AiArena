@@ -1,0 +1,16 @@
+# Local PostgreSQL for the arena. Start: docker compose up -d
+# Then run the orchestrator with:
+#   --Database:Provider postgres --ConnectionStrings:Arena "Host=localhost;Database=arena;Username=arena;Password=arena"
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: arena
+      POSTGRES_USER: arena
+      POSTGRES_PASSWORD: arena   # local development only
+    ports:
+      - "5432:5432"
+    volumes:
+      - arena-data:/var/lib/postgresql/data
+volumes:
+  arena-data:

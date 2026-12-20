@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/node_modules/
+src/AiArena.Server/wwwroot/
+replays/
+publish/
+*.db
+*.db-*
+.claude/
+.vs/

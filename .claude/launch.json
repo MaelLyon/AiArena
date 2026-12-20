@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "arena-server",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "src/AiArena.Server/bin/Debug/net10.0/AiArena.Server.dll",
+        "--ConnectionStrings:Arena",
+        "Data Source=C:/Users/MAEL~1.PIL/AppData/Local/Temp/arena-ui.db",
+        "--Broadcast:Speed",
+        "3",
+        "--Broadcast:PauseBetweenMatches",
+        "00:00:08"
+      ],
+      "port": 5080
+    },
+    {
+      "name": "arena-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    }
+  ]
+}

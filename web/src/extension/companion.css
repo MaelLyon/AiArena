@@ -1,0 +1,37 @@
+/* Panel, video component and mobile: an adaptive card on the site's night palette. */
+html, body.cmp-body { margin: 0; height: 100%; overflow: hidden; }
+body.cmp-body { background: var(--bg); background-image: none; font-size: 14px; }
+/* The component lies on the video: see-through, so the game stays visible behind it. */
+body.cmp-body[data-format="video_component"] { background: transparent; }
+:root:has(body.cmp-body[data-format="video_component"]) { color-scheme: normal; }
+#root { height: 100%; }
+
+.cmp { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.cmp-video_component { background: rgba(10, 12, 20, 0.88); border-radius: 12px; overflow: hidden; }
+
+.cmp-head {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px; flex-shrink: 0;
+  border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, 0.02);
+}
+.cmp-logo { font-family: var(--title); font-weight: 800; letter-spacing: 0.04em; white-space: nowrap; }
+.cmp-logo b { color: var(--accent); }
+.cmp-badge { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); color: var(--muted); white-space: nowrap; }
+.cmp-badge.on { background: var(--live); color: #fff; }
+.cmp-match { margin-left: auto; font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmp-outcome { padding: 8px 12px; font-weight: 800; text-align: center; color: var(--accent); background: rgba(244, 193, 101, 0.08); flex-shrink: 0; }
+.cmp-empty { margin: auto; padding: 24px; text-align: center; color: var(--muted); }
+
+.cmp-tabs { display: flex; gap: 4px; padding: 6px; flex-shrink: 0; border-bottom: 1px solid var(--line); }
+.cmp-tabs button { flex: 1; padding: 7px; border: none; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 700; }
+.cmp-tabs button.on { background: rgba(244, 193, 101, 0.14); color: var(--accent); }
+
+.cmp-pane { flex: 1; min-height: 0; overflow-y: auto; }
+.cmp-pane.chat { overflow: hidden; display: flex; flex-direction: column; }
+.cmp-pane.chat > * { flex: 1; min-height: 0; }
+.cmp-pane .feed { height: auto; border: none; border-radius: 0; background: transparent; }
+
+.cmp-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(240px, 2fr) 3fr; }
+.cmp-split .cmp-pane + .cmp-pane { border-left: 1px solid var(--line); }
+
+/* Narrow panels: smaller type so names and roles fit 318 px. */
+.cmp.narrow { font-size: 13px; }

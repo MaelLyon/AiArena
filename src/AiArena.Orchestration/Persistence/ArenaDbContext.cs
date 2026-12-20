@@ -1,0 +1,180 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace AiArena.Orchestration.Persistence;
+
+public enum MatchStatus
+{
+    /// <summary>Planned, waiting for its turn.</summary>
+    Scheduled,
+
+    /// <summary>Being played, or interrupted by a crash and waiting to be resumed.</summary>
+    Running,
+
+    Completed,
+
+    /// <summary>Stopped by its cost ceiling.</summary>
+    Aborted,
+
+    /// <summary>Could not be played or resumed.</summary>
+    Failed,
+}
+
+public sealed class MatchEntity
+{
+    public Guid Id { get; set; }
+
+    /// <summary>Order of creation, 1-based.</summary>
+    public long Number { get; set; }
+
+    public string GameType { get; set; } = "";
+    public MatchStatus Status { get; set; }
+    public bool Ranked { get; set; }
+
+    /// <summary>Cost ceiling set for this match by the administrator; null: Arena:Budget:MaxPerMatchUsd.</summary>
+    public decimal? MaxCostUsd { get; set; }
+
+    /// <summary>GameConfiguration as JSON: everything the engine needs to replay the match.</summary>
+    public string ConfigurationJson { get; set; } = "";
+
+    public DateTime CreatedAt { get; set; }
+    public DateTime? StartedAt { get; set; }
+    public DateTime? EndedAt { get; set; }
+
+    public string? Outcome { get; set; }
+    public string? Reason { get; set; }
+    public string? Error { get; set; }
+    public int Resumes { get; set; }
+    public bool ReplayVerified { get; set; }
+
+    /// <summary>Known cost so far; unpriced calls are counted in <see cref="UnpricedCalls"/>.</summary>
+    public decimal CostUsd { get; set; }
+    public int Calls { get; set; }
+    public int UnpricedCalls { get; set; }
+    public long InputTokens { get; set; }
+    public long OutputTokens { get; set; }
+    public long CacheReadTokens { get; set; }
+    public long CacheWriteTokens { get; set; }
+
+    /// <summary>Times the match was shown on the channel, and when last.</summary>
+    public int BroadcastCount { get; set; }
+    public DateTime? LastBroadcastAt { get; set; }
+
+    public int ActionCount { get; set; }
+    public int EventCount { get; set; }
+
+    public List<SeatEntity> Seats { get; set; } = [];
+}
+
+public sealed class SeatEntity
+{
+    public Guid MatchId { get; set; }
+    public int Seat { get; set; }
+
+    /// <summary>"random" or provider:model[@effort], as planned.</summary>
+    public string Model { get; set; } = "";
+    public string Personality { get; set; } = "";
+    public string Memory { get; set; } = "";
+    public string Language { get; set; } = "";
+
+    /// <summary>AgentDescriptor as JSON, filled when the match starts.</summary>
+    public string? AgentJson { get; set; }
+
+    /// <summary>Filled when the match ends.</summary>
+    public string? Role { get; set; }
+    public string? Team { get; set; }
+    public bool? Won { get; set; }
+
+    public decimal CostUsd { get; set; }
+    public int Calls { get; set; }
+    public int Fallbacks { get; set; }
+}
+
+public sealed class ActionEntity
+{
+    public Guid MatchId { get; set; }
+    public int Index { get; set; }
+    public int Actor { get; set; }
+    public string Kind { get; set; } = "";
+    public bool IsFallback { get; set; }
+
+    /// <summary>The whole RecordedAction as JSON: action, attempts, errors, thought, usage.</summary>
+    public string Json { get; set; } = "";
+}
+
+public sealed class EventEntity
+{
+    public Guid MatchId { get; set; }
+    public int Sequence { get; set; }
+    public int Round { get; set; }
+    public string Type { get; set; } = "";
+    public long TimeMs { get; set; }
+
+    /// <summary>The whole GameEvent as JSON, visibility and audience included.</summary>
+    public string Json { get; set; } = "";
+}
+
+/// <summary>A setting changed from the administration, kept across restarts; the value is JSON.</summary>
+public sealed class SettingEntity
+{
+    public string Key { get; set; } = "";
+    public string Value { get; set; } = "";
+    public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Matches, seats, every recorded action and every event. JSON columns are plain text, so
+/// the same model runs on SQLite (local) and PostgreSQL.
+/// </summary>
+public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : DbContext(options)
+{
+    public DbSet<MatchEntity> Matches => Set<MatchEntity>();
+    public DbSet<SeatEntity> Seats => Set<SeatEntity>();
+    public DbSet<ActionEntity> Actions => Set<ActionEntity>();
+    public DbSet<EventEntity> Events => Set<EventEntity>();
+    public DbSet<SettingEntity> Settings => Set<SettingEntity>();
+
+    protected override void OnModelCreating(ModelBuilder model)
+    {
+        model.Entity<SettingEntity>(setting =>
+        {
+            setting.HasKey(s => s.Key);
+            setting.Property(s => s.Key).HasMaxLength(64);
+        });
+
+        model.Entity<MatchEntity>(match =>
+        {
+            match.HasKey(m => m.Id);
+            match.HasIndex(m => m.Number).IsUnique();
+            match.HasIndex(m => new { m.Status, m.Number });
+            match.HasIndex(m => m.StartedAt);
+            match.Property(m => m.Status).HasConversion<string>().HasMaxLength(16);
+            match.Property(m => m.GameType).HasMaxLength(32);
+            match.Property(m => m.Outcome).HasMaxLength(64);
+            match.Property(m => m.CostUsd).HasPrecision(18, 8);
+            match.Property(m => m.MaxCostUsd).HasPrecision(18, 8);
+            match.HasMany(m => m.Seats).WithOne().HasForeignKey(s => s.MatchId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<SeatEntity>(seat =>
+        {
+            seat.HasKey(s => new { s.MatchId, s.Seat });
+            seat.HasIndex(s => s.Model);
+            seat.Property(s => s.Model).HasMaxLength(128);
+            seat.Property(s => s.CostUsd).HasPrecision(18, 8);
+        });
+
+        model.Entity<ActionEntity>(action =>
+        {
+            action.HasKey(a => new { a.MatchId, a.Index });
+            action.HasOne<MatchEntity>().WithMany().HasForeignKey(a => a.MatchId).OnDelete(DeleteBehavior.Cascade);
+            action.Property(a => a.Kind).HasMaxLength(32);
+        });
+
+        model.Entity<EventEntity>(e =>
+        {
+            e.HasKey(x => new { x.MatchId, x.Sequence });
+            e.HasOne<MatchEntity>().WithMany().HasForeignKey(x => x.MatchId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.Type).HasMaxLength(48);
+        });
+    }
+}

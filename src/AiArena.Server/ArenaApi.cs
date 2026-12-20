@@ -1,0 +1,275 @@
+using System.Security.Cryptography;
+using System.Text;
+using AiArena.Core.Games;
+using AiArena.Orchestration;
+using AiArena.Orchestration.Broadcast;
+using AiArena.Orchestration.Persistence;
+
+namespace AiArena.Server;
+
+public sealed record MatchSummary(
+    Guid Id,
+    long Number,
+    string GameType,
+    MatchStatus Status,
+    bool Ranked,
+    int Players,
+    IReadOnlyList<string> Models,
+    string? Outcome,
+    DateTime? EndedAt,
+    decimal CostUsd,
+    int BroadcastCount)
+{
+    /// <param name="revealOutcome">False for matches not shown yet: their result would spoil them.</param>
+    public static MatchSummary Of(MatchEntity m, bool revealOutcome = true) => new(
+        m.Id, m.Number, m.GameType, m.Status, m.Ranked, m.Seats.Count,
+        m.Seats.OrderBy(s => s.Seat).Select(s => s.Model).ToList(),
+        revealOutcome ? m.Outcome : null, m.EndedAt, m.CostUsd, m.BroadcastCount);
+}
+
+public sealed record ChannelInfo(
+    ChannelSnapshot Now,
+    IReadOnlyList<MatchSummary> Upcoming,
+    IReadOnlyList<MatchSummary> Recent,
+    BudgetStatus Budget,
+    string Language);
+
+/// <param name="Ready">Played already and waiting for the channel; false: planned, not played yet.</param>
+public sealed record QueuedMatch(Guid Id, long Number, bool Ready, bool Ranked, IReadOnlyList<string> Models);
+
+/// <summary>The match the channel shows now.</summary>
+public sealed record OnAirMatch(Guid Id, long Number, bool IsReplay, ChannelStatus Status, IReadOnlyList<string> Models);
+
+/// <summary>The match being played (generated) now: it airs once finished.</summary>
+public sealed record PlayingMatch(Guid Id, long Number, int Decisions, decimal CostUsd, DateTime? StartedAt, IReadOnlyList<string> Models);
+
+/// <summary>A match stopped (cost ceiling, or a model that stopped answering), which can resume with a higher ceiling.</summary>
+public sealed record StoppedMatch(Guid Id, long Number, decimal CostUsd, decimal? MaxCostUsd, int Players, int Decisions, DateTime? EndedAt, string? Reason);
+
+/// <summary>A match that could not start, such as one with a model that does not answer.</summary>
+public sealed record FailedMatch(long Number, string? Reason, DateTime? EndedAt);
+
+public sealed record ResumeRequest(decimal MaxCostUsd);
+
+/// <summary>The address of Twitch's return page, pasted by the administrator.</summary>
+public sealed record TwitchReturn(string? Url);
+
+public sealed record AdminStatus(
+    string StartMode, int Pending, int MaxPending, bool CanAfford, BudgetStatus Budget,
+    OnAirMatch? OnAir, PlayingMatch? Playing, IReadOnlyList<QueuedMatch> Queue, IReadOnlyList<StoppedMatch> Stopped,
+    IReadOnlyList<FailedMatch> Failed);
+
+public sealed record StatsResponse(IReadOnlyList<ModelStats> Models, IReadOnlyList<ModelRoleStats> Roles);
+
+/// <summary>Read-only API for spectators.</summary>
+public static class ArenaApi
+{
+    public static void MapArenaApi(this IEndpointRouteBuilder app)
+    {
+        var api = app.MapGroup("/api").RequireRateLimiting("api");
+
+        api.MapGet("/channel", async (ChannelState state, MatchStore store, BudgetGuard budget, ArenaSettings settings, CancellationToken ct) =>
+        {
+            var snapshot = state.Snapshot() with { Items = [] };
+            // Ready matches air first, then the planned ones.
+            var upcoming = (await store.ListUnbroadcastAsync(5, ct)).Select(m => MatchSummary.Of(m, revealOutcome: false))
+                .Concat((await store.ListAsync(MatchStatus.Scheduled, 5, newestFirst: false, ct)).Select(m => MatchSummary.Of(m)))
+                .Take(6).ToList();
+            var recent = (await store.ListAsync(MatchStatus.Completed, 20, newestFirst: true, ct))
+                .Where(m => m.BroadcastCount > 0 && m.Id != snapshot.Match?.MatchId)
+                .Take(8).Select(m => MatchSummary.Of(m)).ToList();
+            // The site and the stream speak the channel's first language when nothing else decides.
+            return new ChannelInfo(snapshot, upcoming, recent, await budget.GetStatusAsync(ct), settings.EffectiveLanguages[0]);
+        });
+
+        api.MapGet("/matches", async (MatchStore store, int? limit, CancellationToken ct) =>
+            (await store.ListAsync(MatchStatus.Completed, Math.Clamp(limit ?? 50, 1, 500), newestFirst: true, ct))
+                .Select(m => MatchSummary.Of(m, revealOutcome: m.BroadcastCount > 0)));
+
+        api.MapGet("/matches/{id:guid}/timeline", async (Guid id, MatchStore store, GameRegistry registry, GameModuleCatalog games, HttpContext context, CancellationToken ct) =>
+        {
+            var match = await store.GetAsync(id, ct);
+            var record = match is null || !store.IsVisible(match) ? null : await store.LoadRecordAsync(id, ct);
+            if (record is null)
+                return Results.NotFound();
+            // A finished match never changes: browsers and proxies may keep it.
+            context.Response.Headers.CacheControl = "public, max-age=86400";
+            var timeline = TimelineBuilder.Build(match!, record, registry.Get(match!.GameType));
+            // Paced as on the channel, so a replay plays as it aired.
+            return Results.Ok(games.Find(match.GameType) is { } module ? TimelinePacer.Pace(timeline, module.ReadingTime) : timeline);
+        });
+
+        api.MapGet("/stats", async (MatchStore store, bool? ranked, string? model, string? language, string? memory,
+            string? personality, int? days, TimeProvider time, CancellationToken ct) =>
+        {
+            DateTime? since = days is > 0 ? time.GetUtcNow().UtcDateTime.AddDays(-days.Value) : null;
+            var filter = new StatsFilter(ranked, null, Empty(model), Empty(language), Empty(memory), Empty(personality), since);
+            return new StatsResponse(await store.ModelStatsAsync(filter, ct), await store.ModelRoleStatsAsync(filter, ct));
+        });
+    }
+
+    /// <summary>
+    /// Endpoints for the operator, under /api/admin, protected by the X-Admin-Token header.
+    /// They do not exist when Arena:AdminToken is not set.
+    /// </summary>
+    public static void MapAdminApi(this IEndpointRouteBuilder app, ArenaSettings settings)
+    {
+        if (string.IsNullOrWhiteSpace(settings.AdminToken))
+            return;
+        var expected = SHA256.HashData(Encoding.UTF8.GetBytes(settings.AdminToken));
+        var admin = app.MapGroup("/api/admin").RequireRateLimiting("admin").AddEndpointFilter(async (context, next) =>
+        {
+            var given = context.HttpContext.Request.Headers["X-Admin-Token"].ToString();
+            // Hashes have the same length: the comparison takes the same time whatever was sent.
+            return CryptographicOperations.FixedTimeEquals(SHA256.HashData(Encoding.UTF8.GetBytes(given)), expected)
+                ? await next(context)
+                : Results.Unauthorized();
+        });
+
+        admin.MapGet("/status", async (MatchStore store, BudgetGuard budget, ChannelState channel, ArenaOrchestrator orchestrator, CancellationToken ct) =>
+        {
+            var status = await budget.GetStatusAsync(ct);
+            var snapshot = channel.Snapshot();
+            var onAir = snapshot.Match is { } aired
+                ? new OnAirMatch(aired.MatchId, aired.Number, snapshot.IsReplay, snapshot.Status, aired.Seats.Select(s => s.Model).ToList())
+                : null;
+            var playing = orchestrator.CurrentMatchId is { } playingId && await store.GetAsync(playingId, ct) is { } p
+                ? new PlayingMatch(p.Id, p.Number, p.ActionCount, p.CostUsd, p.StartedAt, p.Seats.Select(s => s.Model).ToList())
+                : null;
+            static QueuedMatch Queued(MatchEntity m, bool ready) =>
+                new(m.Id, m.Number, ready, m.Ranked, m.Seats.OrderBy(s => s.Seat).Select(s => s.Model).ToList());
+            var queue = (await store.ListUnbroadcastAsync(10, ct)).Select(m => Queued(m, true))
+                .Concat((await store.ListAsync(MatchStatus.Scheduled, 10, newestFirst: false, ct)).Select(m => Queued(m, false)))
+                .ToList();
+            var stopped = (await store.ListAsync(MatchStatus.Aborted, 3, newestFirst: true, ct))
+                .Select(m => new StoppedMatch(m.Id, m.Number, m.CostUsd, m.MaxCostUsd, m.Seats.Count, m.ActionCount, m.EndedAt, m.Error)).ToList();
+            // Failures of the last day: an old one is no longer news.
+            var since = DateTime.UtcNow.AddDays(-1);
+            var failed = (await store.ListAsync(MatchStatus.Failed, 3, newestFirst: true, ct))
+                .Where(m => m.EndedAt is null || m.EndedAt >= since)
+                .Select(m => new FailedMatch(m.Number, m.Error, m.EndedAt)).ToList();
+            return new AdminStatus(settings.IsOnDemand ? "on-demand" : "continuous", queue.Count(q => !q.Ready),
+                settings.MaxPendingRequests, status.CanAfford(settings.Budget.MaxPerMatchUsd), status, onAir, playing, queue, stopped, failed);
+        });
+
+        // What a match can be set up with: player limits, the configured options an administrator may change.
+        admin.MapGet("/setup", (GameModuleCatalog games) =>
+        {
+            var module = games.Get(settings.GameType);
+            var definition = module.Definition;
+            return new
+            {
+                gameType = definition.GameType,
+                minPlayers = definition.MinPlayers,
+                maxPlayers = definition.MaxPlayers,
+                maxCostUsd = settings.Budget.MaxPerMatchUsd,
+                maxCeilingUsd = ArenaOrchestrator.MaxCeilingUsd,
+                languages = settings.EffectiveLanguages,
+                knownLanguages = AiArena.Core.Agents.Llm.AgentProfile.KnownLanguages,
+                options = module.SetupOptions.ToDictionary(k => k, k => settings.GameOptions.GetValueOrDefault(k)),
+            };
+        });
+
+        admin.MapPost("/matches", async (
+            [Microsoft.AspNetCore.Mvc.FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] MatchSetup? setup,
+            ArenaOrchestrator orchestrator, MatchStore store, BudgetGuard budget, GameModuleCatalog games, CancellationToken ct) =>
+        {
+            var setupOptions = games.Get(settings.GameType).SetupOptions;
+            var ceiling = setup?.MaxCostUsd ?? settings.Budget.MaxPerMatchUsd;
+            if (ceiling > 0 && !(await budget.GetStatusAsync(ct)).CanAfford(ceiling))
+                return Results.Conflict(new MatchRequestResult(false, await store.CountAsync(MatchStatus.Scheduled, ct),
+                    $"Budget du jour ou du mois insuffisant pour un plafond de {ceiling:0.##} $."));
+            if (setup?.Options?.Keys.FirstOrDefault(k => !setupOptions.Contains(k)) is { } unknown)
+                return Results.BadRequest(new { message = $"L'option « {unknown} » ne se règle pas par partie." });
+            var result = await orchestrator.RequestMatchAsync(setup, ct);
+            return result.Accepted ? Results.Accepted(value: result) : Results.Conflict(result);
+        });
+
+        // Out of the queue: a planned match is deleted, a played one is not shown (still replayable).
+        admin.MapDelete("/matches/{id:guid}", async (Guid id, MatchStore store, TimeProvider time, CancellationToken ct) =>
+            await store.CancelScheduledAsync(id, ct) || await store.DropFromBroadcastAsync(id, time.GetUtcNow().UtcDateTime, ct)
+                ? Results.NoContent()
+                : Results.Conflict(new { message = "This match is not in the queue any more." }));
+
+        admin.MapPost("/matches/{id:guid}/stop", (Guid id, ArenaOrchestrator orchestrator) =>
+            orchestrator.StopCurrentMatch(id)
+                ? Results.NoContent()
+                : Results.Conflict(new { message = "This match is not being played any more." }));
+
+        admin.MapPost("/matches/{id:guid}/resume", async (Guid id, ResumeRequest request, ArenaOrchestrator orchestrator, CancellationToken ct) =>
+            await orchestrator.ResumeStoppedAsync(id, request.MaxCostUsd, ct) is { } error
+                ? Results.Conflict(new { message = error })
+                : Results.NoContent());
+
+        admin.MapGet("/roster", (RosterService roster) => roster.View());
+
+        admin.MapGet("/budget", (BudgetLimitsService limits) => limits.Current);
+
+        admin.MapPut("/budget", async (BudgetLimits request, BudgetLimitsService limits, TimeProvider time, CancellationToken ct) =>
+            await limits.SaveAsync(request, time.GetUtcNow().UtcDateTime, ct) is { } error
+                ? Results.BadRequest(new { message = error })
+                : Results.Ok(limits.Current));
+
+        admin.MapPut("/roster", async (List<RosterItem> items, RosterService roster, TimeProvider time, CancellationToken ct) =>
+            await roster.SaveAsync(items, time.GetUtcNow().UtcDateTime, ct) is { } error
+                ? Results.BadRequest(new { message = error })
+                : Results.Ok(roster.View()));
+
+        // The models a provider offers, asked to the provider (cached an hour).
+        admin.MapGet("/models/{provider}", async (string provider, AiArena.Providers.ModelLister lister, ILoggerFactory logs, CancellationToken ct) =>
+        {
+            try
+            {
+                return Results.Ok(await lister.ListAsync(provider, ct));
+            }
+            catch (Exception e) when (e is ArgumentException or InvalidOperationException or AiArena.Providers.ProviderException or HttpRequestException)
+            {
+                logs.CreateLogger("Admin").LogWarning(e, "Listing the models of {Provider} failed.", provider);
+                return Results.BadRequest(new { message = e is AiArena.Providers.ProviderException or HttpRequestException
+                    ? $"Le fournisseur « {provider} » n'a pas répondu." : e.Message });
+            }
+        });
+
+        admin.MapPost("/skip", (ChannelBroadcaster broadcaster) =>
+            broadcaster.Skip() ? Results.NoContent() : Results.Conflict(new { message = "Nothing is on air." }));
+
+        // Bets of the channel: settings and the last bets, never the platform's credentials.
+        admin.MapGet("/betting", (AiArena.Orchestration.Betting.BettingService betting) => betting.Status());
+
+        admin.MapGet("/twitch", (AiArena.Orchestration.Betting.TwitchConnection twitch) => twitch.Status);
+
+        // Starts "Connect Twitch": the page to open, where the broadcaster allows the predictions.
+        admin.MapPost("/twitch/connect", (AiArena.Orchestration.Betting.TwitchConnection twitch) =>
+            twitch.StartAuthorization() is var (url, error) && url is not null ? Results.Ok(new { url }) : Results.Conflict(new { message = error }));
+
+        // When the return page cannot load (a network that blocks the domain), the administrator
+        // pastes the address Twitch sent the browser to: it carries the code and the state.
+        admin.MapPost("/twitch/complete", async (TwitchReturn request, AiArena.Orchestration.Betting.TwitchConnection twitch, CancellationToken ct) =>
+        {
+            if (!Uri.TryCreate(request.Url?.Trim(), UriKind.Absolute, out var url))
+                return Results.BadRequest(new { message = "Adresse illisible : collez l'adresse complète de la page de retour." });
+            var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(url.Query);
+            if (query.ContainsKey("error"))
+                return Results.BadRequest(new { message = "Autorisation refusée sur Twitch." });
+            return await twitch.CompleteAsync(query["code"].FirstOrDefault(), query["state"].FirstOrDefault(), ct) is { } problem
+                ? Results.BadRequest(new { message = problem })
+                : Results.Ok(twitch.Status);
+        });
+
+        // Twitch sends the broadcaster back here (TWITCH_REDIRECT_URI). Not behind the admin
+        // token: the one-time state, issued to an administrator, proves the request.
+        app.MapGet("/twitch/callback", async (string? code, string? state, string? error, AiArena.Orchestration.Betting.TwitchConnection twitch, CancellationToken ct) =>
+        {
+            var problem = error is not null ? "Autorisation refusée sur Twitch." : await twitch.CompleteAsync(code, state, ct);
+            // A page, not a redirect: some phone browsers save a bare redirect as an empty file.
+            var text = System.Net.WebUtility.HtmlEncode(problem ?? "Compte Twitch connecté : les prédictions sont autorisées.");
+            return Results.Content(
+                $"<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">"
+                + $"<title>AI Arena · Twitch</title></head><body style=\"font-family:sans-serif;background:#0d0f1a;color:#eee;padding:2rem\">"
+                + $"<h1>{(problem is null ? "✓" : "✗")} Twitch</h1><p>{text}</p><p><a style=\"color:#f4c165\" href=\"/#/admin\">Retour à l'administration</a></p></body></html>",
+                "text/html; charset=utf-8");
+        }).RequireRateLimiting("admin");
+    }
+
+    private static string? Empty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
+}

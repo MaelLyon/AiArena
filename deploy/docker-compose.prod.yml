@@ -1,0 +1,178 @@
+# AI Arena on a single VPS: two instances of the server (match generation, channel, site),
+# PostgreSQL, Caddy (HTTPS with automatic Let's Encrypt certificates) and a daily backup.
+#   app-prd  real models, matches only on demand (#/admin), database arena_prd.
+#   app-uat  simulated players only (no API key reaches it), continuous, database arena.
+#
+# On the VPS, in /opt/ai-arena:
+#   cp deploy/.env.example deploy/.env    # then fill it in
+#   docker compose -f deploy/docker-compose.prod.yml up -d --build
+#
+# Only Caddy is reachable from the internet (ports 80, 443, and 8081 for the uat test on the
+# IP). The servers listen on 127.0.0.1:8080 (prd) and 127.0.0.1:8082 (uat) for the host's
+# health watchdog; PostgreSQL is not published at all.
+
+name: ai-arena
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: Dockerfile
+  image: ai-arena:latest
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+  logging:
+    driver: json-file
+    options:
+      max-size: "20m"
+      max-file: "5"
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: arena
+      POSTGRES_USER: arena
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arena -d arena"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app-prd:
+    <<: *app
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      Database__Provider: postgres
+      # Created by the server at its first start.
+      ConnectionStrings__Arena: Host=db;Database=arena_prd;Username=arena;Password=${POSTGRES_PASSWORD}
+      Arena__StartMode: on-demand
+      # Spectators only see AIs: matches with simulated players stay hidden.
+      Arena__HideSimulatedMatches: "true"
+      Arena__AdminToken: ${ARENA_ADMIN_TOKEN:?Set ARENA_ADMIN_TOKEN in deploy/.env}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      XAI_API_KEY: ${XAI_API_KEY:-}
+      LLAMA_API_KEY: ${LLAMA_API_KEY:-}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      ALIBABA_BASE_URL: ${ALIBABA_BASE_URL:-}
+      AZURE_AI_API_KEY: ${AZURE_AI_API_KEY:-}
+      AZURE_AI_ENDPOINT: ${AZURE_AI_ENDPOINT:-}
+      Arena__Budget__MonthlyUsd: ${ARENA_MONTHLY_USD:-30}
+      Arena__Budget__DailyUsd: ${ARENA_DAILY_USD:-2}
+      Arena__Budget__MaxPerMatchUsd: ${ARENA_MAX_PER_MATCH_USD:-0.5}
+      # Languages the players write in, one drawn per match; the first is also the site's.
+      Arena__Languages__0: ${ARENA_LANGUAGE_0:-fr}
+      Arena__Languages__1: ${ARENA_LANGUAGE_1:-}
+      Arena__Roster__0__Model: ${ARENA_ROSTER_0_MODEL:-random}
+      Arena__Roster__0__Weight: ${ARENA_ROSTER_0_WEIGHT:-1}
+      Arena__Roster__1__Model: ${ARENA_ROSTER_1_MODEL:-random}
+      Arena__Roster__1__Weight: ${ARENA_ROSTER_1_WEIGHT:-0}
+      Arena__Roster__1__Enabled: ${ARENA_ROSTER_1_ENABLED:-false}
+      APPLICATIONINSIGHTS_CONNECTION_STRING: ${APPLICATIONINSIGHTS_CONNECTION_STRING:-}
+      # Twitch bets (channel points, live matches only). Off until set; the channel's account is
+      # connected from the administration (Paris > Connecter Twitch).
+      Betting__Enabled: ${TWITCH_BETTING:-false}
+      Twitch__ClientId: ${TWITCH_CLIENT_ID:-}
+      Twitch__ClientSecret: ${TWITCH_CLIENT_SECRET:-}
+      Twitch__RefreshToken: ${TWITCH_REFRESH_TOKEN:-}
+      Twitch__RedirectUri: ${TWITCH_REDIRECT_URI:-}
+
+  app-uat:
+    <<: *app
+    ports:
+      - "127.0.0.1:8082:8080"
+    environment:
+      Database__Provider: postgres
+      ConnectionStrings__Arena: Host=db;Database=arena;Username=arena;Password=${POSTGRES_PASSWORD}
+      # Same token as prd: #/admin can skip the match on air here too.
+      Arena__AdminToken: ${ARENA_ADMIN_TOKEN}
+      # Simulated players only, and no API key: this instance cannot spend anything.
+      Arena__Roster__0__Model: random
+      Arena__Budget__MonthlyUsd: "0"
+      Arena__Budget__DailyUsd: "0"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app-prd
+      - app-uat
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+      - "8081:8081"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in deploy/.env}
+      DOMAIN_UAT: ${DOMAIN_UAT:-:8081}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # Twitch stream of the prd channel (#/stream). Off until deploy/.env has TWITCH_STREAM_KEY
+  # and COMPOSE_PROFILES=stream. Needs about 2 vCPU: one is not enough to render and encode.
+  streamer:
+    build:
+      context: ./streamer
+    image: ai-arena-streamer:latest
+    profiles: ["stream"]
+    restart: unless-stopped
+    depends_on:
+      - app-prd
+    shm_size: "512m"
+    environment:
+      TWITCH_STREAM_KEY: ${TWITCH_STREAM_KEY:-}
+      STREAM_URL: ${STREAM_URL:-http://app-prd:8080/#/stream}
+      STREAM_WIDTH: ${STREAM_WIDTH:-1280}
+      STREAM_HEIGHT: ${STREAM_HEIGHT:-720}
+      STREAM_FPS: ${STREAM_FPS:-30}
+      STREAM_BITRATE: ${STREAM_BITRATE:-2500k}
+      STREAM_PRESET: ${STREAM_PRESET:-veryfast}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # One compressed dump a day per database, kept 14 days, in /opt/ai-arena/backups on the host.
+  # Copy them off the VPS too: a backup on the same disk does not survive losing the VPS.
+  backup:
+    image: postgres:17
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: arena
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ../backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          for db in arena_prd arena; do
+            psql -d "$$db" -c "select 1" > /dev/null 2>&1 || continue
+            file=/backups/$$db-$$(date +%Y-%m-%d).sql.gz
+            if pg_dump --no-owner -d "$$db" | gzip > "$$file.tmp"; then mv "$$file.tmp" "$$file"; echo "backup: $$file"; else rm -f "$$file.tmp"; echo "backup failed: $$db"; fi
+          done
+          find /backups -name 'arena*.sql.gz' -mtime +14 -delete
+          sleep 86400
+        done
+
+volumes:
+  db:
+  caddy_data:
+  caddy_config:

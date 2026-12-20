@@ -1,0 +1,69 @@
+using AiArena.Core.Agents.Llm;
+
+namespace AiArena.Core.Games;
+
+/// <summary>
+/// Everything the arena needs to know about one game. A game lives in its own assembly that
+/// only references AiArena.Core, so a game can never reach into another one; the arena only
+/// sees it through this contract.
+/// </summary>
+public interface IGameModule
+{
+    /// <summary>Rules: player limits and the engine.</summary>
+    IGameDefinition Definition { get; }
+
+    /// <summary>Turns the game into prompts for the models, and their answers back into actions.</summary>
+    IGamePrompter CreatePrompter();
+
+    /// <summary>Display name of a seat, the same one the players use in their prompts.</summary>
+    string SeatName(int seat);
+
+    /// <summary>
+    /// Options an administrator may change for one match (the cast, not the pace). Other
+    /// options only come from the configuration.
+    /// </summary>
+    IReadOnlySet<string> SetupOptions { get; }
+
+    /// <summary>
+    /// What spectators may bet on in a match with this configuration, written in the language
+    /// given ("fr", "en"...). Null: no bet for this match.
+    /// </summary>
+    BetProposal? Bet(GameConfiguration configuration, string language) => null;
+
+    /// <summary>
+    /// The winning answer (a <see cref="BetOutcome.Id"/>) for a match that ended with this
+    /// outcome (<see cref="GameResult.Outcome"/>). Null: no answer won, the bets are refunded.
+    /// </summary>
+    string? BetWinner(GameConfiguration configuration, string outcome) => null;
+
+    /// <summary>
+    /// For spectators: how long an event stays on screen when its time may move to spread the
+    /// players' messages evenly, or null when it must keep its time (a phase change, a vote...).
+    /// Default: every event keeps its time.
+    /// </summary>
+    TimeSpan? ReadingTime(GameEvent gameEvent) => null;
+}
+
+/// <summary>The games the arena can play, looked up by game type.</summary>
+public sealed class GameModuleCatalog
+{
+    private readonly Dictionary<string, IGameModule> _modules = new(StringComparer.OrdinalIgnoreCase);
+
+    public GameModuleCatalog(IEnumerable<IGameModule> modules)
+    {
+        foreach (var module in modules)
+            _modules.Add(module.Definition.GameType, module);
+    }
+
+    public IReadOnlyCollection<IGameModule> All => _modules.Values;
+
+    public IGameModule Get(string gameType) =>
+        _modules.TryGetValue(gameType, out var module)
+            ? module
+            : throw new KeyNotFoundException($"Unknown game type '{gameType}'.");
+
+    /// <summary>The module of a game type, or null when none is known.</summary>
+    public IGameModule? Find(string gameType) => _modules.GetValueOrDefault(gameType);
+
+    public GameRegistry CreateRegistry() => new(_modules.Values.Select(m => m.Definition));
+}

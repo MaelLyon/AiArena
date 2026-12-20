@@ -1,0 +1,127 @@
+// Shapes of the server's JSON (camelCase, enums as strings, nulls omitted).
+
+export type Visibility = "Public" | "Restricted" | "Omniscient";
+
+export interface GameEvent {
+  sequence: number;
+  round: number;
+  phase: string;
+  type: string;
+  visibility: Visibility;
+  audience: number[];
+  actor?: number;
+  target?: number;
+  text?: string;
+  data?: Record<string, string>;
+  timeMs: number;
+}
+
+export interface TimelineDecision {
+  index: number;
+  actor: number;
+  kind: string;
+  target?: number;
+  text?: string;
+  amount?: number;
+  thought?: string;
+  isFallback: boolean;
+  attempts: number;
+  errors: string[];
+  costUsd: number;
+}
+
+export interface TimelineItem {
+  index: number;
+  timeMs: number;
+  event?: GameEvent;
+  decision?: TimelineDecision;
+}
+
+export interface TimelineSeat {
+  seat: number;
+  name: string;
+  model: string;
+  personality: string;
+  memory: string;
+  language: string;
+  role?: string;
+  team?: string;
+  won?: boolean;
+}
+
+export interface MatchTimeline {
+  matchId: string;
+  number: number;
+  gameType: string;
+  ranked: boolean;
+  outcome?: string;
+  reason?: string;
+  seats: TimelineSeat[];
+  items: TimelineItem[];
+  durationMs: number;
+  costUsd: number;
+  playedAt?: string;
+}
+
+export type ChannelStatus = "Idle" | "Live" | "Intermission";
+
+export interface ChannelSnapshot {
+  status: ChannelStatus;
+  match?: MatchTimeline;
+  isReplay: boolean;
+  items: TimelineItem[];
+}
+
+export interface MatchSummary {
+  id: string;
+  number: number;
+  gameType: string;
+  status: string;
+  ranked: boolean;
+  players: number;
+  models: string[];
+  outcome?: string;
+  endedAt?: string;
+  costUsd: number;
+  broadcastCount: number;
+}
+
+export interface BudgetStatus {
+  monthSpent: number;
+  monthLimit: number;
+  daySpent: number;
+  dayLimit?: number;
+  maxPerMatch: number;
+  remaining: number;
+}
+
+export interface ChannelInfo {
+  now: ChannelSnapshot;
+  upcoming: MatchSummary[];
+  recent: MatchSummary[];
+  budget: BudgetStatus;
+  /** The channel's language: the site's until the visitor picks one. */
+  language: string;
+}
+
+export interface ModelStats {
+  model: string;
+  games: number;
+  wins: number;
+  costUsd: number;
+  fallbacks: number;
+  winRate: number;
+}
+
+export interface ModelRoleStats {
+  model: string;
+  role: string;
+  games: number;
+  wins: number;
+  winRate: number;
+}
+
+export interface StatsResponse {
+  models: ModelStats[];
+  roles: ModelRoleStats[];
+}

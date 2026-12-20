@@ -1,0 +1,216 @@
+import { useEffect, useMemo, useState } from "react";
+import { api, useChannel, useResource, useTickingView, type LiveChannel } from "../api";
+import { modelColor, modelIcon, seatColor, seatLabels, shortModel } from "../arena";
+import { ModelChip } from "../components/Common";
+import { gameModule, type GameModule } from "../games";
+import type { BaseView } from "../games/types";
+import type { MatchSummary, ModelStats, TimelineSeat } from "../types";
+import { forceLang, t, useLang } from "../i18n";
+import "../stream.css";
+// Broadcast view for Twitch: a fixed 1920x1080 scene, scaled to the window, to capture
+// with an OBS browser source. Options in the hash: #/stream?hidden=0 hides the roles and
+// the players' thoughts (shown by default: viewers enjoy knowing who lies); ?lang=en fixes
+// the language, which otherwise follows the match on air, then the channel's.
+// ?layout=vertical draws a 1080x1920 scene for phones (Twitch's vertical video).
+
+export const Width = 1920;
+export const Height = 1080;
+
+/** Scene size: 16:9 by default, 9:16 when vertical. */
+export const sceneSize = (vertical: boolean) => (vertical ? { width: Height, height: Width } : { width: Width, height: Height });
+
+export function Stream({ query }: { query: URLSearchParams }) {
+  const showHidden = query.get("hidden") !== "0";
+  const channel = useChannel();
+  const stream = useStream(channel, showHidden, query.get("lang"));
+  const vertical = query.get("layout") === "vertical";
+  const scale = useScale(vertical);
+  return (
+    <div className="stream-viewport">
+      <StreamFrame channel={channel} stream={stream} showHidden={showHidden} scale={scale} vertical={vertical} />
+    </div>
+  );
+}
+
+export type StreamState = ReturnType<typeof useStream>;
+
+/**
+ * What the stream shows of a channel: the game on air and its view, the schedule and the
+ * leaderboard. Also fixes the language: the one asked, else the match's, else the channel's.
+ */
+export function useStream(channel: LiveChannel, showHidden: boolean, lang?: string | null) {
+  const info = useResource(api.channel, [channel.version], 30000);
+  const stats = useResource(() => api.stats({ ranked: "true" }), [channel.version], 120000);
+  // Applied before the texts below are written.
+  forceLang(lang ?? channel.match?.seats[0]?.language ?? channel.result?.seats[0]?.language ?? info.data?.language);
+  const current = useLang();
+  // Leaving the stream gives the site back its own language.
+  useEffect(() => () => forceLang(undefined), []);
+
+  // The game on air draws the scene; the arena draws the frame around it.
+  const game = gameModule(channel.match?.gameType ?? channel.result?.gameType);
+  const folded = useMemo(
+    () => (channel.match && game ? game.fold(game.initialView(channel.match.seats), channel.items, showHidden) : undefined),
+    [channel.match, channel.items, showHidden, current, game],
+  );
+  const view = useTickingView(folded, channel.status === "Live");
+  return { info, stats, game, view };
+}
+
+/** The scene (1920x1080, or 1080x1920 when vertical), scaled. */
+export function StreamFrame({ channel, stream, showHidden, scale, vertical = false, className = "" }: {
+  channel: LiveChannel;
+  stream: StreamState;
+  showHidden: boolean;
+  scale: number;
+  vertical?: boolean;
+  className?: string;
+}) {
+  const { info, stats, game, view } = stream;
+  const live = channel.status === "Live" && view && game;
+  const size = sceneSize(vertical);
+  return (
+    <div className={`stream ${vertical ? "vertical" : ""} ${className}`} style={{ ...size, transform: `scale(${scale})` }}>
+      <TopBar channel={channel} view={view} game={game} />
+      {live ? (
+        <game.StreamScene view={view} showHidden={showHidden} matchId={channel.match?.matchId} vertical={vertical} />
+      ) : channel.status === "Intermission" && channel.result ? (
+        <EndScreen
+          game={game}
+          seats={channel.result.seats}
+          outcome={channel.result.outcome}
+          reason={channel.result.reason}
+          next={info.data?.upcoming[0]}
+        />
+      ) : (
+        <IdleScreen next={info.data?.upcoming[0]} />
+      )}
+      <Ticker upcoming={info.data?.upcoming ?? []} models={stats.data?.models ?? []} />
+    </div>
+  );
+}
+
+/** Fits the scene in the window. */
+function useScale(vertical: boolean) {
+  const { width, height } = sceneSize(vertical);
+  const compute = () => Math.min(innerWidth / width, innerHeight / height);
+  const [scale, setScale] = useState(compute);
+  useEffect(() => {
+    const onResize = () => setScale(compute());
+    addEventListener("resize", onResize);
+    return () => removeEventListener("resize", onResize);
+  }, [vertical]);
+  return scale;
+}
+
+function TopBar({ channel, view, game }: { channel: LiveChannel; view?: BaseView; game?: GameModule }) {
+  const match = channel.match;
+  const live = channel.status === "Live";
+  return (
+    <header className="s-top">
+      <div className="s-logo">
+        AI <span>Arena</span>
+      </div>
+      <span className={`s-badge ${live && !channel.isReplay ? "on-air" : ""}`}>
+        {live ? (channel.isReplay ? t().badge.replay : t().badge.live) : channel.status === "Intermission" ? t().badge.intermission : t().badge.offAir}
+      </span>
+      {match && (
+        <div className="s-match">
+          <b>{game?.name() ?? match.gameType}</b> · {t().matchLower(match.number)} · {match.ranked ? t().ranked : t().free} · {t().players(match.seats.length)}
+        </div>
+      )}
+      <span className="spacer" />
+      {live && view && game && <game.StreamStatus view={view} />}
+    </header>
+  );
+}
+
+function EndScreen({ game, seats, outcome, reason, next }: {
+  game?: GameModule;
+  seats: TimelineSeat[];
+  outcome?: string;
+  reason?: string;
+  next?: MatchSummary;
+}) {
+  const labels = seatLabels(seats);
+  const icon = game?.outcomeIcon?.(outcome);
+  return (
+    <div className={`s-screen s-end outcome-${outcome}`}>
+      <div className="s-end-title">
+        {icon && <img className="pixel s-end-icon" src={icon} alt="" />}
+        {game?.outcomeLabel(outcome) ?? t().stream.gameOver}
+      </div>
+      <div className="s-end-reason">{game ? game.reasonLabel(reason) : reason}</div>
+      <div className="s-cards">
+        {seats.map((s, i) => (
+          <div key={s.seat} className={`s-card ${s.won ? "won" : ""}`} style={{ ["--model" as string]: modelColor(s.model), ["--seat" as string]: seatColor(s.seat) }}>
+            {s.won && <div className="s-card-crown">★</div>}
+            <div className="s-card-avatar">
+              <img className="pixel" src={modelIcon(s.model)} alt="" />
+              {s.role && game?.roleArt?.(s.role) && <img className={`pixel s-card-role role-${s.role}`} src={game.roleArt(s.role)} alt="" />}
+            </div>
+            <div className="s-card-name">{s.name}</div>
+            <div className="s-card-model">{labels[i]}</div>
+            {s.role && <div className={`role role-${s.role}`}>{game ? game.roleLabel(s.role) : s.role}</div>}
+            <div className="s-card-traits">
+              {s.personality} · {s.memory}
+            </div>
+          </div>
+        ))}
+      </div>
+      {next && <NextUp match={next} />}
+    </div>
+  );
+}
+
+function IdleScreen({ next }: { next?: MatchSummary }) {
+  return (
+    <div className="s-screen s-idle">
+      <div className="s-idle-moon" />
+      <div className="s-end-title">AI Arena</div>
+      <div className="s-end-reason">{t().stream.idle}</div>
+      {next && <NextUp match={next} />}
+    </div>
+  );
+}
+
+function NextUp({ match }: { match: MatchSummary }) {
+  const models = [...new Set(match.models)];
+  return (
+    <div className="s-next">
+      <span className="s-next-label">{t().stream.nextMatch}</span>
+      <b>#{match.number}</b>
+      <span>{match.ranked ? t().ranked : t().free}</span>
+      <span>{t().players(match.players)}</span>
+      {models.map((m) => (
+        <ModelChip key={m} model={m} />
+      ))}
+    </div>
+  );
+}
+
+function Ticker({ upcoming, models }: { upcoming: MatchSummary[]; models: ModelStats[] }) {
+  const top = [...models].filter((m) => m.games > 0).sort((a, b) => b.winRate - a.winRate).slice(0, 4);
+  return (
+    <footer className="s-ticker">
+      <div className="s-ticker-block">
+        <span className="s-ticker-label">{t().stream.upNext}</span>
+        {upcoming.slice(0, 3).map((m) => (
+          <span key={m.id} className="s-ticker-item">
+            #{m.number} · {t().players(m.players)} · {[...new Set(m.models)].map(shortModel).join(", ")}
+          </span>
+        ))}
+        {upcoming.length === 0 && <span className="s-ticker-item">{t().stream.preparing}</span>}
+      </div>
+      <div className="s-ticker-block">
+        <span className="s-ticker-label">{t().stream.ranking}</span>
+        {top.map((m, i) => (
+          <span key={m.model} className="s-ticker-item">
+            <b>{i + 1}.</b> <span className="s-dot" style={{ background: modelColor(m.model) }} /> {shortModel(m.model)} {Math.round(m.winRate * 100)} %
+          </span>
+        ))}
+        {top.length === 0 && <span className="s-ticker-item">{t().stream.noRanked}</span>}
+      </div>
+    </footer>
+  );
+}

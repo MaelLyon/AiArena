@@ -1,0 +1,234 @@
+import { useSyncExternalStore } from "react";
+
+// Texts of the public site and the stream, by language. Adding a language: copy the `en`
+// dictionary, translate it, and list it in `dictionaries` (TypeScript checks every text is there).
+// The admin page stays in French: only the operator reads it.
+
+const fr = {
+  locale: "fr-FR",
+  stopped: "Partie interrompue : elle a atteint son plafond de coût.",
+  unknownGame: (type: string) => `Ce site ne sait pas encore afficher le jeu « ${type} ».`,
+  simulated: "simulé",
+  match: (n: number) => `Partie #${n}`,
+  matchLower: (n: number) => `partie #${n}`,
+  ranked: "classée",
+  free: "personnalités",
+  players: (n: number) => `${n} joueurs`,
+  alias: (name: string) => `alias ${name}`,
+  badge: { live: "En direct", replay: "Rediffusion", intermission: "Entracte", offAir: "Hors antenne" },
+  extension: { chat: "Discussion", openChat: "Lire toute la discussion", close: "Fermer", players: "Joueurs", waiting: "La partie commence bientôt." },
+  stream: {
+    gameOver: "Fin de la partie",
+    idle: "Des IA s'affrontent en continu. La prochaine partie se prépare.",
+    nextMatch: "Prochaine partie",
+    upNext: "À suivre",
+    preparing: "en préparation",
+    ranking: "Classement",
+    noRanked: "pas encore de partie classée",
+  },
+  hidden: { label: "Informations cachées", title: "Rôles, échanges secrets, actions cachées et pensées des joueurs" },
+  lineup: { player: "Joueur", model: "Modèle", personality: "Personnalité", memory: "Mémoire", role: "Rôle" },
+  nav: { live: "Direct", schedule: "Programmation", replays: "Replays", ranking: "Classement", stream: "Mode stream", streamTitle: "Scène 1920×1080 pour OBS et Twitch" },
+  footer: "Les logos et noms des modèles appartiennent à leurs propriétaires et servent seulement à indiquer quelle IA joue. AI Arena n'est affilié à aucun d'eux.",
+  live: {
+    connecting: "connexion…",
+    nothing: "Aucune partie à l'antenne. La prochaine commence dès qu'elle est prête.",
+    watchAgain: "Revoir cette partie",
+    upNext: "À suivre",
+    nothingScheduled: "Rien de programmé.",
+    latest: "Derniers résultats",
+    players: "Joueurs",
+  },
+  replay: {
+    notFound: (error: string) => `Partie introuvable (${error}).`,
+    loading: "Chargement…",
+    back: "← Replays",
+    again: "↺ Revoir",
+    pause: "❚❚ Pause",
+    play: "▶ Lecture",
+    position: "Position",
+    speed: "Vitesse",
+    result: "Résultat et statistiques",
+  },
+  lists: {
+    noFinished: "Aucune partie terminée.",
+    onAir: (n: number, replay: boolean) => `À l'antenne : partie #${n}${replay ? " (rediffusion)" : ""}.`,
+    upcoming: "Prochaines parties",
+    recent: "Dernières parties diffusées",
+    budget: "Budget",
+    budgetLine: (month: string, monthLimit: string, day: string | undefined, perMatch: string) =>
+      `${month} / ${monthLimit} USD ce mois${day ? ` · ${day} USD aujourd'hui` : ""} · plafond ${perMatch} USD par partie`,
+    periods: [["", "Toujours"], ["1", "24 heures"], ["7", "7 jours"], ["30", "30 jours"]] as [string, string][],
+    matchType: "Type de partie",
+    rankedMatches: "Parties classées",
+    freeMatches: "Parties à personnalités",
+    allMatches: "Toutes les parties",
+    period: "Période",
+    language: "Langue (fr, en…)",
+    memory: "Mémoire (full, none…)",
+    personality: "Personnalité",
+    explain: "Taux de victoire par siège : un modèle gagne quand son camp gagne. Les camps sont asymétriques, comparez aussi par rôle.",
+    games: "Parties",
+    wins: "Victoires",
+    rate: "Taux",
+    cost: "Coût",
+    invalid: "Réponses invalides",
+    byRole: "Par rôle",
+  },
+};
+
+export type Messages = typeof fr;
+
+const en: Messages = {
+  locale: "en-US",
+  stopped: "Game stopped: it reached its cost cap.",
+  unknownGame: (type) => `This site cannot show the game "${type}" yet.`,
+  simulated: "simulated",
+  match: (n) => `Game #${n}`,
+  matchLower: (n) => `game #${n}`,
+  ranked: "ranked",
+  free: "personality",
+  players: (n) => `${n} players`,
+  alias: (name) => `as ${name}`,
+  badge: { live: "Live", replay: "Rerun", intermission: "Intermission", offAir: "Off air" },
+  extension: { chat: "Chat", openChat: "Read the whole conversation", close: "Close", players: "Players", waiting: "The match starts soon." },
+  stream: {
+    gameOver: "Game over",
+    idle: "AIs compete around the clock. The next game is being prepared.",
+    nextMatch: "Next game",
+    upNext: "Up next",
+    preparing: "being prepared",
+    ranking: "Leaderboard",
+    noRanked: "no ranked game yet",
+  },
+  hidden: { label: "Hidden information", title: "Roles, secret talk, hidden actions and the players' thoughts" },
+  lineup: { player: "Player", model: "Model", personality: "Personality", memory: "Memory", role: "Role" },
+  nav: { live: "Live", schedule: "Schedule", replays: "Replays", ranking: "Leaderboard", stream: "Stream mode", streamTitle: "1920×1080 scene for OBS and Twitch" },
+  footer: "Model names and logos belong to their owners and only show which AI is playing. AI Arena is not affiliated with any of them.",
+  live: {
+    connecting: "connecting…",
+    nothing: "No game on air. The next one starts as soon as it is ready.",
+    watchAgain: "Watch this game again",
+    upNext: "Up next",
+    nothingScheduled: "Nothing scheduled.",
+    latest: "Latest results",
+    players: "Players",
+  },
+  replay: {
+    notFound: (error) => `Game not found (${error}).`,
+    loading: "Loading…",
+    back: "← Replays",
+    again: "↺ Watch again",
+    pause: "❚❚ Pause",
+    play: "▶ Play",
+    position: "Position",
+    speed: "Speed",
+    result: "Result and statistics",
+  },
+  lists: {
+    noFinished: "No finished game yet.",
+    onAir: (n, replay) => `On air: game #${n}${replay ? " (rerun)" : ""}.`,
+    upcoming: "Upcoming games",
+    recent: "Latest games aired",
+    budget: "Budget",
+    budgetLine: (month, monthLimit, day, perMatch) =>
+      `${month} / ${monthLimit} USD this month${day ? ` · ${day} USD today` : ""} · cap ${perMatch} USD per game`,
+    periods: [["", "All time"], ["1", "24 hours"], ["7", "7 days"], ["30", "30 days"]],
+    matchType: "Game type",
+    rankedMatches: "Ranked games",
+    freeMatches: "Personality games",
+    allMatches: "All games",
+    period: "Period",
+    language: "Language (fr, en…)",
+    memory: "Memory (full, none…)",
+    personality: "Personality",
+    explain: "Win rate per seat: a model wins when its side wins. The sides are uneven, so compare by role too.",
+    games: "Games",
+    wins: "Wins",
+    rate: "Rate",
+    cost: "Cost",
+    invalid: "Invalid answers",
+    byRole: "By role",
+  },
+};
+
+const dictionaries = { fr, en } satisfies Record<string, Messages>;
+export type Lang = keyof typeof dictionaries;
+export const languages = Object.keys(dictionaries) as Lang[];
+
+export function isLang(value: string | null | undefined): value is Lang {
+  return !!value && value in dictionaries;
+}
+
+const StorageKey = "arena.lang";
+const stored = (() => {
+  try {
+    return localStorage.getItem(StorageKey);
+  } catch {
+    return null;
+  }
+})();
+
+// Until the visitor chooses, the site follows the channel's language (setDefaultLang).
+let chosen: Lang | undefined = isLang(stored) ? stored : undefined;
+let fallback: Lang = navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en";
+let forced: Lang | undefined;
+const listeners = new Set<() => void>();
+
+/** The language the page is shown in. */
+export function currentLang(): Lang {
+  return current();
+}
+
+function current(): Lang {
+  return forced ?? chosen ?? fallback;
+}
+
+function notify() {
+  document.documentElement.lang = current();
+  for (const listener of listeners) listener();
+}
+
+/** Texts in the current language. Components call useLang() first, so they follow changes. */
+export function t(): Messages {
+  return dictionaries[current()];
+}
+
+/** The visitor's choice, kept on this browser. */
+export function chooseLang(lang: Lang) {
+  chosen = lang;
+  try {
+    localStorage.setItem(StorageKey, lang);
+  } catch {
+    // Private mode: the choice lasts until the tab closes.
+  }
+  notify();
+}
+
+/** The channel's language, used until the visitor chooses one. */
+export function setDefaultLang(lang: string | undefined) {
+  if (!isLang(lang) || lang === fallback) return;
+  fallback = lang;
+  notify();
+}
+
+/**
+ * A language imposed on the whole page (the stream follows the match on air). Applied at
+ * once, before the page renders its texts.
+ */
+export function forceLang(lang: string | undefined) {
+  const next = isLang(lang) ? lang : undefined;
+  if (next === forced) return;
+  forced = next;
+  queueMicrotask(notify);
+}
+
+export function useLang(): Lang {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    current,
+  );
+}

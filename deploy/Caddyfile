@@ -1,0 +1,27 @@
+# HTTPS for DOMAIN with a Let's Encrypt certificate, renewed automatically.
+# DOMAIN must point to the VPS (DNS A record) before the first start.
+# For a test without a domain, set DOMAIN=:80 (plain HTTP on the server's IP).
+# DOMAIN_UAT serves the uat instance: :8081 by default (plain HTTP on the IP, port 8081),
+# or a second domain such as uat.arena.example.com.
+
+(site) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+{$DOMAIN} {
+	import site
+	# SignalR WebSockets are proxied as well.
+	reverse_proxy app-prd:8080
+}
+
+{$DOMAIN_UAT} {
+	import site
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy app-uat:8080
+}

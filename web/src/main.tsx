@@ -1,0 +1,105 @@
+import { StrictMode, useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+// First: the games' own styles come after the arena's and refine them.
+import "./styles.css";
+import { Live } from "./pages/Live";
+import { Replay } from "./pages/Replay";
+import { Ranking, Replays, Schedule } from "./pages/Lists";
+import { Stream } from "./pages/Stream";
+import { Admin, AdminSignInEvent, TokenKey } from "./pages/Admin";
+import { api, useResource } from "./api";
+import { chooseLang, languages, setDefaultLang, t, useLang } from "./i18n";
+
+// Hash routes: #/ (live), #/replays, #/replay/{id}, #/schedule, #/ranking, and #/stream
+// (1920x1080 broadcast scene for OBS, options after "?"), #/admin (operator, not linked).
+function useRoute() {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const onChange = () => setHash(location.hash);
+    addEventListener("hashchange", onChange);
+    return () => removeEventListener("hashchange", onChange);
+  }, []);
+  const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
+  return { parts: path.split("/"), query: new URLSearchParams(query) };
+}
+
+function App() {
+  const { parts, query } = useRoute();
+  const [page, id] = parts;
+  if (page === "stream") return <Stream query={query} />;
+  return <Site page={page} id={id} />;
+}
+
+/** Signed in to the administration in this browser tab. */
+function useAdminSignedIn() {
+  const [signedIn, setSignedIn] = useState(() => !!sessionStorage.getItem(TokenKey));
+  useEffect(() => {
+    const update = () => setSignedIn(!!sessionStorage.getItem(TokenKey));
+    window.addEventListener(AdminSignInEvent, update);
+    return () => window.removeEventListener(AdminSignInEvent, update);
+  }, []);
+  return signedIn;
+}
+
+function Site({ page, id }: { page: string; id?: string }) {
+  const lang = useLang();
+  const channel = useResource(api.channel, [], 300000);
+  useEffect(() => setDefaultLang(channel.data?.language), [channel.data?.language]);
+  const n = t().nav;
+  const admin = useAdminSignedIn();
+  const links: [string, string][] = [
+    ["", n.live],
+    ["schedule", n.schedule],
+    ["replays", n.replays],
+    ["ranking", n.ranking],
+  ];
+  return (
+    <>
+      <header className="top">
+        <a className="logo" href="#/">
+          AI <span>Arena</span>
+        </a>
+        <nav>
+          {links.map(([path, label]) => (
+            <a key={path} href={`#/${path}`} className={page === path || (page === "replay" && path === "replays") ? "active" : ""}>
+              {label}
+            </a>
+          ))}
+          {/* Only once signed in to the administration in this tab. */}
+          {admin && (
+            <a href="#/admin" className={page === "admin" ? "active" : ""}>
+              Admin
+            </a>
+          )}
+          <a className="stream-link" href="#/stream" title={n.streamTitle}>
+            {n.stream}
+          </a>
+          <span className="lang-switch">
+            {languages.map((l) => (
+              <button key={l} className={l === lang ? "active" : ""} onClick={() => chooseLang(l)}>
+                {l.toUpperCase()}
+              </button>
+            ))}
+          </span>
+        </nav>
+      </header>
+      <main>
+        {page === "" && <Live />}
+        {page === "schedule" && <Schedule />}
+        {page === "replays" && <Replays />}
+        {page === "replay" && id && <Replay id={id} />}
+        {page === "ranking" && <Ranking />}
+        {page === "admin" && <Admin />}
+      </main>
+      <footer className="site-footer">
+        {t().footer}
+      </footer>
+    </>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
