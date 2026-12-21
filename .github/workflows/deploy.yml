@@ -96,7 +96,14 @@ jobs:
             Dockerfile .dockerignore AiArena.sln Directory.Build.props src web deploy
 
       - name: Send to the VPS
-        run: scp /tmp/ai-arena.tar.gz "$VPS_HOST:/tmp/ai-arena.tar.gz"
+        run: |
+          # The VPS sometimes does not answer for a moment: three tries before giving up.
+          for try in 1 2 3; do
+            scp -o ConnectTimeout=30 /tmp/ai-arena.tar.gz "$VPS_HOST:/tmp/ai-arena.tar.gz" && exit 0
+            echo "Try $try failed." >&2
+            sleep 30
+          done
+          exit 1
 
       - name: Build and start on the VPS
         run: |
