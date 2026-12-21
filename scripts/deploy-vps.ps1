@@ -59,6 +59,15 @@ function Invoke-Checked([scriptblock] $command) {
 try {
     Write-Host 'Packing the source code...'
     Push-Location $root
+    # The commit deployed, read by the server: reports tell what each deployment changed.
+    $versionFile = Join-Path $root 'src/AiArena.Server/version.json'
+    $commit = git log -1 --format='%h%x1f%s%x1f%cI' 2>$null
+    if ($LASTEXITCODE -eq 0 -and $commit) {
+        $id, $subject, $date = $commit -split [char]0x1f
+        $dirty = git status --porcelain 2>$null
+        if ($dirty) { $id = "$id+" }
+        [IO.File]::WriteAllText($versionFile, (@{ id = $id; subject = $subject; committedAt = $date } | ConvertTo-Json -Compress))
+    }
     try {
         Invoke-Checked {
             tar -czf $archive --exclude=bin --exclude=obj --exclude=node_modules --exclude=.vs --exclude=.claude `
@@ -67,7 +76,10 @@ try {
                 Dockerfile .dockerignore AiArena.sln Directory.Build.props src web deploy
         }
     }
-    finally { Pop-Location }
+    finally {
+        Remove-Item $versionFile -ErrorAction SilentlyContinue
+        Pop-Location
+    }
 
 
     # Old source folders are replaced so that deleted files do not linger; deploy/.env,

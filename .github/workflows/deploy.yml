@@ -90,6 +90,9 @@ jobs:
 
       - name: Pack the source code
         run: |
+          # The commit deployed, read by the server: reports tell what each deployment changed.
+          git log -1 --format='%h%x1f%s%x1f%cI' | python3 -c 'import json,sys; i,s,d=sys.stdin.read().rstrip("\n").split("\x1f"); print(json.dumps({"id":i,"subject":s,"committedAt":d}))' > src/AiArena.Server/version.json
+          cat src/AiArena.Server/version.json
           tar -czf /tmp/ai-arena.tar.gz --exclude=bin --exclude=obj --exclude=node_modules --exclude=.vs --exclude=.claude \
             --exclude=src/AiArena.Server/wwwroot --exclude=replays --exclude=publish --exclude=backups \
             --exclude=deploy/.env --exclude='*.db' --exclude='*.db-*' \

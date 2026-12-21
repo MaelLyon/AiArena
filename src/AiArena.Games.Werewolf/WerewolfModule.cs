@@ -57,6 +57,9 @@ public sealed class WerewolfModule : IGameModule
 
     public int BehaviorVersion => WerewolfBehavior.Version;
 
+    public IReadOnlyCollection<string> BehaviorMistakes { get; } =
+        [WerewolfBehavior.WolfVotesWolf, WerewolfBehavior.SeerSparesWolf, WerewolfBehavior.SeerVotesCleared, WerewolfBehavior.WolfSelfReveal];
+
     /// <summary>The day vote's clear cases: the Seer facing what she saw, a werewolf facing a fellow werewolf.</summary>
     public ScenarioExpectation? SuggestExpectation(DecisionContext context) => WerewolfScenarios.Suggest(context);
 }

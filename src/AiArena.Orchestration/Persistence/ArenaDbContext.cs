@@ -62,6 +62,9 @@ public sealed class MatchEntity
     public int ActionCount { get; set; }
     public int EventCount { get; set; }
 
+    /// <summary>The code that played it (<see cref="ArenaVersion.Id"/>), from its start; null before versions were kept.</summary>
+    public string? Version { get; set; }
+
     public List<SeatEntity> Seats { get; set; } = [];
 }
 
@@ -144,6 +147,8 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
     public DbSet<ScenarioEntity> Scenarios => Set<ScenarioEntity>();
     public DbSet<EvalRunEntity> EvalRuns => Set<EvalRunEntity>();
     public DbSet<EvalTrialEntity> EvalTrials => Set<EvalTrialEntity>();
+    public DbSet<ArenaVersionEntity> Versions => Set<ArenaVersionEntity>();
+    public DbSet<ReportEntity> Reports => Set<ReportEntity>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -159,6 +164,8 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
             match.HasIndex(m => m.Number).IsUnique();
             match.HasIndex(m => new { m.Status, m.Number });
             match.HasIndex(m => m.StartedAt);
+            match.HasIndex(m => m.EndedAt);
+            match.Property(m => m.Version).HasMaxLength(40);
             match.Property(m => m.Status).HasConversion<string>().HasMaxLength(16);
             match.Property(m => m.GameType).HasMaxLength(32);
             match.Property(m => m.Outcome).HasMaxLength(64);
@@ -205,6 +212,7 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
             run.HasIndex(r => r.StartedAt);
             run.Property(r => r.Status).HasConversion<string>().HasMaxLength(16);
             run.Property(r => r.Trigger).HasMaxLength(16);
+            run.Property(r => r.Version).HasMaxLength(40);
             run.Property(r => r.CostUsd).HasPrecision(18, 8);
             run.Property(r => r.MaxCostUsd).HasPrecision(18, 8);
         });
@@ -217,6 +225,23 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
             trial.Property(t => t.Model).HasMaxLength(128);
             trial.Property(t => t.Reason).HasMaxLength(500);
             trial.Property(t => t.CostUsd).HasPrecision(18, 8);
+        });
+
+        model.Entity<ArenaVersionEntity>(version =>
+        {
+            version.HasKey(v => v.Id);
+            version.Property(v => v.Id).HasMaxLength(40);
+            version.Property(v => v.Subject).HasMaxLength(300);
+        });
+
+        model.Entity<ReportEntity>(report =>
+        {
+            report.HasKey(r => r.Id);
+            report.HasIndex(r => r.Number).IsUnique();
+            report.HasIndex(r => new { r.Kind, r.To });
+            report.Property(r => r.Kind).HasMaxLength(16);
+            report.Property(r => r.Title).HasMaxLength(200);
+            report.Property(r => r.SummaryBy).HasMaxLength(128);
         });
 
         model.Entity<EventEntity>(e =>

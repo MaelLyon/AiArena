@@ -7,6 +7,7 @@ using AiArena.Orchestration;
 using AiArena.Orchestration.Broadcast;
 using AiArena.Orchestration.Evals;
 using AiArena.Orchestration.Persistence;
+using AiArena.Orchestration.Reports;
 
 namespace AiArena.Server;
 
@@ -280,6 +281,32 @@ public static class ArenaApi
         admin.MapPost("/evals/{id:guid}/stop", (Guid id, EvalService evals) =>
             evals.Stop(id) ? Results.NoContent() : Results.Conflict(new { message = "Cette exécution est déjà terminée." }));
 
+        // Reports: frozen figures over a period, against the period before and between versions of the code.
+        admin.MapGet("/reports", async (ReportService reports, CancellationToken ct) => await reports.ListAsync(ct));
+
+        admin.MapGet("/reports/default-period", async (ReportService reports, CancellationToken ct) => await reports.DefaultPeriodAsync(ct));
+
+        admin.MapPost("/reports", async (ReportRequest request, ReportService reports, CancellationToken ct) =>
+        {
+            var period = request.From is { } from && request.To is { } to ? new ReportPeriod(from.ToUniversalTime(), to.ToUniversalTime()) : await reports.DefaultPeriodAsync(ct);
+            var (report, error) = await reports.GenerateAsync(ReportKinds.Manual, period.From, period.To, ct);
+            return report is null ? Results.BadRequest(new { message = error }) : Results.Ok(report);
+        });
+
+        admin.MapGet("/reports/{id:guid}", async (Guid id, ReportService reports, CancellationToken ct) =>
+            await reports.GetAsync(id, ct) is { } report ? Results.Ok(report) : Results.NotFound());
+
+        admin.MapDelete("/reports/{id:guid}", async (Guid id, ReportService reports, CancellationToken ct) =>
+            await reports.DeleteAsync(id, ct) ? Results.NoContent() : Results.NotFound());
+
+        admin.MapGet("/reports/settings", async (ReportService reports, CancellationToken ct) => await reports.GetSettingsAsync(ct));
+
+        admin.MapPut("/reports/settings", async (ReportSettings request, ReportService reports, CancellationToken ct) =>
+        {
+            await reports.SaveSettingsAsync(request, ct);
+            return Results.Ok(await reports.GetSettingsAsync(ct));
+        });
+
         // The models a provider offers, asked to the provider (cached an hour).
         admin.MapGet("/models/{provider}", async (string provider, AiArena.Providers.ModelLister lister, ILoggerFactory logs, CancellationToken ct) =>
         {
@@ -344,6 +371,8 @@ public static class ArenaApi
                 "text/html; charset=utf-8");
         }).RequireRateLimiting("admin");
     }
+
+    public sealed record ReportRequest(DateTime? From, DateTime? To);
 
     public sealed record CreateScenarioRequest(Guid MatchId, int Action, string? Indicator);
 

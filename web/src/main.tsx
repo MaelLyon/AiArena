@@ -7,11 +7,12 @@ import { Replay } from "./pages/Replay";
 import { BehaviorCasesPage, Ranking, Replays, Schedule } from "./pages/Lists";
 import { Stream } from "./pages/Stream";
 import { Admin, AdminSignInEvent, TokenKey } from "./pages/Admin";
+import { ReportPage } from "./pages/AdminReports";
 import { api, useResource } from "./api";
 import { chooseLang, languages, setDefaultLang, t, useLang } from "./i18n";
 
 // Hash routes: #/ (live), #/replays, #/replay/{id}[?action=n], #/schedule, #/ranking, #/behavior/{key}?model=…, and #/stream
-// (1920x1080 broadcast scene for OBS, options after "?"), #/admin (operator, not linked).
+// (1920x1080 broadcast scene for OBS, options after "?"), #/admin (operator, not linked), #/report/{id} (admin).
 function useRoute() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -67,7 +68,7 @@ function Site({ page, id, query }: { page: string; id?: string; query: URLSearch
           ))}
           {/* Only once signed in to the administration in this tab. */}
           {admin && (
-            <a href="#/admin" className={page === "admin" ? "active" : ""}>
+            <a href="#/admin" className={page === "admin" || page === "report" ? "active" : ""}>
               Admin
             </a>
           )}
@@ -91,6 +92,7 @@ function Site({ page, id, query }: { page: string; id?: string; query: URLSearch
         {page === "ranking" && <Ranking />}
         {page === "behavior" && id && <BehaviorCasesPage indicator={decodeURIComponent(id)} query={query} />}
         {page === "admin" && <Admin />}
+        {page === "report" && id && <ReportPage id={id} />}
       </main>
       <footer className="site-footer">
         {t().footer}

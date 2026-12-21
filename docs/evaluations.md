@@ -79,7 +79,7 @@ Rappels de l'article :
 
 - [x] Point 1 : notes de comportement depuis les transcriptions
 - [x] Point 2 : scénarios figés (réponses attendues fixées par l'admin ; juge IA plus tard)
-- [ ] Point 3 : statistiques honnêtes
+- [ ] Point 3 : statistiques honnêtes (en partie : marges et tests dans les rapports ; pas encore dans le classement)
 - [ ] Point 4 : régularité (pass^k)
 - [ ] Point 5 : juge IA
 - [ ] Point 6 : prédictions Twitch
@@ -280,3 +280,63 @@ des scénarios rappelle le résultat de la dernière exécution qui les a posés
   texte, analyser le style) viendra ensuite, toujours sous supervision.
 - Les suggestions automatiques ne couvrent que le vote du jour.
 - Les taux sont bruts : intervalles de confiance et seuils viendront avec le point 3.
+
+## Rapports (étape A : chiffres et graphiques, sans IA)
+
+But : évaluer **le projet** (ce que chaque modification du code apporte), puis les modèles.
+
+### Versions du code
+
+- Au déploiement (`.github/workflows/deploy.yml`, `scripts/deploy-vps.ps1`), le commit est écrit
+  dans `src/AiArena.Server/version.json` (identifiant court, message, date ; non suivi par git).
+  Le serveur le lit au démarrage (`ArenaVersion`) et l'enregistre dans la table `Versions`. Sans
+  ce fichier (serveur lancé à la main), la version est « dev ».
+- Chaque partie garde la version qui l'a jouée (`Matches.Version`, fixée à son démarrage), chaque
+  exécution de scénarios aussi (`EvalRuns.Version`). Les parties d'avant n'ont pas de version
+  (« inconnue »).
+
+### Ce qu'un rapport contient
+
+- **Période** : hebdo = semaine civile (lundi → lundi, UTC), mensuel = mois civil, à la demande =
+  par défaut la période qu'aucun rapport n'a couverte (de la fin du dernier à maintenant),
+  modifiable. Comparé à la période précédente de même longueur (le mois précédent pour un mensuel).
+- **Chiffres clés**, sur les places tenues par une IA : erreurs de jeu (les indicateurs que le jeu
+  déclare comme erreurs, `IGameModule.BehaviorMistakes`), réponses invalides, coups de repli,
+  scénarios réussis, temps de réponse, coût par partie. Chacun avec sa valeur d'avant, sa marge
+  (95 %) et un verdict : mieux, moins bien, stable (écart explicable par le hasard) ou trop peu
+  de données.
+- **Versions du code** qui ont joué dans la période, chacune comparée à la précédente sur toutes
+  leurs parties des deux périodes : c'est la réponse à « qu'a apporté ce changement ? ».
+- **Modèles** : taux de victoire avec marge et période précédente, erreurs, invalides,
+  scénarios, coût ; le joueur simulé (« random ») sert de référence.
+- **Au fil de la période** : jour par jour (hebdo) ou semaine par semaine (mensuel), pour voir
+  l'évolution à l'intérieur de la période.
+- **Façon de jouer** : chaque indicateur avant → maintenant.
+- **Points clés** : quelques phrases tirées des chiffres par des règles (une par version et par
+  sens, une pour la période, le modèle en tête, les alertes « peu de données »).
+
+### Règles statistiques (`ReportStats`)
+
+- Taux : intervalle de Wilson à 95 % ; comparaison par test de deux proportions (|z| ≥ 1,96),
+  seulement avec au moins 30 occasions de chaque côté.
+- Moyennes (temps, coût) : test de Welch sur les places ou les parties, au moins 10 de chaque côté.
+- Moins de 10 parties avec des IA dans la période : le rapport le signale.
+
+### Fonctionnement
+
+- Un rapport est **figé** à sa création (table `Reports`, données en JSON) : changer une définition
+  plus tard ne le modifie pas, et les rapports restent comparables.
+- `ReportScheduler` fait les rapports hebdo et mensuels dus (une heure après la fin de la période,
+  rattrapés après un arrêt, jamais pour une période antérieure à la première partie). Réglable
+  dans Admin → Rapports, où l'on génère aussi un rapport à la demande.
+- Page `#/report/{id}` (admin connecté) : infographie imprimable (bouton « Imprimer / PDF »),
+  graphiques avec infobulles, données en tableau sur demande.
+- Code : `src/AiArena.Orchestration/Reports/` (`ReportBuilder`, `ReportStats`, `ReportService`),
+  `src/AiArena.Orchestration/ArenaVersion.cs`, `web/src/pages/AdminReports.tsx` ; migration
+  `VersionsAndReports` ; tests `tests/AiArena.Orchestration.Tests/ReportTests.cs`.
+
+### Suite (étape B)
+
+Le juge IA rédigera une synthèse à partir de ces chiffres (champ `Summary`, affiché en tête des
+points clés), avec un plafond de coût par rapport compté dans le budget. Le mensuel la fera porter
+sur l'évolution d'une semaine à l'autre.

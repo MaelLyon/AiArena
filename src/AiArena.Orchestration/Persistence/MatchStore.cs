@@ -74,6 +74,9 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
     /// <summary>Model of a simulated seat: random moves, no AI.</summary>
     public const string SimulatedModel = "random";
 
+    /// <summary>The code running: written on each match at its start.</summary>
+    public string? Version { get; init; }
+
     /// <summary>
     /// Matches with a simulated seat are kept but never shown: not listed, not aired, not in
     /// the leaderboard. Spectators then only see AIs playing.
@@ -226,6 +229,7 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
         var match = await db.Matches.Include(m => m.Seats).SingleAsync(m => m.Id == id, ct);
         match.Status = MatchStatus.Running;
         match.StartedAt ??= now;
+        match.Version ??= Version;
         if (resumed)
             match.Resumes++;
         foreach (var seat in match.Seats)

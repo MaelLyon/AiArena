@@ -87,6 +87,9 @@ public sealed class EvalRunEntity
     public DateTime StartedAt { get; set; }
     public DateTime? EndedAt { get; set; }
     public string? Error { get; set; }
+
+    /// <summary>The code that ran it (<see cref="ArenaVersion.Id"/>).</summary>
+    public string? Version { get; set; }
 }
 
 /// <summary>One answer of one model to one scenario, graded by code.</summary>

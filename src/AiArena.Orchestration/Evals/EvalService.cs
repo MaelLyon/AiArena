@@ -131,7 +131,8 @@ public sealed class EvalService(
     BudgetGuard budget,
     ArenaSettings settings,
     TimeProvider time,
-    ILogger<EvalService> logger)
+    ILogger<EvalService> logger,
+    ArenaVersion? version = null)
 {
     public const string SettingKey = "evals";
     public const string Neutral = "neutral";
@@ -406,6 +407,7 @@ public sealed class EvalService(
                 TrialsPlanned = trials * scenarios.Count * models.Count,
                 MaxCostUsd = ceiling,
                 StartedAt = Now,
+                Version = version?.Id,
             };
             _running = (run.Id, new CancellationTokenSource(), Task.CompletedTask);
         }
