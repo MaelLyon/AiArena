@@ -66,6 +66,10 @@ export interface GameView {
   election?: boolean;
   outcome?: string;
   reason?: string;
+  /** Werewolves dealt at the start (public). */
+  werewolves?: number;
+  /** The village's last verdict: who went, with how many votes. */
+  lastEliminated?: { seat: number; votes?: number };
 }
 
 export const roleLabel = (role: string) => tw().roles[role] ?? role;
@@ -155,6 +159,7 @@ function apply(v: GameView, item: TimelineItem, showHidden: boolean) {
 
   switch (e.type) {
     case "game_started":
+      v.werewolves = Number(e.data?.werewolves ?? 0) || undefined;
       push("phase", f.gameStarted(e.data?.players, e.data?.werewolves), { note: "start" });
       break;
     case "role_assigned":
@@ -238,6 +243,7 @@ function apply(v: GameView, item: TimelineItem, showHidden: boolean) {
       break;
     case "player_eliminated":
       if (target) kill(target, e.data?.role);
+      if (e.target !== undefined) v.lastEliminated = { seat: e.target, votes: e.data?.votes ? Number(e.data.votes) : undefined };
       push("death", f.eliminated(name(e.target), roleText(e.data?.role)), { target: e.target, role: e.data?.role, note: "vote" });
       break;
     case "vote_tied":

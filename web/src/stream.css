@@ -105,10 +105,29 @@
   background: rgba(16, 19, 34, 0.85);
   overflow: hidden;
 }
+.s-feed { display: flex; flex-direction: column; }
+/* Catch-up card over the feed, for spectators who just arrived. */
+.s-brief {
+  flex: none;
+  margin: 16px 18px 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(244, 193, 101, 0.07);
+  border: 1px solid rgba(244, 193, 101, 0.28);
+  font-size: 19px;
+  line-height: 1.4;
+  color: #d9dbea;
+}
+.s-brief-title { font-weight: 800; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.s-brief-now { font-weight: 700; color: var(--text); }
+.s-brief-role { font-size: 16px; font-weight: 700; }
+.s-brief-goal { margin-top: 4px; font-size: 16px; color: var(--muted); }
 /* Newest lines at the bottom; the oldest fade out at the top. */
 .s-feed-lines {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
