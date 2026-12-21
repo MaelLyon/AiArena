@@ -22,6 +22,15 @@ export function anyRoleLabel(role: string) {
   return role;
 }
 
+/** Column and explanation of a game's behaviour indicator (statistics across games); undefined when no game knows it. */
+export function anyBehaviorLabel(key: string): [string, string] | undefined {
+  for (const m of modules) {
+    const label = m.behaviorLabel?.(key);
+    if (label) return label;
+  }
+  return undefined;
+}
+
 /** An outcome label when only the outcome is known. */
 export function outcomeLabel(gameType: string | undefined, outcome?: string) {
   return gameModule(gameType)?.outcomeLabel(outcome) ?? outcome;

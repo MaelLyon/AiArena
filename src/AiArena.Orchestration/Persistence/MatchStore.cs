@@ -19,6 +19,20 @@ public sealed record ModelRoleStats(string Model, string Role, int Games, int Wi
     public double WinRate => Games == 0 ? 0 : (double)Wins / Games;
 }
 
+/// <summary>Sum of one behaviour indicator of a seat: <see cref="Value"/> over <see cref="Opportunities"/> occasions.</summary>
+public sealed record BehaviorTally(double Value, int Opportunities);
+
+/// <summary>
+/// One behaviour indicator of a model, pooled over its seats: <see cref="Rate"/> is a share of
+/// occasions for a count, an average per occasion for tokens or milliseconds.
+/// </summary>
+/// <param name="Role">Null: every role. Only the indicators all games share are also given by role.</param>
+/// <param name="Games">Seats (matches) that had at least one occasion.</param>
+public sealed record BehaviorStats(string Model, string? Role, string Key, double Value, int Opportunities, int Games)
+{
+    public double Rate => Opportunities == 0 ? 0 : Value / Opportunities;
+}
+
 /// <summary>
 /// Reads and writes matches. Each call uses its own short-lived context. One orchestrator
 /// writes at a time: the arena runs a single channel.
@@ -249,7 +263,9 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
         return rows.Select(ArenaJson.Deserialize<GameEvent>).ToList();
     }
 
-    public async Task CompleteAsync(Guid id, GameResult result, IReadOnlyList<SeatOutcome> seats, bool replayVerified, DateTime now, CancellationToken ct = default)
+    /// <param name="behavior">Behaviour indicators of every seat (BehaviorMetrics); null: computed later by <see cref="BackfillBehaviorAsync"/>.</param>
+    public async Task CompleteAsync(Guid id, GameResult result, IReadOnlyList<SeatOutcome> seats, bool replayVerified, DateTime now,
+        CancellationToken ct = default, IReadOnlyList<SeatMetric>? behavior = null)
     {
         await using var db = await contexts.CreateDbContextAsync(ct);
         var match = await db.Matches.Include(m => m.Seats).SingleAsync(m => m.Id == id, ct);
@@ -263,8 +279,37 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
             seat.Role = seats[seat.Seat].Role;
             seat.Team = seats[seat.Seat].Team;
             seat.Won = seats[seat.Seat].Won;
+            if (behavior is not null)
+                seat.BehaviorJson = BehaviorJsonOf(behavior, seat.Seat);
         }
         await db.SaveChangesAsync(ct);
+    }
+
+    private static string BehaviorJsonOf(IReadOnlyList<SeatMetric> metrics, int seat) =>
+        ArenaJson.Serialize(metrics.Where(m => m.Seat == seat).ToDictionary(m => m.Key, m => new BehaviorTally(m.Value, m.Opportunities)));
+
+    /// <summary>
+    /// Computes the behaviour indicators of completed matches that have none yet (played before
+    /// they existed), at most <paramref name="max"/> of them. Returns how many were filled.
+    /// </summary>
+    public async Task<int> BackfillBehaviorAsync(Func<MatchRecord, IReadOnlyList<SeatMetric>> compute, int max = 500, CancellationToken ct = default)
+    {
+        List<Guid> ids;
+        await using (var db = await contexts.CreateDbContextAsync(ct))
+        {
+            ids = await db.Matches.Where(m => m.Status == MatchStatus.Completed && m.Seats.Any(s => s.BehaviorJson == null))
+                .OrderBy(m => m.Number).Select(m => m.Id).Take(max).ToListAsync(ct);
+        }
+        foreach (var id in ids)
+        {
+            // Written even when empty, so a match is never taken up again.
+            var metrics = await LoadRecordAsync(id, ct) is { } record ? compute(record) : [];
+            await using var db = await contexts.CreateDbContextAsync(ct);
+            foreach (var seat in await db.Seats.Where(s => s.MatchId == id).ToListAsync(ct))
+                seat.BehaviorJson = BehaviorJsonOf(metrics, seat.Seat);
+            await db.SaveChangesAsync(ct);
+        }
+        return ids.Count;
     }
 
     public async Task EndAsync(Guid id, MatchStatus status, string error, DateTime now, CancellationToken ct = default)
@@ -408,6 +453,30 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
             .Select(g => new ModelRoleStats(g.Key.Model, g.Key.Role, g.Count(), g.Count(s => s.Won == true)))
             .OrderBy(s => s.Model).ThenBy(s => s.Role)
             .ToList();
+    }
+
+    /// <summary>
+    /// Behaviour indicators by model, and by model and role for <paramref name="byRole"/> keys,
+    /// over the same seats as the win rates.
+    /// </summary>
+    public async Task<IReadOnlyList<BehaviorStats>> BehaviorStatsAsync(StatsFilter? filter = null, IReadOnlyCollection<string>? byRole = null,
+        CancellationToken ct = default)
+    {
+        var seats = await CompletedSeatsAsync(filter ?? new StatsFilter(), ct);
+        var tallies = seats.Where(s => s.BehaviorJson is not null)
+            .SelectMany(s => ArenaJson.Deserialize<Dictionary<string, BehaviorTally>>(s.BehaviorJson!)
+                .Where(t => t.Value.Opportunities > 0)
+                .Select(t => (s.Model, Role: s.Role ?? "?", t.Key, Tally: t.Value)))
+            .ToList();
+        static BehaviorStats Pool(string model, string? role, string key, IEnumerable<BehaviorTally> group)
+        {
+            var list = group.ToList();
+            return new BehaviorStats(model, role, key, list.Sum(t => t.Value), list.Sum(t => t.Opportunities), list.Count);
+        }
+        var byModel = tallies.GroupBy(t => (t.Model, t.Key)).Select(g => Pool(g.Key.Model, null, g.Key.Key, g.Select(t => t.Tally)));
+        var perRole = tallies.Where(t => byRole?.Contains(t.Key) == true).GroupBy(t => (t.Model, t.Role, t.Key))
+            .Select(g => Pool(g.Key.Model, g.Key.Role, g.Key.Key, g.Select(t => t.Tally)));
+        return byModel.Concat(perRole).OrderBy(s => s.Model).ThenBy(s => s.Role).ThenBy(s => s.Key, StringComparer.Ordinal).ToList();
     }
 
     private async Task<List<SeatEntity>> CompletedSeatsAsync(StatsFilter filter, CancellationToken ct)

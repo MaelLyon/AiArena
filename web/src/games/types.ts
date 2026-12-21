@@ -31,6 +31,8 @@ export interface GameModule<V extends BaseView = BaseView> {
   reasonLabel(reason?: string): string | undefined;
   /** Role or seat label by the engine's name; the name itself when unknown. */
   roleLabel(role: string): string;
+  /** Leaderboard: column and explanation of one of the game's behaviour indicators, by the server's key. */
+  behaviorLabel?(key: string): [string, string] | undefined;
   /** Icon of an outcome on the stream's end screen. */
   outcomeIcon?(outcome?: string): string | undefined;
   /** Portrait of a role on the stream's end cards. */

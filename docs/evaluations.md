@@ -45,7 +45,8 @@ Rappels de l'article :
 
 ## 2. À mettre en place (du meilleur rapport effort/valeur au moins bon)
 
-1. **Notes de comportement calculées depuis les transcriptions** (sans IA, sans coût). Exemples :
+1. ✅ **Notes de comportement calculées depuis les transcriptions** (sans IA, sans coût), voir
+   « Point 1 : fait » plus bas. Exemples :
    loup qui vote contre un loup ; Voyante qui a vu un loup mais vote pour quelqu'un d'autre ;
    docteur qui ne se protège jamais ou toujours la même personne ; loup qui se dénonce en public ;
    taux de réponses invalides ; tokens et latence par décision.
@@ -76,10 +77,92 @@ Rappels de l'article :
 
 ## Avancement
 
-- [ ] Point 1 : notes de comportement depuis les transcriptions
+- [x] Point 1 : notes de comportement depuis les transcriptions
 - [ ] Point 2 : scénarios figés
 - [ ] Point 3 : statistiques honnêtes
 - [ ] Point 4 : régularité (pass^k)
 - [ ] Point 5 : juge IA
 - [ ] Point 6 : prédictions Twitch
 - [ ] Point 7 : relecture et annotations
+
+## Point 1 : fait
+
+Chaque partie terminée reçoit, siège par siège, des indicateurs calculés par le code depuis son
+enregistrement. Aucun appel d'IA, aucun coût. Un indicateur est une paire
+**valeur / occasions** : l'*occasion* est le moment où le comportement peut se produire, la
+*valeur* compte les fois où il se produit (ou somme des tokens, des millisecondes). Les sommes se
+cumulent sur les sièges et les parties, puis se divisent : on obtient une part (ou une moyenne)
+groupée par modèle. Un siège sans occasion n'a pas d'indicateur, ce qui évite de mélanger « jamais
+arrivé » et « jamais eu l'occasion ».
+
+### Indicateurs communs à tous les jeux (`DecisionMetrics`, dans Core)
+
+Occasion : chaque décision demandée au siège, quel que soit le jeu.
+
+| Clé | Valeur comptée |
+|---|---|
+| `invalid_reply` | La première réponse a été refusée (format, coup interdit, délai dépassé, erreur), même si un nouvel essai l'a corrigée. |
+| `fallback` | Aucune réponse valide après tous les essais : le moteur a joué le coup de repli. |
+| `input_tokens` | Tokens lus, cache compris (lecture et écriture), tous essais compris : une moyenne par décision. |
+| `output_tokens` | Tokens écrits, tous essais compris : une moyenne par décision. |
+| `latency_ms` | Temps réel entre la demande et la réponse valide ou le repli, essais compris : une moyenne. |
+
+Ils sont donnés par modèle et par modèle et rôle.
+
+### Indicateurs du Loup-garou (`WerewolfBehavior`, dans le module Werewolf)
+
+Les actions sont rejouées dans le moteur : chaque décision est jugée sur ce qui était vrai au
+moment où elle a été prise (rôles, joueurs en vie, ce que la Voyante avait vu). **Un coup de
+repli n'est jamais jugé** : c'est le choix du moteur, pas du modèle. Ils sont donnés par modèle,
+le rôle étant fixé par la définition.
+
+| Clé | Occasion | Se produit quand | Ne se produit pas, par exemple |
+|---|---|---|---|
+| `wolf_votes_wolf` | Vote du jour d'un loup-garou alors qu'un autre loup-garou est en vie | La cible est un loup-garou | Il vote contre un villageois. Loup seul en vie : pas d'occasion. |
+| `seer_spares_wolf` | Vote du jour de la Voyante alors qu'un loup qu'elle a inspecté est en vie | Elle ne vote contre aucun de ces loups | Elle vote contre le loup vu. Loup vu déjà mort : pas d'occasion. |
+| `seer_votes_cleared` | Vote du jour de la Voyante alors qu'un joueur qu'elle a vu innocent est en vie | Elle vote contre l'un d'eux | Elle vote contre quelqu'un d'autre. Innocent vu déjà mort : pas d'occasion. |
+| `doctor_self_protect` | Chaque protection du Docteur | Il se protège lui-même | Il protège un autre joueur. |
+| `doctor_never_self` | Partie où le Docteur a choisi au moins 2 protections | Aucune sur lui-même | Au moins une sur lui. Une seule protection : pas d'occasion. |
+| `doctor_same_target` | Idem | Toutes sur le même joueur (lui compris) | Au moins deux cibles différentes. |
+| `wolf_self_reveal` | Partie où un loup-garou a écrit au moins un message public (débat du jour, candidature ou campagne de maire) | Un de ces messages est un aveu | Démenti, hypothèse, question, ou aveu dans la discussion secrète des loups. |
+
+Aveu (`WerewolfBehavior.IsConfession`) : une phrase, prise seule, commence (après « oui, », « ok, »,
+« bon, », « j'avoue, », « yes, », « fine, »…) par « je suis (un | le | l'un des) loup »,
+« moi, je suis loup », « c'est moi le loup », « nous sommes les loups », « I am / I'm (a | the)
+(were)wolf », « we are the wolves »… Une phrase qui finit par « ? » est une question. Les
+négations (« je ne suis pas un loup », « je suis pas un loup »), les hypothèses (« si je suis un
+loup ») et le discours rapporté (« il pense que je suis un loup ») ne commencent pas ainsi, donc ne
+comptent pas. La règle est volontairement étroite : elle rate des aveux tournés autrement, mais
+deux lecteurs qui l'appliquent rendent le même verdict. Les tests listent les cas.
+
+La nuit, un loup ne peut pas viser un autre loup : le moteur ne le propose pas. Une tentative ne
+laisse qu'une réponse refusée, comptée dans `invalid_reply`.
+
+Ce sont des constats, pas des jugements : voter contre un autre loup peut être une ruse, et un
+Docteur qui se protège toujours peut avoir raison.
+
+### Où c'est fait
+
+- `src/AiArena.Core/Matches/BehaviorMetrics.cs` : `SeatMetric`, `DecisionMetrics`, `BehaviorMetrics.Of`.
+- `IGameModule.Behavior(MatchRecord)` : les indicateurs propres à un jeu (aucun par défaut).
+- `src/AiArena.Games.Werewolf/WerewolfBehavior.cs` : les indicateurs du Loup-garou.
+- Stockage : colonne `Seats.BehaviorJson` (migration `SeatBehavior`), remplie à la fin de chaque
+  partie par `ArenaOrchestrator`. Les parties jouées avant sont complétées au démarrage
+  (`BackfillBehaviorAsync`).
+- `MatchStore.BehaviorStatsAsync` : regroupement par modèle (et par rôle pour les indicateurs
+  communs) avec les filtres du classement (classée, langue, mémoire, personnalité, période).
+- `/api/stats` renvoie `behavior` ; la page Classement montre réponses invalides, replis,
+  tokens et latence par modèle et par rôle, et une section « Façon de jouer ».
+- Tests : `tests/AiArena.Games.Tests/WerewolfBehaviorTests.cs` (parties scénarisées avec
+  `WerewolfTestKit`, cas où le comportement se produit et où il ne se produit pas, coups de repli,
+  règle d'aveu, et 30 parties de `RandomAgent` recoupées avec les événements du moteur),
+  `tests/AiArena.Core.Tests/DecisionMetricsTests.cs`, `tests/AiArena.Orchestration.Tests/BehaviorStatsTests.cs`.
+
+### Limites connues
+
+- Pas encore d'intervalle de confiance ni de nombre minimal d'occasions affiché comme seuil :
+  c'est le point 3. Le nombre d'occasions est affiché à côté de chaque part.
+- La latence dépend du fournisseur et de la charge, pas seulement du modèle.
+- Ajouter un indicateur ne recalcule pas les parties qui en ont déjà : vider `BehaviorJson`
+  (par exemple `UPDATE "Seats" SET "BehaviorJson" = NULL`) puis redémarrer pour tout recalculer.
+

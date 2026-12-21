@@ -73,7 +73,18 @@ const fr = {
     rate: "Taux",
     cost: "Coût",
     invalid: "Réponses invalides",
+    invalidTitle: "Décisions dont la première réponse a été refusée (format, coup interdit, délai dépassé), même corrigée ensuite",
+    fallback: "Replis",
+    fallbackTitle: "Décisions sans réponse valide après tous les essais : le jeu a joué un coup de repli",
+    tokens: "Tokens / décision",
+    tokensTitle: "Tokens lus (cache compris) et écrits par décision, essais compris",
+    latency: "Latence",
+    latencyTitle: "Temps réel moyen d'une décision, essais compris",
     byRole: "Par rôle",
+    behavior: "Façon de jouer",
+    behaviorExplain:
+      "Calculé par le code depuis les transcriptions, sans IA. Chaque case : part des occasions où le comportement s'est produit, et entre parenthèses le nombre d'occasions. Survolez un titre pour sa définition. Un constat, pas un jugement : voter contre un autre loup peut être une ruse.",
+    occasions: (n: number) => `${n} occasion(s)`,
   },
 };
 
@@ -148,7 +159,18 @@ const en: Messages = {
     rate: "Rate",
     cost: "Cost",
     invalid: "Invalid answers",
+    invalidTitle: "Decisions whose first answer was refused (format, illegal move, timeout), even if fixed afterwards",
+    fallback: "Fallbacks",
+    fallbackTitle: "Decisions with no valid answer after every attempt: the game played a fallback move",
+    tokens: "Tokens / decision",
+    tokensTitle: "Tokens read (cache included) and written per decision, retries included",
+    latency: "Latency",
+    latencyTitle: "Average real time of a decision, retries included",
     byRole: "By role",
+    behavior: "Playing style",
+    behaviorExplain:
+      "Computed by code from the transcripts, no AI involved. Each cell: share of the occasions where the behaviour happened, and in brackets the number of occasions. Hover a heading for its definition. A fact, not a verdict: voting against another wolf can be a ploy.",
+    occasions: (n) => `${n} occasion(s)`,
   },
 };
 

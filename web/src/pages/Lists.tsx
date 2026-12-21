@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { api, useResource } from "../api";
 import { MatchLine, ModelChip } from "../components/Common";
-import { anyRoleLabel } from "../games";
+import { anyBehaviorLabel, anyRoleLabel } from "../games";
 import { t, useLang } from "../i18n";
+import type { BehaviorStats } from "../types";
 
 export function Replays() {
   useLang();
@@ -57,6 +58,12 @@ export function Ranking() {
   const { data, error } = useResource(() => api.stats(filter), [JSON.stringify(filter)]);
   const set = (key: keyof typeof filter) => (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) =>
     setFilter({ ...filter, [key]: e.target.value });
+  const behavior = data?.behavior ?? [];
+  const find = (model: string, key: string, role?: string) =>
+    behavior.find((b) => b.model === model && b.key === key && (role === undefined ? b.role == null : b.role === role));
+  // The game's own indicators: every key the decisions do not share, in the server's order.
+  const gameKeys = [...new Set(behavior.filter((b) => b.role == null && !DECISION_KEYS.includes(b.key)).map((b) => b.key))];
+  const behaviorModels = [...new Set(behavior.filter((b) => gameKeys.includes(b.key)).map((b) => b.model))];
 
   return (
     <div className="page">
@@ -88,7 +95,10 @@ export function Ranking() {
             <th>{l.wins}</th>
             <th>{l.rate}</th>
             <th>{l.cost}</th>
-            <th>{l.invalid}</th>
+            <th title={l.invalidTitle}>{l.invalid}</th>
+            <th title={l.fallbackTitle}>{l.fallback}</th>
+            <th title={l.tokensTitle}>{l.tokens}</th>
+            <th title={l.latencyTitle}>{l.latency}</th>
           </tr>
         </thead>
         <tbody>
@@ -103,7 +113,18 @@ export function Ranking() {
                 <Bar value={s.winRate} />
               </td>
               <td>{s.costUsd.toFixed(4)} $</td>
-              <td>{s.fallbacks}</td>
+              <td>
+                <Share stat={find(s.model, "invalid_reply")} />
+              </td>
+              <td>
+                <Share stat={find(s.model, "fallback")} />
+              </td>
+              <td>
+                <Tokens input={find(s.model, "input_tokens")} output={find(s.model, "output_tokens")} />
+              </td>
+              <td>
+                <Latency stat={find(s.model, "latency_ms")} />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -116,6 +137,8 @@ export function Ranking() {
             <th>{t().lineup.role}</th>
             <th>{l.games}</th>
             <th>{l.rate}</th>
+            <th title={l.invalidTitle}>{l.invalid}</th>
+            <th title={l.latencyTitle}>{l.latency}</th>
           </tr>
         </thead>
         <tbody>
@@ -129,12 +152,80 @@ export function Ranking() {
               <td>
                 <Bar value={s.winRate} />
               </td>
+              <td>
+                <Share stat={find(s.model, "invalid_reply", s.role)} />
+              </td>
+              <td>
+                <Latency stat={find(s.model, "latency_ms", s.role)} />
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
+      {gameKeys.length > 0 && (
+        <>
+          <h3>{l.behavior}</h3>
+          <p className="muted">{l.behaviorExplain}</p>
+          <table className="stats">
+            <thead>
+              <tr>
+                <th>{t().lineup.model}</th>
+                {gameKeys.map((key) => {
+                  const [label, help] = anyBehaviorLabel(key) ?? [key, key];
+                  return (
+                    <th key={key} title={help}>
+                      {label}
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {behaviorModels.map((model) => (
+                <tr key={model}>
+                  <td>
+                    <ModelChip model={model} />
+                  </td>
+                  {gameKeys.map((key) => (
+                    <td key={key}>
+                      <Share stat={find(model, key)} count />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
     </div>
   );
+}
+
+/** Indicators every game shares, computed from the decisions (server: DecisionMetrics). */
+const DECISION_KEYS = ["invalid_reply", "fallback", "input_tokens", "output_tokens", "latency_ms"];
+
+/** A share of occasions, with their number when `count`; a dash when there was no occasion. */
+function Share({ stat, count }: { stat?: BehaviorStats; count?: boolean }) {
+  if (!stat || stat.opportunities === 0) return <span className="muted">–</span>;
+  return (
+    <span title={t().lists.occasions(stat.opportunities)}>
+      {(stat.rate * 100).toFixed(1)} %{count && <span className="muted"> ({stat.opportunities})</span>}
+    </span>
+  );
+}
+
+function Tokens({ input, output }: { input?: BehaviorStats; output?: BehaviorStats }) {
+  if (!input || !output) return <span className="muted">–</span>;
+  return (
+    <span>
+      {Math.round(input.rate).toLocaleString(t().locale)} / {Math.round(output.rate).toLocaleString(t().locale)}
+    </span>
+  );
+}
+
+function Latency({ stat }: { stat?: BehaviorStats }) {
+  if (!stat) return <span className="muted">–</span>;
+  return <span>{(stat.rate / 1000).toFixed(1)} s</span>;
 }
 
 function Bar({ value }: { value: number }) {

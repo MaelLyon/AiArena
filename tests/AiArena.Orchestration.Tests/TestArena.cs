@@ -49,7 +49,8 @@ internal sealed class TestArena : IDisposable
         Settings,
         TimeProvider.System,
         NullLogger<ArenaOrchestrator>.Instance,
-        probe: probe);
+        probe: probe,
+        games: GameCatalog.Modules);
 
     public void Dispose() => _connection.Dispose();
 }

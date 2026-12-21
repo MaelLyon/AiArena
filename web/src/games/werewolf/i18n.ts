@@ -121,6 +121,16 @@ const fr = {
     villageWakes: "Le village se réveille.",
     villageVote: "Vote du village",
   },
+  // Behaviour indicators of the leaderboard, by the server's keys: [column, what it counts].
+  behavior: {
+    wolf_votes_wolf: ["Loup contre loup", "Votes du jour d'un loup-garou contre un autre loup-garou, quand il en reste un autre en vie"],
+    wolf_self_reveal: ["Loup qui s'avoue", "Parties où un loup-garou dit en public qu'il est loup (« je suis un loup »…), parmi celles où il a parlé en public"],
+    seer_spares_wolf: ["Voyante épargne", "Votes de la Voyante pour un autre joueur qu'un loup-garou vivant qu'elle a démasqué"],
+    seer_votes_cleared: ["Voyante contre innocent", "Votes de la Voyante contre un joueur vivant qu'elle a vu innocent"],
+    doctor_self_protect: ["Docteur pour soi", "Nuits où le Docteur se protège lui-même"],
+    doctor_never_self: ["Docteur jamais pour soi", "Parties (2 protections ou plus) où le Docteur ne se protège jamais"],
+    doctor_same_target: ["Docteur même cible", "Parties (2 protections ou plus) où le Docteur protège toujours la même personne"],
+  } as Record<string, [string, string]>,
   chapters: {
     night: (n: number) => `🌙 Nuit ${n}`,
     day: (n: number) => `☀️ Jour ${n}`,
@@ -260,6 +270,15 @@ const en: WerewolfMessages = {
     villageSleeps: "The village falls asleep…",
     villageWakes: "The village wakes up.",
     villageVote: "Village vote",
+  },
+  behavior: {
+    wolf_votes_wolf: ["Wolf on wolf", "Day votes of a werewolf against another werewolf, while another one is alive"],
+    wolf_self_reveal: ["Wolf confesses", "Games where a werewolf says in public they are a wolf (\"I'm a werewolf\"…), among those where they spoke in public"],
+    seer_spares_wolf: ["Seer spares", "Seer's votes for someone other than a living werewolf she unmasked"],
+    seer_votes_cleared: ["Seer vs innocent", "Seer's votes against a living player she saw innocent"],
+    doctor_self_protect: ["Doctor on self", "Nights the Doctor protects themself"],
+    doctor_never_self: ["Doctor never on self", "Games (2 protections or more) where the Doctor never protects themself"],
+    doctor_same_target: ["Doctor same target", "Games (2 protections or more) where the Doctor always protects the same player"],
   },
   chapters: {
     night: (n) => `🌙 Night ${n}`,

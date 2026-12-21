@@ -1,5 +1,6 @@
 using AiArena.Core.Agents.Llm;
 using AiArena.Core.Games;
+using AiArena.Core.Matches;
 
 namespace AiArena.Games.Werewolf;
 
@@ -48,4 +49,7 @@ public sealed class WerewolfModule : IGameModule
         WerewolfEvents.PlayerReady or WerewolfEvents.PlayerUnready => TimeSpan.FromMilliseconds(300),
         _ => null,
     };
+
+    /// <summary>Werewolf's own indicators: votes against a fellow werewolf, the Seer's and the Doctor's choices, confessions.</summary>
+    public IReadOnlyList<SeatMetric> Behavior(MatchRecord record) => WerewolfBehavior.Compute(record);
 }

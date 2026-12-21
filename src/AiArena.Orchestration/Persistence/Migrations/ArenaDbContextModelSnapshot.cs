@@ -190,6 +190,9 @@ namespace AiArena.Orchestration.Persistence.Migrations
                     b.Property<string>("AgentJson")
                         .HasColumnType("text");
 
+                    b.Property<string>("BehaviorJson")
+                        .HasColumnType("text");
+
                     b.Property<int>("Calls")
                         .HasColumnType("integer");
 
