@@ -56,6 +56,8 @@ const fr = {
     speed: "Vitesse",
     result: "Résultat et statistiques",
     decision: (n: number) => `Décision n° ${n}`,
+    share: "Partager",
+    copied: "Lien copié",
   },
   lists: {
     noFinished: "Aucune partie terminée.",
@@ -194,6 +196,8 @@ const en: Messages = {
     speed: "Speed",
     result: "Result and statistics",
     decision: (n) => `Decision #${n}`,
+    share: "Share",
+    copied: "Link copied",
   },
   lists: {
     noFinished: "No finished game yet.",

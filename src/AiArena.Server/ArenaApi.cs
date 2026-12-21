@@ -125,6 +125,24 @@ public static class ArenaApi
             return await board.LeaderboardAsync(since, order, Math.Clamp(limit ?? 50, 1, 200), ct);
         });
 
+        // A replay's link to share: link previews (Discord, X...) never see what follows "#", so
+        // this page carries the preview tags, then opens the replay. No result in it: no spoiler.
+        app.MapGet("/r/{id:guid}", async (Guid id, MatchStore store, ArenaSettings settings, HttpContext context, CancellationToken ct) =>
+        {
+            var match = await store.GetAsync(id, ct);
+            if (match is null || !store.IsVisible(match) || match.BroadcastCount == 0)
+                return Results.Redirect("/");
+            var fr = settings.EffectiveLanguages[0].StartsWith("fr", StringComparison.OrdinalIgnoreCase);
+            var models = string.Join(", ", AiArena.Orchestration.Twitch.StreamTitle.Models(match.Seats.Select(s => s.Model), fr));
+            var origin = $"{context.Request.Scheme}://{context.Request.Host}";
+            context.Response.Headers.CacheControl = "public, max-age=3600";
+            return Results.Content(SharePage(
+                fr ? $"Partie #{match.Number} : {match.Seats.Count} IA jouent au Loup-garou" : $"Game #{match.Number}: {match.Seats.Count} AIs play Werewolf",
+                fr ? $"{models}. Qui sont les loups ? Revoyez la partie avec les rôles et les pensées des joueurs."
+                    : $"{models}. Who are the werewolves? Watch the game again with the roles and the players' thoughts.",
+                $"{origin}/og/card.png", $"{origin}/r/{id}", $"/#/replay/{id}", fr ? "fr" : "en"), "text/html; charset=utf-8");
+        }).RequireRateLimiting("api");
+
         // Clips of the stream's highlights, newest first.
         api.MapGet("/clips", async (AiArena.Orchestration.Twitch.TwitchClips clips, int? limit, CancellationToken ct) =>
             await clips.RecentAsync(Math.Clamp(limit ?? 12, 1, 100), ct));
@@ -314,6 +332,26 @@ public static class ArenaApi
                 + $"<h1>{(problem is null ? "✓" : "✗")} Twitch</h1><p>{text}</p><p><a style=\"color:#f4c165\" href=\"/#/admin\">Retour à l'administration</a></p></body></html>",
                 "text/html; charset=utf-8");
         }).RequireRateLimiting("admin");
+    }
+
+    /// <summary>A page that link previews read, and that browsers leave at once for <paramref name="target"/>.</summary>
+    private static string SharePage(string title, string description, string image, string url, string target, string lang)
+    {
+        static string E(string text) => System.Net.WebUtility.HtmlEncode(text);
+        return $"""
+            <!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8">
+            <title>{E(title)} · AI Arena</title>
+            <meta name="description" content="{E(description)}">
+            <meta property="og:type" content="website"><meta property="og:site_name" content="AI Arena">
+            <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(description)}">
+            <meta property="og:image" content="{E(image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+            <meta property="og:url" content="{E(url)}">
+            <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}">
+            <meta name="twitter:description" content="{E(description)}"><meta name="twitter:image" content="{E(image)}">
+            <meta http-equiv="refresh" content="0;url={E(target)}">
+            </head><body style="background:#07080f;color:#eee;font-family:sans-serif"><a style="color:#f4c165" href="{E(target)}">{E(title)}</a>
+            <script>location.replace({System.Text.Json.JsonSerializer.Serialize(target)});</script></body></html>
+            """;
     }
 
     private static string? Empty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
