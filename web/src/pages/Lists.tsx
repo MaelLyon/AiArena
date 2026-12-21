@@ -8,9 +8,29 @@ import type { BehaviorStats } from "../types";
 export function Replays() {
   useLang();
   const { data, error } = useResource(() => api.matches(200), [], 60000);
+  const clips = useResource(() => api.clips(8), [], 120000).data ?? [];
+  const l = t().lists;
   return (
     <div className="page">
       <h1>{t().nav.replays}</h1>
+      {clips.length > 0 && (
+        <>
+          <h3>{l.clips}</h3>
+          <ul className="clips">
+            {clips.map((c) => (
+              <li key={c.id}>
+                <a href={c.url} target="_blank" rel="noopener noreferrer" title={l.clipWatch}>
+                  🎬 {c.title}
+                </a>{" "}
+                <a className="muted" href={`#/replay/${c.matchId}`} title={l.replayAt}>
+                  {l.clipLine(c.matchNumber)}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <h3>{t().nav.replays}</h3>
+        </>
+      )}
       {error && <p className="warn">{error}</p>}
       {data?.length === 0 && <p className="muted">{t().lists.noFinished}</p>}
       {data?.map((m) => <MatchLine key={m.id} match={m} href={`#/replay/${m.id}`} />)}

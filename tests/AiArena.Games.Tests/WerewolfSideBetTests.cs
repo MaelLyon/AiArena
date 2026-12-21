@@ -83,3 +83,23 @@ public class WerewolfSideBetTests
         Assert.Empty(Module.SideBets(engine.Configuration, engine.Events, engine.Events.Count, "en", new Random(1)));
     }
 }
+
+public class WerewolfHighlightTests
+{
+    [Fact]
+    public void Deaths_and_the_end_are_the_highlights()
+    {
+        var module = new WerewolfModule();
+        var engine = WerewolfTestKit.Create(8, 3);
+        WerewolfTestKit.Drive(engine, _ => null);
+
+        var highlights = engine.Events.Select(e => (e, h: module.Highlight(e, "fr"))).Where(p => p.h is not null).ToList();
+
+        Assert.Contains(highlights, p => p.e.Type == WerewolfEvents.PlayerEliminated && p.h!.Title.EndsWith("éliminé·e par le village"));
+        var (last, end) = highlights[^1];
+        Assert.Equal(WerewolfEvents.GameEnded, last.Type);
+        Assert.True(end!.Always);
+        Assert.All(highlights.SkipLast(1), p => Assert.False(p.h!.Always));
+        Assert.EndsWith("wins!", module.Highlight(last, "en")!.Title);
+    }
+}

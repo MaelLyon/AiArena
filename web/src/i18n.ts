@@ -59,6 +59,10 @@ const fr = {
   },
   lists: {
     noFinished: "Aucune partie terminée.",
+    clips: "Moments forts",
+    clipLine: (n: number) => `partie #${n}`,
+    clipWatch: "Voir le clip sur Twitch",
+    replayAt: "Revoir la partie",
     onAir: (n: number, replay: boolean) => `À l'antenne : partie #${n}${replay ? " (rediffusion)" : ""}.`,
     upcoming: "Prochaines parties",
     recent: "Dernières parties diffusées",
@@ -193,6 +197,10 @@ const en: Messages = {
   },
   lists: {
     noFinished: "No finished game yet.",
+    clips: "Highlights",
+    clipLine: (n) => `game #${n}`,
+    clipWatch: "Watch the clip on Twitch",
+    replayAt: "Watch the game again",
     onAir: (n, replay) => `On air: game #${n}${replay ? " (rerun)" : ""}.`,
     upcoming: "Upcoming games",
     recent: "Latest games aired",

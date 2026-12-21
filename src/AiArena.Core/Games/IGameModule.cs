@@ -38,6 +38,12 @@ public interface IGameModule
     string? BetWinner(GameConfiguration configuration, string outcome) => null;
 
     /// <summary>
+    /// A moment worth a clip (a death, the end of the match), as a short title in this
+    /// language, or null. The site clips the stream when the video shows it. Default: none.
+    /// </summary>
+    Highlight? Highlight(GameEvent gameEvent, string language) => null;
+
+    /// <summary>
     /// Setup options spectators may ask for in a coming match (an extra role...): option key,
     /// set to "true", and its name in this language. Default: none.
     /// </summary>

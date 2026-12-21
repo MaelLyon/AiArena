@@ -99,6 +99,33 @@ namespace AiArena.Orchestration.Persistence.Migrations
                     b.ToTable("BettorResults");
                 });
 
+            modelBuilder.Entity("AiArena.Orchestration.Persistence.ClipEntity", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("MatchNumber")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("Clips");
+                });
+
             modelBuilder.Entity("AiArena.Orchestration.Persistence.EventEntity", b =>
                 {
                     b.Property<Guid>("MatchId")

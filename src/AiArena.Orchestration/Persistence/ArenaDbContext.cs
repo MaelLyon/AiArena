@@ -158,6 +158,18 @@ public sealed class BettorResultEntity
     public DateTime SettledAt { get; set; }
 }
 
+/// <summary>A clip the site made of the stream at a highlight of a match.</summary>
+public sealed class ClipEntity
+{
+    /// <summary>The platform's id: https://clips.twitch.tv/{Id}.</summary>
+    public string Id { get; set; } = "";
+
+    public Guid MatchId { get; set; }
+    public long MatchNumber { get; set; }
+    public string Title { get; set; } = "";
+    public DateTime CreatedAt { get; set; }
+}
+
 /// <summary>
 /// Matches, seats, every recorded action and every event. JSON columns are plain text, so
 /// the same model runs on SQLite (local) and PostgreSQL.
@@ -170,6 +182,7 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
     public DbSet<EventEntity> Events => Set<EventEntity>();
     public DbSet<SettingEntity> Settings => Set<SettingEntity>();
     public DbSet<BettorResultEntity> BettorResults => Set<BettorResultEntity>();
+    public DbSet<ClipEntity> Clips => Set<ClipEntity>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -189,6 +202,14 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
             result.Property(r => r.Login).HasMaxLength(64);
             result.Property(r => r.Name).HasMaxLength(64);
             result.Property(r => r.OutcomeId).HasMaxLength(64);
+        });
+
+        model.Entity<ClipEntity>(clip =>
+        {
+            clip.HasKey(c => c.Id);
+            clip.HasIndex(c => c.CreatedAt);
+            clip.Property(c => c.Id).HasMaxLength(128);
+            clip.Property(c => c.Title).HasMaxLength(100);
         });
 
         model.Entity<MatchEntity>(match =>

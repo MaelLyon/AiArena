@@ -85,6 +85,16 @@ export interface BettorStats {
   net: number;
 }
 
+/** A clip of the stream at a highlight of a match. */
+export interface ClipInfo {
+  id: string;
+  url: string;
+  matchId: string;
+  matchNumber: number;
+  title: string;
+  createdAt: string;
+}
+
 /** A spectator's winning bet. */
 export interface RecentWin {
   name: string;

@@ -406,3 +406,7 @@ a.match-line:hover { text-decoration: none; border-color: rgba(244, 193, 101, 0.
 /* Bettors' leaderboard */
 .stats.bettors td.gain { color: #7fd98c; font-weight: 700; font-variant-numeric: tabular-nums; }
 .stats.bettors td.loss { color: #ff8a8a; font-variant-numeric: tabular-nums; }
+
+/* Clips of the highlights, on the replays page */
+.clips { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 6px; }
+.clips li { padding: 8px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }

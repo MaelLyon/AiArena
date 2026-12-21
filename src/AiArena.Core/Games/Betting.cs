@@ -26,3 +26,8 @@ public sealed record BetProposal(string Title, IReadOnlyList<BetOutcome> Outcome
 /// <param name="ResolvesAt">Index, in the events given, of the event that settles it.</param>
 /// <param name="Winner">The winning <see cref="BetOutcome.Id"/>; null refunds the bets.</param>
 public sealed record SideBet(BetProposal Proposal, int ResolvesAt, string? Winner);
+
+/// <summary>A moment of a match worth a clip.</summary>
+/// <param name="Title">Short, in the spectators' language.</param>
+/// <param name="Always">Clipped even past the per-match limit and spacing: the end of the match.</param>
+public sealed record Highlight(string Title, bool Always = false);

@@ -125,6 +125,10 @@ public static class ArenaApi
             return await board.LeaderboardAsync(since, order, Math.Clamp(limit ?? 50, 1, 200), ct);
         });
 
+        // Clips of the stream's highlights, newest first.
+        api.MapGet("/clips", async (AiArena.Orchestration.Twitch.TwitchClips clips, int? limit, CancellationToken ct) =>
+            await clips.RecentAsync(Math.Clamp(limit ?? 12, 1, 100), ct));
+
         // The latest winning bets, for the stream's ticker.
         api.MapGet("/bettors/recent", async (AiArena.Orchestration.Betting.BettorBoard board, int? limit, CancellationToken ct) =>
             await board.RecentWinsAsync(Math.Clamp(limit ?? 10, 1, 50), ct));

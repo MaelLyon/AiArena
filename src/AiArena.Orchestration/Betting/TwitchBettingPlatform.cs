@@ -47,6 +47,14 @@ public sealed class TwitchSettings
     /// <summary>Starts a match, paid from the arena's budget: off (0) unless the administrator sets a cost.</summary>
     public int RewardNewMatchCost { get; set; }
 
+    /// <summary>Clips the stream at the highlights of a match (right clips:edit), and gives them in the chat.</summary>
+    public bool Clips { get; set; }
+
+    /// <summary>Clips of deaths per match, at least <see cref="ClipGap"/> apart; the end of the match is clipped too.</summary>
+    public int ClipsPerMatch { get; set; } = 2;
+
+    public TimeSpan ClipGap { get; set; } = TimeSpan.FromMinutes(4);
+
     /// <summary>The public site, for links given in the chat: from RedirectUri when not set.</summary>
     public string? SiteUrl { get; set; }
 
