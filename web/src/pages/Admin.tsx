@@ -761,7 +761,19 @@ interface TwitchStatus {
   redirectConfigured: boolean;
   connected: boolean;
   login?: string | null;
+  /** Rights the site asks for that the grant lacks: connect again to give them. */
+  missingScopes?: string[] | null;
 }
+
+/** What each Twitch right is for, in the administration. */
+const scopeUses: Record<string, string> = {
+  "channel:manage:predictions": "prédictions",
+  "channel:manage:broadcast": "titre du stream",
+  "user:read:chat": "lire les commandes du chat",
+  "user:write:chat": "répondre dans le chat",
+  "channel:manage:redemptions": "récompenses de points de chaîne",
+  "clips:edit": "clips des moments forts",
+};
 
 /** "Connect Twitch": the broadcaster allows the predictions on Twitch, the server keeps the grant. */
 function TwitchConnect({ token }: { token: string }) {
@@ -804,7 +816,7 @@ function TwitchConnect({ token }: { token: string }) {
         <Pill tone={status.connected ? "good" : "muted"}>{status.connected ? "compte Twitch connecté" : "compte Twitch non connecté"}</Pill>
         <span className="muted">
           {status.connected
-            ? `${status.login ? `${status.login} · ` : ""}droit de gérer les prédictions accordé`
+            ? `${status.login ? `${status.login} · ` : ""}${status.missingScopes?.length ? "prédictions autorisées" : status.missingScopes ? "tous les droits accordés" : "droit de gérer les prédictions accordé"}`
             : !status.clientConfigured
               ? "Renseigner TWITCH_CLIENT_ID et TWITCH_CLIENT_SECRET dans deploy/.env du serveur."
               : !status.redirectConfigured
@@ -821,6 +833,12 @@ function TwitchConnect({ token }: { token: string }) {
               Terminer la connexion
             </button>
           </div>
+        )}
+        {status.connected && !!status.missingScopes?.length && (
+          <span className="adm-alert warn">
+            Droits manquants : {status.missingScopes.map((s) => scopeUses[s] ?? s).join(", ")}. Cliquer sur « Reconnecter Twitch » avec le
+            compte de la chaîne pour les accorder.
+          </span>
         )}
         {error && <span className="adm-alert danger">{error}</span>}
       </div>

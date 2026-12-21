@@ -116,8 +116,10 @@ public interface IChannelPublisher
 /// <summary>A match as it goes on air, for the site features that follow the broadcast (bets...).</summary>
 /// <param name="Language">The language most players write in.</param>
 /// <param name="Duration">How long it will be on air, when known: a match already played.</param>
+/// <param name="Models">The model of each seat ("provider:model", "random" for a simulated player).</param>
 public sealed record MatchOnAir(
-    Guid MatchId, long Number, string GameType, GameConfiguration Configuration, string Language, bool IsReplay, TimeSpan? Duration = null);
+    Guid MatchId, long Number, string GameType, GameConfiguration Configuration, string Language, bool IsReplay, TimeSpan? Duration = null,
+    IReadOnlyList<string>? Models = null);
 
 /// <summary>Where the match on air stands: every item known so far, the first <see cref="Aired"/> on screen.</summary>
 /// <param name="Until">How long until an item (by index) reaches the screen, at the channel's pace.</param>
@@ -252,7 +254,8 @@ public sealed class ChannelBroadcaster(
         var isReplay = match.BroadcastCount > 0;
         var onAir = new MatchOnAir(match.Id, match.Number, match.GameType,
             ArenaJson.Deserialize<GameConfiguration>(match.ConfigurationJson), MainLanguage(match), isReplay,
-            playing ? null : AiringTime(timeline.Items, 0, timeline.Items.Count - 1));
+            playing ? null : AiringTime(timeline.Items, 0, timeline.Items.Count - 1),
+            match.Seats.OrderBy(s => s.Seat).Select(s => s.Model).ToList());
 
         await store.MarkBroadcastAsync(match.Id, time.GetUtcNow().UtcDateTime, ct);
         state.Start(timeline, isReplay);

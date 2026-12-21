@@ -65,12 +65,13 @@ public static class ArenaServices
         services.AddSingleton(settings);
         services.AddSingleton(twitch);
         services.AddSingleton<Betting.TwitchConnection>();
-        services.AddSingleton<Betting.IBettingPlatform>(sp => new Betting.TwitchBettingPlatform(
-            sp.GetRequiredService<HttpClient>(), twitch, sp.GetRequiredService<Betting.TwitchConnection>(), sp.GetRequiredService<TimeProvider>(),
-            sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Betting.TwitchBettingPlatform>>()));
+        services.AddSingleton<Twitch.TwitchApi>();
+        services.AddSingleton<Betting.IBettingPlatform, Betting.TwitchBettingPlatform>();
         services.AddSingleton<Betting.BettorBoard>();
         services.AddSingleton<Betting.BettingService>();
         services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Betting.BettingService>());
+        services.AddSingleton<Twitch.StreamTitle>();
+        services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Twitch.StreamTitle>());
         return services;
     }
 

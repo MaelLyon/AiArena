@@ -1,7 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using AiArena.Core.Games;
 using Microsoft.Extensions.Logging;
@@ -25,36 +21,40 @@ public sealed class TwitchSettings
     /// <summary>Where Twitch sends the broadcaster back: https://DOMAIN/twitch/callback, as registered on dev.twitch.tv.</summary>
     public string? RedirectUri { get; set; }
 
+    /// <summary>The stream's title follows the match on air (right channel:manage:broadcast).</summary>
+    public bool AutoTitle { get; set; }
+
+    /// <summary>
+    /// The title, with {match} (its number), {models} (who plays) and {replay} (" · Rediffusion" on a
+    /// rerun) replaced; empty: a built-in one in the channel's language. Twitch keeps 140 characters.
+    /// </summary>
+    public string? Title { get; set; }
+
+    /// <summary>The public site, for links given in the chat: from RedirectUri when not set.</summary>
+    public string? SiteUrl { get; set; }
+
+    public string? Site => !string.IsNullOrWhiteSpace(SiteUrl) ? SiteUrl.TrimEnd('/')
+        : Uri.TryCreate(RedirectUri, UriKind.Absolute, out var uri) ? $"{uri.Scheme}://{uri.Authority}" : null;
+
     public bool IsComplete =>
         !string.IsNullOrWhiteSpace(ClientId) && !string.IsNullOrWhiteSpace(ClientSecret) && !string.IsNullOrWhiteSpace(RefreshToken);
 }
 
 /// <summary>
 /// Bets as Twitch predictions, paid in channel points. Only an affiliate or partner channel
-/// can run them. Tokens stay in memory and are never logged.
+/// can run them.
 /// </summary>
-public sealed class TwitchBettingPlatform(
-    HttpClient http, TwitchSettings settings, TwitchConnection connection, TimeProvider time, ILogger<TwitchBettingPlatform> logger)
-    : IBettingPlatform
+public sealed class TwitchBettingPlatform(Twitch.TwitchApi api, ILogger<TwitchBettingPlatform> logger) : IBettingPlatform
 {
-    private const string Api = "https://api.twitch.tv/helix";
-    private const string TokenUrl = "https://id.twitch.tv/oauth2/token";
-    private static readonly TimeSpan CallTimeout = TimeSpan.FromSeconds(15);
-
-    private readonly SemaphoreSlim _tokenLock = new(1, 1);
-    private string? _accessToken;
-    private DateTimeOffset _expiresAt;
-    private string? _broadcasterId;
-
     public string Name => "Twitch";
 
-    public bool IsConfigured => connection.IsConnected;
+    public bool IsConfigured => api.IsConnected;
 
     public async Task<OpenBet> OpenAsync(BetProposal proposal, TimeSpan window, CancellationToken ct)
     {
-        var broadcaster = await BroadcasterIdAsync(ct);
+        var broadcaster = await api.BroadcasterIdAsync(ct);
         // Twitch runs one prediction at a time: one left by a restart would block this one.
-        var latest = await SendAsync(HttpMethod.Get, $"/predictions?broadcaster_id={broadcaster}&first=1", null, ct);
+        var latest = await api.SendAsync(HttpMethod.Get, $"/predictions?broadcaster_id={broadcaster}&first=1", null, ct);
         if (latest["data"]?.AsArray().FirstOrDefault() is JsonObject previous
             && previous["status"]?.GetValue<string>() is "ACTIVE" or "LOCKED")
         {
@@ -70,7 +70,7 @@ public sealed class TwitchBettingPlatform(
             ["outcomes"] = new JsonArray(proposal.Outcomes.Select(o => (JsonNode)new JsonObject { ["title"] = o.Label }).ToArray()),
             ["prediction_window"] = seconds,
         };
-        var created = (await SendAsync(HttpMethod.Post, "/predictions", body, ct))["data"]![0]!;
+        var created = (await api.SendAsync(HttpMethod.Post, "/predictions", body, ct))["data"]![0]!;
         var outcomes = created["outcomes"]!.AsArray();
         if (outcomes.Count != proposal.Outcomes.Count)
             throw new InvalidOperationException("Twitch returned a different number of answers.");
@@ -92,8 +92,8 @@ public sealed class TwitchBettingPlatform(
     /// </summary>
     public async Task<IReadOnlyList<BetPredictor>> PredictorsAsync(OpenBet bet, CancellationToken ct)
     {
-        var broadcaster = await BroadcasterIdAsync(ct);
-        var json = await SendAsync(HttpMethod.Get, $"/predictions?broadcaster_id={broadcaster}&id={Uri.EscapeDataString(bet.Id)}", null, ct);
+        var broadcaster = await api.BroadcasterIdAsync(ct);
+        var json = await api.SendAsync(HttpMethod.Get, $"/predictions?broadcaster_id={broadcaster}&id={Uri.EscapeDataString(bet.Id)}", null, ct);
         return Predictors(json, bet);
     }
 
@@ -125,91 +125,13 @@ public sealed class TwitchBettingPlatform(
     {
         var body = new JsonObject
         {
-            ["broadcaster_id"] = await BroadcasterIdAsync(ct),
+            ["broadcaster_id"] = await api.BroadcasterIdAsync(ct),
             ["id"] = predictionId,
             ["status"] = status,
         };
         if (winningOutcomeId is not null)
             body["winning_outcome_id"] = winningOutcomeId;
-        await SendAsync(HttpMethod.Patch, "/predictions", body, ct);
+        await api.SendAsync(HttpMethod.Patch, "/predictions", body, ct);
     }
 
-    /// <summary>The channel of the token: the account that granted it.</summary>
-    private async Task<string> BroadcasterIdAsync(CancellationToken ct) =>
-        _broadcasterId ??= (await SendAsync(HttpMethod.Get, "/users", null, ct))["data"]![0]!["id"]!.GetValue<string>();
-
-    private async Task<JsonNode> SendAsync(HttpMethod method, string path, JsonObject? body, CancellationToken ct)
-    {
-        for (var attempt = 0; ; attempt++)
-        {
-            var token = await AccessTokenAsync(forceRefresh: attempt > 0, ct);
-            using var request = new HttpRequestMessage(method, Api + path);
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            request.Headers.Add("Client-Id", settings.ClientId);
-            if (body is not null)
-                request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
-
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(CallTimeout);
-            using var response = await http.SendAsync(request, timeout.Token);
-            var text = await response.Content.ReadAsStringAsync(timeout.Token);
-            if (response.StatusCode == HttpStatusCode.Unauthorized && attempt == 0)
-                continue;
-            if (!response.IsSuccessStatusCode)
-                throw new HttpRequestException($"Twitch {method} {path.Split('?')[0]}: {(int)response.StatusCode} {Message(text)}");
-            return JsonNode.Parse(text.Length > 0 ? text : "{}")!;
-        }
-    }
-
-    private async Task<string> AccessTokenAsync(bool forceRefresh, CancellationToken ct)
-    {
-        await _tokenLock.WaitAsync(ct);
-        try
-        {
-            if (!forceRefresh && _accessToken is not null && time.GetUtcNow() < _expiresAt)
-                return _accessToken;
-            using var request = new HttpRequestMessage(HttpMethod.Post, TokenUrl)
-            {
-                Content = new FormUrlEncodedContent(new Dictionary<string, string>
-                {
-                    ["grant_type"] = "refresh_token",
-                    ["refresh_token"] = connection.RefreshToken!,
-                    ["client_id"] = settings.ClientId!,
-                    ["client_secret"] = settings.ClientSecret!,
-                }),
-            };
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(CallTimeout);
-            using var response = await http.SendAsync(request, timeout.Token);
-            var text = await response.Content.ReadAsStringAsync(timeout.Token);
-            if (!response.IsSuccessStatusCode)
-                throw new HttpRequestException($"Twitch token refresh: {(int)response.StatusCode} {Message(text)}");
-            var json = JsonNode.Parse(text)!;
-            _accessToken = json["access_token"]!.GetValue<string>();
-            // Twitch may hand out a new refresh token: kept, so the next refresh (and restart) uses it.
-            if (json["refresh_token"]?.GetValue<string>() is { Length: > 0 } fresh && fresh != connection.RefreshToken)
-                await connection.SaveAsync(fresh, CancellationToken.None);
-            var lifetime = json["expires_in"]?.GetValue<int>() ?? 3600;
-            _expiresAt = time.GetUtcNow() + TimeSpan.FromSeconds(Math.Max(60, lifetime - 300));
-            return _accessToken;
-        }
-        finally
-        {
-            _tokenLock.Release();
-        }
-    }
-
-    /// <summary>Twitch's error message only: its bodies never carry tokens, but stay short anyway.</summary>
-    private static string Message(string body)
-    {
-        try
-        {
-            if (JsonNode.Parse(body)?["message"]?.GetValue<string>() is { } message)
-                return message.Length > 200 ? message[..200] : message;
-        }
-        catch (JsonException)
-        {
-        }
-        return "";
-    }
 }

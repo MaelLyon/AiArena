@@ -95,6 +95,9 @@ services:
       Twitch__ClientSecret: ${TWITCH_CLIENT_SECRET:-}
       Twitch__RefreshToken: ${TWITCH_REFRESH_TOKEN:-}
       Twitch__RedirectUri: ${TWITCH_REDIRECT_URI:-}
+      # The stream's title follows the match on air; TWITCH_TITLE may set it with {match}, {models}, {replay}.
+      Twitch__AutoTitle: ${TWITCH_AUTO_TITLE:-true}
+      Twitch__Title: ${TWITCH_TITLE:-}
 
   app-uat:
     <<: *app
