@@ -40,6 +40,26 @@ public interface IGameModule
     string? BetWinner(GameConfiguration configuration, string outcome) => null;
 
     /// <summary>
+    /// A moment worth a clip (a death, the end of the match), as a short title in this
+    /// language, or null. The site clips the stream when the video shows it. Default: none.
+    /// </summary>
+    Highlight? Highlight(GameEvent gameEvent, string language) => null;
+
+    /// <summary>
+    /// Setup options spectators may ask for in a coming match (an extra role...): option key,
+    /// set to "true", and its name in this language. Default: none.
+    /// </summary>
+    IReadOnlyDictionary<string, string> WishOptions(string language) => new Dictionary<string, string>();
+
+    /// <summary>
+    /// Short bets spectators could take now, during a match: <paramref name="events"/> are
+    /// every event known (aired and to come), the first <paramref name="aired"/> of them
+    /// already on screen. Each settles at a later event. Only what spectators know at that
+    /// point may shape a question; the site picks one at random. Default: none.
+    /// </summary>
+    IReadOnlyList<SideBet> SideBets(GameConfiguration configuration, IReadOnlyList<GameEvent> events, int aired, string language, Random random) => [];
+
+    /// <summary>
     /// For spectators: how long an event stays on screen when its time may move to spread the
     /// players' messages evenly, or null when it must keep its time (a phase change, a vote...).
     /// Default: every event keeps its time.

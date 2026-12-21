@@ -79,15 +79,38 @@ services:
       Arena__Roster__1__Weight: ${ARENA_ROSTER_1_WEIGHT:-0}
       Arena__Roster__1__Enabled: ${ARENA_ROSTER_1_ENABLED:-false}
       APPLICATIONINSIGHTS_CONNECTION_STRING: ${APPLICATIONINSIGHTS_CONNECTION_STRING:-}
-      # Twitch bets (channel points, live matches only). Off until set; the channel's account is
-      # connected from the administration (Paris > Connecter Twitch).
+      # Twitch bets (channel points). Off until set; the channel's account is connected from the
+      # administration (Paris > Connecter Twitch).
       Betting__Enabled: ${TWITCH_BETTING:-false}
+      # Reruns too: the channel mostly shows them. A rerun cut for a new match is refunded.
+      Betting__OnReplays: ${TWITCH_BETTING_REPLAYS:-true}
+      # Share of matches with short bets while they air (who is voted out, devoured...) instead
+      # of the bet on the winner: Twitch runs one prediction at a time. 0: winner bets only.
+      Betting__SideBetsShare: ${TWITCH_SIDE_BETS_SHARE:-0.5}
+      # The stream's intermission shows the bettors' leaderboard once every N matches (0: never).
+      Broadcast__BettorsEvery: ${STREAM_BETTORS_EVERY:-3}
       # Twitch video lag behind the site: bets open and settle when the video shows the match.
       Betting__VideoDelay: ${TWITCH_VIDEO_DELAY:-00:00:30}
       Twitch__ClientId: ${TWITCH_CLIENT_ID:-}
       Twitch__ClientSecret: ${TWITCH_CLIENT_SECRET:-}
       Twitch__RefreshToken: ${TWITCH_REFRESH_TOKEN:-}
       Twitch__RedirectUri: ${TWITCH_REDIRECT_URI:-}
+      # The stream's title follows the match on air; TWITCH_TITLE may set it with {match}, {models}, {replay}.
+      Twitch__AutoTitle: ${TWITCH_AUTO_TITLE:-true}
+      Twitch__Title: ${TWITCH_TITLE:-}
+      # The channel answers !pari, !classement, !moi, !partie and !arena in the chat.
+      Twitch__ChatCommands: ${TWITCH_CHAT_COMMANDS:-true}
+      # Channel-point rewards for the coming matches: an AI, a role, a personality (cost 0: off).
+      # A new match costs the arena's budget: off until TWITCH_REWARD_NEW_MATCH_COST is set.
+      Twitch__Rewards: ${TWITCH_REWARDS:-true}
+      # Clips of the highlights (deaths, end of the match), given in the chat and on the site.
+      Twitch__Clips: ${TWITCH_CLIPS:-true}
+      # A Discord channel hears when a new match goes on air (at most once every 45 minutes).
+      Alerts__DiscordWebhookUrl: ${DISCORD_WEBHOOK_URL:-}
+      Twitch__RewardModelCost: ${TWITCH_REWARD_MODEL_COST:-1500}
+      Twitch__RewardRoleCost: ${TWITCH_REWARD_ROLE_COST:-1000}
+      Twitch__RewardPersonalityCost: ${TWITCH_REWARD_PERSONALITY_COST:-800}
+      Twitch__RewardNewMatchCost: ${TWITCH_REWARD_NEW_MATCH_COST:-0}
 
   app-uat:
     <<: *app
@@ -100,6 +123,8 @@ services:
       Arena__AdminToken: ${ARENA_ADMIN_TOKEN}
       # Simulated players only, and no API key: this instance cannot spend anything.
       Arena__Roster__0__Model: random
+      # No bets: Twitch runs one prediction at a time on the channel, and it belongs to prd.
+      Betting__Unavailable: "Paris réservés à prd : Twitch ne fait tourner qu'une prédiction à la fois sur la chaîne, et elle est à prd."
       Arena__Budget__MonthlyUsd: "0"
       Arena__Budget__DailyUsd: "0"
 

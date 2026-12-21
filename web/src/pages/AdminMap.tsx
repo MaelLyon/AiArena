@@ -35,7 +35,7 @@ const domains: { id: string; label: string; color: string }[] = [
   { id: "diffusion", label: "Diffusion", color: "#e76624" },
   { id: "evaluations", label: "Évaluations", color: "#00a888" },
   { id: "rapports", label: "Rapports", color: "#d28e05" },
-  { id: "paris", label: "Paris Twitch", color: "#e24d8b" },
+  { id: "paris", label: "Twitch", color: "#e24d8b" },
   { id: "ia", label: "IA", color: "#0aac23" },
   { id: "jeux", label: "Jeux", color: "#9887ef" },
   { id: "socle", label: "Socle", color: "#8f93ab" },

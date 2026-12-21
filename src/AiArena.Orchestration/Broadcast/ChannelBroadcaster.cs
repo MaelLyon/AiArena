@@ -39,12 +39,20 @@ public sealed class BroadcastSettings
 
     /// <summary>How often a rerun looks for a new match to give way to.</summary>
     public TimeSpan RerunCheckInterval { get; set; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// The intermission shows the bettors' leaderboard once every this many matches that end
+    /// normally (a skipped one is too short); 0 never. Three: about once every 45 minutes to an
+    /// hour, often enough to be seen, rare enough to leave each match its end screen.
+    /// </summary>
+    public int BettorsEvery { get; set; } = 3;
 }
 
 public enum ChannelStatus { Idle, Live, Intermission }
 
 /// <summary>What a spectator who connects now needs: the current match and what was already shown.</summary>
-public sealed record ChannelSnapshot(ChannelStatus Status, MatchTimeline? Match, bool IsReplay, IReadOnlyList<TimelineItem> Items);
+/// <param name="Bettors">This intermission also shows the bettors' leaderboard.</param>
+public sealed record ChannelSnapshot(ChannelStatus Status, MatchTimeline? Match, bool IsReplay, IReadOnlyList<TimelineItem> Items, bool Bettors = false);
 
 /// <summary>Where the broadcast stands. Thread-safe: the hub reads it while the broadcaster writes.</summary>
 public sealed class ChannelState
@@ -54,10 +62,11 @@ public sealed class ChannelState
     private MatchTimeline? _match;
     private bool _isReplay;
     private int _position;
+    private bool _bettors;
 
     public void Start(MatchTimeline match, bool isReplay)
     {
-        lock (_lock) (_status, _match, _isReplay, _position) = (ChannelStatus.Live, match, isReplay, 0);
+        lock (_lock) (_status, _match, _isReplay, _position, _bettors) = (ChannelStatus.Live, match, isReplay, 0, false);
     }
 
     public void Advance(int position)
@@ -71,14 +80,15 @@ public sealed class ChannelState
         lock (_lock) _match = match;
     }
 
-    public void End()
+    /// <param name="bettors">The intermission also shows the bettors' leaderboard.</param>
+    public void End(bool bettors = false)
     {
-        lock (_lock) _status = ChannelStatus.Intermission;
+        lock (_lock) (_status, _bettors) = (ChannelStatus.Intermission, bettors);
     }
 
     public void Idle()
     {
-        lock (_lock) (_status, _match, _position) = (ChannelStatus.Idle, null, 0);
+        lock (_lock) (_status, _match, _position, _bettors) = (ChannelStatus.Idle, null, 0, false);
     }
 
     public ChannelSnapshot Snapshot()
@@ -89,7 +99,8 @@ public sealed class ChannelState
                 return new ChannelSnapshot(_status, null, false, []);
             // Results stay hidden until the match is over on screen.
             var match = _status == ChannelStatus.Live ? _match.Header() : _match with { Items = [] };
-            return new ChannelSnapshot(_status, match, _isReplay, _match.Items.Take(_position).ToList());
+            return new ChannelSnapshot(_status, match, _isReplay, _match.Items.Take(_position).ToList(),
+                _bettors && _status == ChannelStatus.Intermission);
         }
     }
 }
@@ -104,7 +115,15 @@ public interface IChannelPublisher
 
 /// <summary>A match as it goes on air, for the site features that follow the broadcast (bets...).</summary>
 /// <param name="Language">The language most players write in.</param>
-public sealed record MatchOnAir(Guid MatchId, long Number, string GameType, GameConfiguration Configuration, string Language, bool IsReplay);
+/// <param name="Duration">How long it will be on air, when known: a match already played.</param>
+/// <param name="Models">The model of each seat ("provider:model", "random" for a simulated player).</param>
+public sealed record MatchOnAir(
+    Guid MatchId, long Number, string GameType, GameConfiguration Configuration, string Language, bool IsReplay, TimeSpan? Duration = null,
+    IReadOnlyList<string>? Models = null);
+
+/// <summary>Where the match on air stands: every item known so far, the first <see cref="Aired"/> on screen.</summary>
+/// <param name="Until">How long until an item (by index) reaches the screen, at the channel's pace.</param>
+public sealed record OnAirProgress(IReadOnlyList<TimelineItem> Items, int Aired, Func<int, TimeSpan> Until);
 
 /// <summary>
 /// Follows what spectators see: a match goes on air, then off air. Called by the channel in
@@ -113,6 +132,11 @@ public sealed record MatchOnAir(Guid MatchId, long Number, string GameType, Game
 public interface IChannelObserver
 {
     Task OnAirAsync(MatchOnAir match, CancellationToken ct);
+
+    /// <summary>
+    /// Items of the match on air just reached the screen. Called often: keep it cheap.
+    /// </summary>
+    Task AiredAsync(MatchOnAir match, OnAirProgress progress, CancellationToken ct) => Task.CompletedTask;
 
     /// <param name="outcome">How the match ended, now shown on screen. Null when it has no
     /// result: still being played when skipped, or stopped before its end.</param>
@@ -142,6 +166,8 @@ public sealed class ChannelBroadcaster(
     public static readonly TimeSpan PauseAfterSkip = TimeSpan.FromSeconds(5);
 
     private readonly Lock _skipLock = new();
+    // Matches ended normally since the bettors' leaderboard was last shown.
+    private int _sinceBettors;
     private CancellationTokenSource _skip = new();
 
     /// <summary>
@@ -227,7 +253,9 @@ public sealed class ChannelBroadcaster(
             ?? throw new InvalidOperationException($"Match {match.Id} has no record.")).Timeline;
         var isReplay = match.BroadcastCount > 0;
         var onAir = new MatchOnAir(match.Id, match.Number, match.GameType,
-            ArenaJson.Deserialize<GameConfiguration>(match.ConfigurationJson), MainLanguage(match), isReplay);
+            ArenaJson.Deserialize<GameConfiguration>(match.ConfigurationJson), MainLanguage(match), isReplay,
+            playing ? null : AiringTime(timeline.Items, 0, timeline.Items.Count - 1),
+            match.Seats.OrderBy(s => s.Seat).Select(s => s.Model).ToList());
 
         await store.MarkBroadcastAsync(match.Id, time.GetUtcNow().UtcDateTime, ct);
         state.Start(timeline, isReplay);
@@ -289,11 +317,18 @@ public sealed class ChannelBroadcaster(
             state.Advance(position);
             await publisher.ItemsAsync(batch, ct);
             metrics?.ChannelBeat(time.GetUtcNow());
+            var aired = timeline.Items;
+            var shown = position;
+            await NotifyAsync(o => o.AiredAsync(onAir, new OnAirProgress(aired, shown, i => AiringTime(aired, shown, i)), ct), ct);
         }
 
-        state.End();
+        var bettors = !skipped && settings.BettorsEvery > 0 && ++_sinceBettors >= settings.BettorsEvery;
+        if (bettors)
+            _sinceBettors = 0;
+        state.End(bettors);
         await publisher.MatchEndedAsync(timeline with { Items = [] }, ct);
-        await NotifyAsync(o => o.OffAirAsync(onAir, playing ? null : timeline.Outcome, ct), ct);
+        // Cut short (a rerun giving way, a skip): spectators did not see it end, its bets are refunded.
+        await NotifyAsync(o => o.OffAirAsync(onAir, playing || skipped ? null : timeline.Outcome, ct), ct);
         await DelayAsync(skipped ? PauseAfterSkip : settings.PauseBetweenMatches, SkipToken(), ct);
         return true;
     }
@@ -311,6 +346,24 @@ public sealed class ChannelBroadcaster(
                 logger.LogError(ex, "{Observer} failed.", observer.GetType().Name);
             }
         }
+    }
+
+    /// <summary>
+    /// How long from the airing of item <paramref name="from"/> - 1 until item <paramref name="to"/>
+    /// airs: virtual time at the channel's speed, silences cut to MaxGap.
+    /// </summary>
+    private TimeSpan AiringTime(IReadOnlyList<TimelineItem> items, int from, int to)
+    {
+        var total = TimeSpan.Zero;
+        var clock = from > 0 && from <= items.Count ? items[from - 1].TimeMs : 0L;
+        for (var i = Math.Max(0, from); i <= to && i < items.Count; i++)
+        {
+            var wait = TimeSpan.FromMilliseconds((items[i].TimeMs - clock) / settings.Speed);
+            if (wait > TimeSpan.Zero)
+                total += wait < settings.MaxGap ? wait : settings.MaxGap;
+            clock = Math.Max(clock, items[i].TimeMs);
+        }
+        return total;
     }
 
     private static string MainLanguage(MatchEntity match) =>

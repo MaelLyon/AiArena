@@ -67,6 +67,7 @@ function Player({ timeline, game, action }: { timeline: MatchTimeline; game: Gam
           {timeline.costUsd.toFixed(4)} USD
         </span>
         <span className="spacer" />
+        <ShareButton id={timeline.matchId} />
         <HiddenToggle value={showHidden} onChange={setShowHidden} />
       </div>
 
@@ -128,4 +129,24 @@ function Player({ timeline, game, action }: { timeline: MatchTimeline; game: Gam
       )}
     </div>
   );
+}
+
+/** Copies the replay's share link: /r/{id} carries the preview tags that "#" links cannot. */
+function ShareButton({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false);
+  const r = t().replay;
+  const share = async () => {
+    const url = `${location.origin}/r/${id}`;
+    try {
+      if (navigator.share) await navigator.share({ url, title: document.title });
+      else {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    } catch {
+      // Closed share sheet: nothing to do.
+    }
+  };
+  return <button onClick={share}>{copied ? r.copied : r.share}</button>;
 }

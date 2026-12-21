@@ -746,6 +746,10 @@ interface BettingStatus {
   onReplays: boolean;
   videoDelay: string;
   recent: BetRecord[];
+  /** Why this instance never bets (uat). */
+  unavailable?: string | null;
+  /** Share of matches with short bets while they air instead of the bet on the winner. */
+  sideBetsShare?: number;
 }
 
 const betStates: Record<BetRecord["state"], string> = {
@@ -760,7 +764,19 @@ interface TwitchStatus {
   redirectConfigured: boolean;
   connected: boolean;
   login?: string | null;
+  /** Rights the site asks for that the grant lacks: connect again to give them. */
+  missingScopes?: string[] | null;
 }
+
+/** What each Twitch right is for, in the administration. */
+const scopeUses: Record<string, string> = {
+  "channel:manage:predictions": "prédictions",
+  "channel:manage:broadcast": "titre du stream",
+  "user:read:chat": "lire les commandes du chat",
+  "user:write:chat": "répondre dans le chat",
+  "channel:manage:redemptions": "récompenses de points de chaîne",
+  "clips:edit": "clips des moments forts",
+};
 
 /** "Connect Twitch": the broadcaster allows the predictions on Twitch, the server keeps the grant. */
 function TwitchConnect({ token }: { token: string }) {
@@ -803,7 +819,7 @@ function TwitchConnect({ token }: { token: string }) {
         <Pill tone={status.connected ? "good" : "muted"}>{status.connected ? "compte Twitch connecté" : "compte Twitch non connecté"}</Pill>
         <span className="muted">
           {status.connected
-            ? `${status.login ? `${status.login} · ` : ""}droit de gérer les prédictions accordé`
+            ? `${status.login ? `${status.login} · ` : ""}${status.missingScopes?.length ? "prédictions autorisées" : status.missingScopes ? "tous les droits accordés" : "droit de gérer les prédictions accordé"}`
             : !status.clientConfigured
               ? "Renseigner TWITCH_CLIENT_ID et TWITCH_CLIENT_SECRET dans deploy/.env du serveur."
               : !status.redirectConfigured
@@ -820,6 +836,12 @@ function TwitchConnect({ token }: { token: string }) {
               Terminer la connexion
             </button>
           </div>
+        )}
+        {status.connected && !!status.missingScopes?.length && (
+          <span className="adm-alert warn">
+            Droits manquants : {status.missingScopes.map((s) => scopeUses[s] ?? s).join(", ")}. Cliquer sur « Reconnecter Twitch » avec le
+            compte de la chaîne pour les accorder.
+          </span>
         )}
         {error && <span className="adm-alert danger">{error}</span>}
       </div>
@@ -883,7 +905,7 @@ function BettingPanel({ token }: { token: string }) {
   const toSeconds = (span: string) => Math.round(span.split(":").reduce((total, part) => total * 60 + Number(part), 0));
   const seconds = toSeconds(betting.window);
   const delay = toSeconds(betting.videoDelay);
-  const state = !betting.platformConfigured ? "off" : betting.enabled ? "on" : "paused";
+  const state = betting.unavailable ? "unavailable" : !betting.platformConfigured ? "off" : betting.enabled ? "on" : "paused";
   const tones: Record<BetRecord["state"], Tone> = { Open: "live", Resolved: "good", Refunded: "info", Failed: "danger" };
   return (
     <>
@@ -895,15 +917,28 @@ function BettingPanel({ token }: { token: string }) {
               Les spectateurs parient leurs points de chaîne sur le vainqueur pendant {seconds} s, dès qu'une partie passe à l'antenne
               {betting.onReplays ? ", rediffusions comprises" : " (pas sur les rediffusions)"}. La prédiction s'ouvre et se résout {delay} s
               après le site, quand la vidéo Twitch montre le début et la fin de la partie.
+              {!!betting.sideBetsShare && (
+                <>
+                  {" "}
+                  {Math.round(betting.sideBetsShare * 100)} % des parties remplacent ce pari par des prédictions courtes tirées au hasard
+                  (qui sera voté, dévoré…), car Twitch n'en mène qu'une à la fois (réglage TWITCH_SIDE_BETS_SHARE).
+                </>
+              )}
             </p>
           </div>
           <Pill tone={state === "on" ? "good" : state === "paused" ? "warn" : "muted"}>
-            {state === "on" ? "actif" : state === "paused" ? "désactivé" : "non configuré"}
+            {state === "on" ? "actif" : state === "paused" ? "désactivé" : state === "unavailable" ? "réservé à prd" : "non configuré"}
           </Pill>
         </header>
-        <VideoDelay token={token} seconds={delay} onSaved={setBetting} />
-        {state === "paused" && <p className="adm-alert">Compte connecté : ajouter TWITCH_BETTING=true dans deploy/.env du serveur pour ouvrir les paris.</p>}
-        <TwitchConnect token={token} />
+        {betting.unavailable ? (
+          <p className="adm-alert">{betting.unavailable}</p>
+        ) : (
+          <>
+            <VideoDelay token={token} seconds={delay} onSaved={setBetting} />
+            {state === "paused" && <p className="adm-alert">Compte connecté : ajouter TWITCH_BETTING=true dans deploy/.env du serveur pour ouvrir les paris.</p>}
+            <TwitchConnect token={token} />
+          </>
+        )}
       </section>
       <section className="adm-card">
         <header className="adm-card-head">

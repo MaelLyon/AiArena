@@ -31,7 +31,7 @@ flowchart TB
 
     subgraph Antenne["Diffusion"]
         direction LR
-        BC["Chaîne au rythme de lecture<br/>(SignalR)"] --> BET["Paris Twitch"]
+        BC["Chaîne au rythme de lecture<br/>(SignalR)"] --> BET["Twitch : paris, chat,<br/>récompenses, clips"]
     end
 
     subgraph Qualite["Amélioration continue"]
@@ -159,6 +159,15 @@ flowchart LR
 | `IBettingPlatform`, `TwitchBettingPlatform` | Crée, verrouille et règle les prédictions par l'API de Twitch. |
 | `TwitchConnection` | Le compte Twitch de la chaîne : connexion depuis l'administration, jeton gardé en base. |
 | `BettingSettings`, `TwitchSettings` | Réglages des paris et identifiants de l'application Twitch. |
+| `BettorBoard` | Les spectateurs qui ont parié : gains et pertes, pour le classement du site et du stream. |
+| `TwitchApi` | Appels à l'API de Twitch au nom de la chaîne, jeton renouvelé ; partagé par toutes les fonctions Twitch. |
+| `TwitchEventSub`, `ITwitchEventHandler` | Écoute les événements de la chaîne (chat, récompenses) par WebSocket et les passe aux fonctions qui les attendent. |
+| `ChatCommands` | Répond dans le chat : !pari, !classement, !moi, !partie, !arena. |
+| `TwitchRewards` | Récompenses en points de chaîne qui façonnent les prochaines parties (une IA, un rôle, une personnalité). |
+| `ViewerWishes` | Les souhaits des spectateurs pour les prochaines parties, gardés jusqu'à ce qu'une partie les prenne. |
+| `TwitchClips` | Clips des moments forts, au moment où la vidéo les montre ; gardés pour le site et annoncés dans le chat. |
+| `StreamTitle` | Garde le titre du stream sur la partie à l'antenne. |
+| `DiscordAlerts` | Prévient un salon Discord quand une nouvelle partie passe à l'antenne. |
 
 ### Données (tables, `ArenaDbContext`)
 
@@ -174,6 +183,8 @@ flowchart LR
 | `EvalTrials` | Chaque réponse d'un modèle à un scénario, et sa note. |
 | `Versions` | Les commits vus en production. |
 | `Reports` | Les rapports, figés. |
+| `BettorResults` | Ce que chaque spectateur a parié sur chaque prédiction réglée (les dix plus gros paris par réponse). |
+| `Clips` | Les clips des moments forts, par partie. |
 
 ### API
 
@@ -187,6 +198,9 @@ Publique (lecture seule, limitée en débit) :
 | `/api/matches` | Parties récentes, et leur chronologie pour les replays. |
 | `/api/stats` | Classement, victoires par rôle, indicateurs. |
 | `/api/behavior` | Les décisions derrière un indicateur. |
+| `/api/bettors` | Classement des parieurs, et derniers paris gagnants pour le bandeau du stream. |
+| `/api/clips` | Les derniers clips des moments forts. |
+| `/r` | Lien de partage d'un replay, avec la carte d'aperçu lue par Discord, X… |
 | `/hubs/channel` | La chaîne en temps réel (SignalR). |
 | `/health` | État du serveur, du générateur et de la chaîne. |
 | `/twitch/callback` | Retour de Twitch après connexion du compte. |
@@ -214,7 +228,7 @@ Administration (en-tête `X-Admin-Token`) :
 | Page | Route | Rôle |
 |---|---|---|
 | `Live.tsx` | `#/` | Le direct. |
-| `Lists.tsx` | `#/schedule`, `#/replays`, `#/ranking`, `#/behavior/{indicateur}` | Programmation, replays, classement, décisions derrière un indicateur. |
+| `Lists.tsx` | `#/schedule`, `#/replays`, `#/ranking`, `#/bettors`, `#/behavior/{indicateur}` | Programmation, replays et clips, classement, parieurs, décisions derrière un indicateur. |
 | `Replay.tsx` | `#/replay/{id}` | Un replay, éventuellement ouvert à une décision. |
 | `Stream.tsx` | `#/stream` | La scène 16:9 filmée par le streamer. |
 | `Admin.tsx` | `#/admin` | Administration : direct, modèles, budget, évaluations, rapports, paris. |

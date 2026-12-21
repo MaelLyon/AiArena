@@ -9,11 +9,19 @@
       "files": []
     },
     {
+      "id": "ext:discord",
+      "label": "Discord",
+      "kind": "external",
+      "domain": "diffusion",
+      "description": "Le salon Discord prévenu quand une nouvelle partie passe à l'antenne (webhook).",
+      "files": []
+    },
+    {
       "id": "ext:twitch",
       "label": "Twitch",
       "kind": "external",
       "domain": "paris",
-      "description": "La chaîne Twitch : vidéo (RTMP, envoyée par le streamer) et prédictions (API Helix).",
+      "description": "La chaîne Twitch : vidéo (RTMP, envoyée par le streamer), API Helix (prédictions, titre, clips, récompenses) et EventSub (chat, récompenses).",
       "files": []
     },
     {
@@ -28,7 +36,8 @@
         "src/AiArena.Games.Werewolf/WerewolfModule.cs",
         "src/AiArena.Games.Werewolf/WerewolfPrompter.cs",
         "src/AiArena.Games.Werewolf/WerewolfRules.cs",
-        "src/AiArena.Games.Werewolf/WerewolfScenarios.cs"
+        "src/AiArena.Games.Werewolf/WerewolfScenarios.cs",
+        "src/AiArena.Games.Werewolf/WerewolfSideBets.cs"
       ]
     },
     {
@@ -76,7 +85,7 @@
       "label": "Lists.tsx",
       "kind": "page",
       "domain": "parties",
-      "description": "Programmation, replays, classement, décisions derrière un indicateur.",
+      "description": "Programmation, replays et clips, classement, parieurs, décisions derrière un indicateur.",
       "files": [
         "web/src/pages/Lists.tsx"
       ]
@@ -268,11 +277,31 @@
       ]
     },
     {
+      "id": "route:/api/bettors",
+      "label": "/api/bettors",
+      "kind": "route",
+      "domain": "paris",
+      "description": "Classement des parieurs, et derniers paris gagnants pour le bandeau du stream.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
       "id": "route:/api/channel",
       "label": "/api/channel",
       "kind": "route",
       "domain": "diffusion",
       "description": "Ce que montre la chaîne.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/clips",
+      "label": "/api/clips",
+      "kind": "route",
+      "domain": "paris",
+      "description": "Les derniers clips des moments forts.",
       "files": [
         "src/AiArena.Server/ArenaApi.cs"
       ]
@@ -315,6 +344,16 @@
       "description": "La chaîne en temps réel (SignalR).",
       "files": [
         "src/AiArena.Server/Program.cs"
+      ]
+    },
+    {
+      "id": "route:/r",
+      "label": "/r",
+      "kind": "route",
+      "domain": "diffusion",
+      "description": "Lien de partage d'un replay, avec la carte d'aperçu lue par Discord, X…",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
       ]
     },
     {
@@ -388,6 +427,16 @@
       ]
     },
     {
+      "id": "svc:BettorBoard",
+      "label": "BettorBoard",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Les spectateurs qui ont parié : gains et pertes, pour le classement du site et du stream.",
+      "files": [
+        "src/AiArena.Orchestration/Betting/BettorBoard.cs"
+      ]
+    },
+    {
       "id": "svc:BudgetGuard",
       "label": "BudgetGuard",
       "kind": "service",
@@ -438,6 +487,16 @@
       ]
     },
     {
+      "id": "svc:ChatCommands",
+      "label": "ChatCommands",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Répond dans le chat : !pari, !classement, !moi, !partie, !arena.",
+      "files": [
+        "src/AiArena.Orchestration/Twitch/ChatCommands.cs"
+      ]
+    },
+    {
       "id": "svc:ChatModelFactory",
       "label": "ChatModelFactory",
       "kind": "service",
@@ -445,6 +504,16 @@
       "description": "Un client par fournisseur (anthropic:, openai:, google:…), clés depuis l'environnement.",
       "files": [
         "src/AiArena.Providers/ChatModelFactory.cs"
+      ]
+    },
+    {
+      "id": "svc:DiscordAlerts",
+      "label": "DiscordAlerts",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Prévient un salon Discord quand une nouvelle partie passe à l'antenne.",
+      "files": [
+        "src/AiArena.Orchestration/Twitch/DiscordAlerts.cs"
       ]
     },
     {
@@ -495,6 +564,26 @@
       "description": "Crée le moteur d'un jeu à partir de son nom, pour jouer ou rejouer une partie.",
       "files": [
         "src/AiArena.Core/Games/IGameEngine.cs"
+      ]
+    },
+    {
+      "id": "svc:IChannelObserver",
+      "label": "IChannelObserver",
+      "kind": "service",
+      "domain": "diffusion",
+      "description": "Paris : ouvre une prédiction quand une partie passe à l'antenne et la règle à la fin, avec le délai de la vidéo.",
+      "files": [
+        "src/AiArena.Orchestration/Broadcast/ChannelBroadcaster.cs"
+      ]
+    },
+    {
+      "id": "svc:ITwitchEventHandler",
+      "label": "ITwitchEventHandler",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Écoute les événements de la chaîne (chat, récompenses) par WebSocket et les passe aux fonctions qui les attendent.",
+      "files": [
+        "src/AiArena.Orchestration/Twitch/TwitchEventSub.cs"
       ]
     },
     {
@@ -578,6 +667,26 @@
       ]
     },
     {
+      "id": "svc:StreamTitle",
+      "label": "StreamTitle",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Garde le titre du stream sur la partie à l'antenne.",
+      "files": [
+        "src/AiArena.Orchestration/Twitch/StreamTitle.cs"
+      ]
+    },
+    {
+      "id": "svc:TwitchApi",
+      "label": "TwitchApi",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Appels à l'API de Twitch au nom de la chaîne, jeton renouvelé ; partagé par toutes les fonctions Twitch.",
+      "files": [
+        "src/AiArena.Orchestration/Twitch/TwitchApi.cs"
+      ]
+    },
+    {
       "id": "svc:TwitchBettingPlatform",
       "label": "TwitchBettingPlatform",
       "kind": "service",
@@ -588,6 +697,16 @@
       ]
     },
     {
+      "id": "svc:TwitchClips",
+      "label": "TwitchClips",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Clips des moments forts, au moment où la vidéo les montre ; gardés pour le site et annoncés dans le chat.",
+      "files": [
+        "src/AiArena.Orchestration/Twitch/TwitchClips.cs"
+      ]
+    },
+    {
       "id": "svc:TwitchConnection",
       "label": "TwitchConnection",
       "kind": "service",
@@ -595,6 +714,36 @@
       "description": "Le compte Twitch de la chaîne : connexion depuis l'administration, jeton gardé en base.",
       "files": [
         "src/AiArena.Orchestration/Betting/TwitchConnection.cs"
+      ]
+    },
+    {
+      "id": "svc:TwitchEventSub",
+      "label": "TwitchEventSub",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Écoute les événements de la chaîne (chat, récompenses) par WebSocket et les passe aux fonctions qui les attendent.",
+      "files": [
+        "src/AiArena.Orchestration/Twitch/TwitchEventSub.cs"
+      ]
+    },
+    {
+      "id": "svc:TwitchRewards",
+      "label": "TwitchRewards",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Récompenses en points de chaîne qui façonnent les prochaines parties (une IA, un rôle, une personnalité).",
+      "files": [
+        "src/AiArena.Orchestration/Twitch/TwitchRewards.cs"
+      ]
+    },
+    {
+      "id": "svc:ViewerWishes",
+      "label": "ViewerWishes",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Les souhaits des spectateurs pour les prochaines parties, gardés jusqu'à ce qu'une partie les prenne.",
+      "files": [
+        "src/AiArena.Orchestration/ViewerWishes.cs"
       ]
     },
     {
@@ -663,6 +812,26 @@
       "kind": "table",
       "domain": "parties",
       "description": "Chaque décision : coup, pensée, erreurs, tokens, durée.",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    },
+    {
+      "id": "table:BettorResults",
+      "label": "BettorResults",
+      "kind": "table",
+      "domain": "paris",
+      "description": "Ce que chaque spectateur a parié sur chaque prédiction réglée (les dix plus gros paris par réponse).",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    },
+    {
+      "id": "table:Clips",
+      "label": "Clips",
+      "kind": "table",
+      "domain": "paris",
+      "description": "Les clips des moments forts, par partie.",
       "files": [
         "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
       ]
@@ -831,6 +1000,16 @@
     },
     {
       "from": "page:Lists.tsx",
+      "to": "route:/api/bettors",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Lists.tsx",
+      "to": "route:/api/clips",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Lists.tsx",
       "to": "route:/api/matches",
       "kind": "calls"
     },
@@ -852,6 +1031,11 @@
     {
       "from": "page:Stream.tsx",
       "to": "ext:twitch",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Stream.tsx",
+      "to": "route:/api/bettors",
       "kind": "calls"
     },
     {
@@ -965,6 +1149,11 @@
       "kind": "serves"
     },
     {
+      "from": "route:/api/bettors",
+      "to": "svc:BettorBoard",
+      "kind": "serves"
+    },
+    {
       "from": "route:/api/channel",
       "to": "svc:ArenaSettings",
       "kind": "serves"
@@ -982,6 +1171,11 @@
     {
       "from": "route:/api/channel",
       "to": "svc:MatchStore",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/clips",
+      "to": "svc:TwitchClips",
       "kind": "serves"
     },
     {
@@ -1015,6 +1209,16 @@
       "kind": "serves"
     },
     {
+      "from": "route:/r",
+      "to": "svc:ArenaSettings",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/r",
+      "to": "svc:MatchStore",
+      "kind": "serves"
+    },
+    {
       "from": "route:/twitch/callback",
       "to": "svc:TwitchConnection",
       "kind": "serves"
@@ -1027,6 +1231,16 @@
     {
       "from": "svc:ArenaDbContext",
       "to": "table:Actions",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ArenaDbContext",
+      "to": "table:BettorResults",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ArenaDbContext",
+      "to": "table:Clips",
       "kind": "stores"
     },
     {
@@ -1140,6 +1354,11 @@
       "kind": "uses"
     },
     {
+      "from": "svc:ArenaOrchestrator",
+      "to": "svc:ViewerWishes",
+      "kind": "uses"
+    },
+    {
       "from": "svc:ArenaVersion",
       "to": "table:Versions",
       "kind": "stores"
@@ -1147,6 +1366,11 @@
     {
       "from": "svc:BettingService",
       "to": "svc:BettingSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:BettingService",
+      "to": "svc:BettorBoard",
       "kind": "uses"
     },
     {
@@ -1167,6 +1391,16 @@
     {
       "from": "svc:BettingService",
       "to": "table:Settings",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:BettorBoard",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:BettorBoard",
+      "to": "table:BettorResults",
       "kind": "stores"
     },
     {
@@ -1206,11 +1440,6 @@
     },
     {
       "from": "svc:ChannelBroadcaster",
-      "to": "svc:BettingService",
-      "kind": "uses"
-    },
-    {
-      "from": "svc:ChannelBroadcaster",
       "to": "svc:BroadcastSettings",
       "kind": "uses"
     },
@@ -1231,6 +1460,11 @@
     },
     {
       "from": "svc:ChannelBroadcaster",
+      "to": "svc:IChannelObserver",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChannelBroadcaster",
       "to": "svc:MatchStore",
       "kind": "uses"
     },
@@ -1245,6 +1479,36 @@
       "kind": "uses"
     },
     {
+      "from": "svc:ChatCommands",
+      "to": "svc:ArenaSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChatCommands",
+      "to": "svc:BettingService",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChatCommands",
+      "to": "svc:BettorBoard",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChatCommands",
+      "to": "svc:ChannelState",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChatCommands",
+      "to": "svc:TwitchApi",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChatCommands",
+      "to": "svc:TwitchSettings",
+      "kind": "uses"
+    },
+    {
       "from": "svc:ChatModelFactory",
       "to": "ext:ai",
       "kind": "calls"
@@ -1252,6 +1516,21 @@
     {
       "from": "svc:ChatModelFactory",
       "to": "svc:PricingCatalog",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:DiscordAlerts",
+      "to": "ext:discord",
+      "kind": "calls"
+    },
+    {
+      "from": "svc:DiscordAlerts",
+      "to": "svc:ArenaSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:DiscordAlerts",
+      "to": "svc:TwitchApi",
       "kind": "uses"
     },
     {
@@ -1318,6 +1597,36 @@
       "from": "svc:GameModuleCatalog",
       "to": "game:werewolf",
       "kind": "plays"
+    },
+    {
+      "from": "svc:IChannelObserver",
+      "to": "svc:BettingService",
+      "kind": "calls"
+    },
+    {
+      "from": "svc:IChannelObserver",
+      "to": "svc:DiscordAlerts",
+      "kind": "calls"
+    },
+    {
+      "from": "svc:IChannelObserver",
+      "to": "svc:StreamTitle",
+      "kind": "calls"
+    },
+    {
+      "from": "svc:IChannelObserver",
+      "to": "svc:TwitchClips",
+      "kind": "calls"
+    },
+    {
+      "from": "svc:ITwitchEventHandler",
+      "to": "svc:ChatCommands",
+      "kind": "calls"
+    },
+    {
+      "from": "svc:ITwitchEventHandler",
+      "to": "svc:TwitchRewards",
+      "kind": "calls"
     },
     {
       "from": "svc:LineupGenerator",
@@ -1450,19 +1759,69 @@
       "kind": "uses"
     },
     {
-      "from": "svc:TwitchBettingPlatform",
+      "from": "svc:StreamTitle",
+      "to": "svc:ArenaSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:StreamTitle",
+      "to": "svc:TwitchApi",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:StreamTitle",
+      "to": "svc:TwitchSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchApi",
       "to": "ext:twitch",
       "kind": "calls"
     },
     {
-      "from": "svc:TwitchBettingPlatform",
+      "from": "svc:TwitchApi",
       "to": "svc:TwitchConnection",
       "kind": "uses"
     },
     {
-      "from": "svc:TwitchBettingPlatform",
+      "from": "svc:TwitchApi",
       "to": "svc:TwitchSettings",
       "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchBettingPlatform",
+      "to": "svc:TwitchApi",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchClips",
+      "to": "svc:BettingSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchClips",
+      "to": "svc:GameModuleCatalog",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchClips",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchClips",
+      "to": "svc:TwitchApi",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchClips",
+      "to": "svc:TwitchSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchClips",
+      "to": "table:Clips",
+      "kind": "stores"
     },
     {
       "from": "svc:TwitchConnection",
@@ -1481,6 +1840,56 @@
     },
     {
       "from": "svc:TwitchConnection",
+      "to": "table:Settings",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:TwitchEventSub",
+      "to": "svc:ITwitchEventHandler",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchEventSub",
+      "to": "svc:TwitchApi",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchRewards",
+      "to": "svc:ArenaOrchestrator",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchRewards",
+      "to": "svc:ArenaSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchRewards",
+      "to": "svc:GameModuleCatalog",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchRewards",
+      "to": "svc:TwitchApi",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchRewards",
+      "to": "svc:TwitchSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchRewards",
+      "to": "svc:ViewerWishes",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ViewerWishes",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ViewerWishes",
       "to": "table:Settings",
       "kind": "stores"
     }

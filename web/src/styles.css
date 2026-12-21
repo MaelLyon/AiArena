@@ -405,3 +405,11 @@ a.match-line:hover { text-decoration: none; border-color: rgba(244, 193, 101, 0.
 .scenario-btn { margin-top: 4px; padding: 2px 8px; border-radius: 99px; border: 1px dashed var(--accent); background: transparent; color: var(--accent); font: inherit; font-size: 0.75rem; cursor: pointer; }
 .scenario-btn:hover:not(:disabled) { background: rgba(244, 193, 101, 0.12); }
 .focus-decision .scenario-btn { margin-left: 8px; }
+
+/* Bettors' leaderboard */
+.stats.bettors td.gain { color: #7fd98c; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stats.bettors td.loss { color: #ff8a8a; font-variant-numeric: tabular-nums; }
+
+/* Clips of the highlights, on the replays page */
+.clips { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 6px; }
+.clips li { padding: 8px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }

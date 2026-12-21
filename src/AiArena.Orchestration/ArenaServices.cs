@@ -41,6 +41,7 @@ public static class ArenaServices
         services.AddSingleton<IModelProbe, ModelProbe>();
         services.AddSingleton(sp => new ModelLister(sp.GetRequiredService<HttpClient>(), pricing));
         services.AddSingleton<ArenaMetrics>();
+        services.AddSingleton<ViewerWishes>();
         services.AddSingleton<ArenaOrchestrator>();
         services.AddSingleton<Evals.EvalService>();
         services.AddSingleton<Evals.EvalScheduler>();
@@ -76,11 +77,23 @@ public static class ArenaServices
         services.AddSingleton(settings);
         services.AddSingleton(twitch);
         services.AddSingleton<Betting.TwitchConnection>();
-        services.AddSingleton<Betting.IBettingPlatform>(sp => new Betting.TwitchBettingPlatform(
-            sp.GetRequiredService<HttpClient>(), twitch, sp.GetRequiredService<Betting.TwitchConnection>(), sp.GetRequiredService<TimeProvider>(),
-            sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Betting.TwitchBettingPlatform>>()));
+        services.AddSingleton<Twitch.TwitchApi>();
+        services.AddSingleton<Betting.IBettingPlatform, Betting.TwitchBettingPlatform>();
+        services.AddSingleton<Betting.BettorBoard>();
         services.AddSingleton<Betting.BettingService>();
         services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Betting.BettingService>());
+        services.AddSingleton<Twitch.StreamTitle>();
+        services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Twitch.StreamTitle>());
+        services.AddSingleton<Twitch.ChatCommands>();
+        services.AddSingleton<Twitch.ITwitchEventHandler>(sp => sp.GetRequiredService<Twitch.ChatCommands>());
+        services.AddSingleton<Twitch.DiscordAlerts>();
+        services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Twitch.DiscordAlerts>());
+        services.AddSingleton<Twitch.TwitchClips>();
+        services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Twitch.TwitchClips>());
+        services.AddSingleton<Twitch.TwitchRewards>();
+        services.AddSingleton<Twitch.ITwitchEventHandler>(sp => sp.GetRequiredService<Twitch.TwitchRewards>());
+        services.AddSingleton<Twitch.TwitchEventSub>();
+        services.AddHostedService(sp => sp.GetRequiredService<Twitch.TwitchEventSub>());
         return services;
     }
 

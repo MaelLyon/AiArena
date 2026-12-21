@@ -38,6 +38,8 @@ builder.Services.AddChannel<SignalRChannelPublisher>(broadcast);
 builder.Services.AddBetting(
     builder.Configuration.GetSection(AiArena.Orchestration.Betting.BettingSettings.Section).Get<AiArena.Orchestration.Betting.BettingSettings>() ?? new(),
     builder.Configuration.GetSection(AiArena.Orchestration.Betting.TwitchSettings.Section).Get<AiArena.Orchestration.Betting.TwitchSettings>() ?? new());
+builder.Services.AddSingleton(
+    builder.Configuration.GetSection(AiArena.Orchestration.Twitch.AlertSettings.Section).Get<AiArena.Orchestration.Twitch.AlertSettings>() ?? new());
 
 // Application Insights, when its connection string is set (Azure sets it on the web app).
 if (!string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
@@ -107,6 +109,8 @@ if (hostOrchestrator)
     await app.Services.GetRequiredService<AiArena.Orchestration.Betting.TwitchConnection>().LoadAsync();
     // The video delay of the bets, as last set in the administration.
     await app.Services.GetRequiredService<AiArena.Orchestration.Betting.BettingService>().LoadAsync();
+    // Spectators' wishes for coming matches (channel-point rewards).
+    await app.Services.GetRequiredService<AiArena.Orchestration.ViewerWishes>().LoadAsync();
 }
 
 // Behind the App Service front end: rate limits use the visitor's address. Only the last

@@ -9,9 +9,29 @@ import type { BehaviorStats } from "../types";
 export function Replays() {
   useLang();
   const { data, error } = useResource(() => api.matches(200), [], 60000);
+  const clips = useResource(() => api.clips(8), [], 120000).data ?? [];
+  const l = t().lists;
   return (
     <div className="page">
       <h1>{t().nav.replays}</h1>
+      {clips.length > 0 && (
+        <>
+          <h3>{l.clips}</h3>
+          <ul className="clips">
+            {clips.map((c) => (
+              <li key={c.id}>
+                <a href={c.url} target="_blank" rel="noopener noreferrer" title={l.clipWatch}>
+                  🎬 {c.title}
+                </a>{" "}
+                <a className="muted" href={`#/replay/${c.matchId}`} title={l.replayAt}>
+                  {l.clipLine(c.matchNumber)}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <h3>{t().nav.replays}</h3>
+        </>
+      )}
       {error && <p className="warn">{error}</p>}
       {data?.length === 0 && <p className="muted">{t().lists.noFinished}</p>}
       {data?.map((m) => <MatchLine key={m.id} match={m} href={`#/replay/${m.id}`} />)}
@@ -357,5 +377,79 @@ function Bar({ value }: { value: number }) {
       <span style={{ width: `${Math.round(value * 100)}%` }} />
       <em>{(value * 100).toFixed(1)} %</em>
     </span>
+  );
+}
+
+/** Spectators who bet their Twitch channel points on the matches, best first. */
+export function Bettors() {
+  useLang();
+  const b = t().bettors;
+  const [filter, setFilter] = useState({ sort: "net", days: "" });
+  const { data, error } = useResource(() => api.bettors({ ...filter, limit: "100" }), [JSON.stringify(filter)], 60000);
+  const set = (key: keyof typeof filter) => (e: React.ChangeEvent<HTMLSelectElement>) => setFilter({ ...filter, [key]: e.target.value });
+  const points = (n: number) => n.toLocaleString(t().locale);
+  return (
+    <div className="page">
+      <h1>{b.title}</h1>
+      <p>{b.explain}</p>
+      <div className="filters">
+        <select value={filter.sort} onChange={set("sort")} aria-label={b.sort}>
+          {b.sorts.map(([v, label]) => (
+            <option key={v} value={v}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <select value={filter.days} onChange={set("days")} aria-label={t().lists.period}>
+          {t().lists.periods.map(([v, label]) => (
+            <option key={v} value={v}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p className="muted">{b.partial}</p>
+      {error && <p className="warn">{error}</p>}
+      {data && data.bettors.length === 0 && <p className="muted">{b.none}</p>}
+      {data && data.bettors.length > 0 && (
+        <>
+          <p className="muted">{b.summary(data.predictions, points(data.pointsUsed))}</p>
+          <table className="stats bettors">
+            <thead>
+              <tr>
+                <th>{b.rank}</th>
+                <th>{b.bettor}</th>
+                <th>{b.net}</th>
+                <th>{b.won}</th>
+                <th>{b.used}</th>
+                <th>{b.bets}</th>
+                <th>{b.wins}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.bettors.map((x, i) => (
+                <tr key={x.login}>
+                  <td>{i + 1}</td>
+                  <td>
+                    <b>{x.name}</b>
+                    {x.name.toLowerCase() !== x.login && <span className="muted"> @{x.login}</span>}
+                  </td>
+                  <td className={x.net >= 0 ? "gain" : "loss"}>
+                    {x.net > 0 ? "+" : ""}
+                    {points(x.net)}
+                  </td>
+                  <td>{points(x.pointsWon)}</td>
+                  <td>{points(x.pointsUsed)}</td>
+                  <td>{x.bets}</td>
+                  <td>
+                    <Bar value={x.bets ? x.wins / x.bets : 0} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </div>
   );
 }

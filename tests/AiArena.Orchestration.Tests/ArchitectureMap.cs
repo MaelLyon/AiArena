@@ -86,7 +86,8 @@ public static partial class ArchitectureMap
 
         // Outside the arena.
         Add("ext:ai", "Fournisseurs d'IA", "external", "ia", "Anthropic, OpenAI, Google, Mistral, xAI… appelés par HTTP avec les clés de l'environnement.", []);
-        Add("ext:twitch", "Twitch", "external", "paris", "La chaîne Twitch : vidéo (RTMP, envoyée par le streamer) et prédictions (API Helix).", []);
+        Add("ext:twitch", "Twitch", "external", "paris", "La chaîne Twitch : vidéo (RTMP, envoyée par le streamer), API Helix (prédictions, titre, clips, récompenses) et EventSub (chat, récompenses).", []);
+        Add("ext:discord", "Discord", "external", "diffusion", "Le salon Discord prévenu quand une nouvelle partie passe à l'antenne (webhook).", []);
 
         // Games.
         foreach (var module in GameCatalog.Modules.All)
@@ -117,6 +118,10 @@ public static partial class ArchitectureMap
             nodeOf[type] = id;
         }
         nodeOf[typeof(IChannelPublisher)] = "svc:SignalRChannelPublisher";
+        // An interface several services implement leads to each of them.
+        foreach (var contract in nodeOf.Keys.Where(t => t.IsInterface && nodeOf[t] == $"svc:{t.Name}").ToList())
+            foreach (var impl in Implementations(contract).Where(nodeOf.ContainsKey))
+                Link(nodeOf[contract], nodeOf[impl], "calls");
 
         // A service's dependencies are its constructor's parameters.
         foreach (var type in nodeOf.Keys.Where(t => !t.IsInterface && !t.IsAbstract).Distinct())
@@ -136,7 +141,7 @@ public static partial class ArchitectureMap
             if (nodeOf.TryGetValue(parameter, out var to))
                 Link(from, to, "uses");
             else if (parameter == typeof(HttpClient))
-                Link(from, from.Contains("Twitch") ? "ext:twitch" : "ext:ai", "calls");
+                Link(from, from.Contains("Twitch") ? "ext:twitch" : from.Contains("Discord") ? "ext:discord" : "ext:ai", "calls");
             else if (parameter == typeof(GameModuleCatalog) || parameter == typeof(GameRegistry))
                 foreach (var g in nodes.Keys.Where(k => k.StartsWith("game:", StringComparison.Ordinal)))
                     Link(from, g, "plays");
@@ -252,13 +257,15 @@ public static partial class ArchitectureMap
     /// <summary>The only class of the arena that implements an interface, if there is one.</summary>
     private static Type? Implementation(Type contract)
     {
-        var found = AppDomain.CurrentDomain.GetAssemblies()
-            .Where(a => a.GetName().Name?.StartsWith("AiArena.", StringComparison.Ordinal) == true && !a.GetName().Name!.EndsWith(".Tests", StringComparison.Ordinal))
-            .SelectMany(a => a.GetTypes())
-            .Where(t => contract.IsAssignableFrom(t) && t is { IsInterface: false, IsAbstract: false })
-            .ToList();
+        var found = Implementations(contract);
         return found.Count == 1 ? found[0] : null;
     }
+
+    private static List<Type> Implementations(Type contract) => AppDomain.CurrentDomain.GetAssemblies()
+        .Where(a => a.GetName().Name?.StartsWith("AiArena.", StringComparison.Ordinal) == true && !a.GetName().Name!.EndsWith(".Tests", StringComparison.Ordinal))
+        .SelectMany(a => a.GetTypes())
+        .Where(t => contract.IsAssignableFrom(t) && t is { IsInterface: false, IsAbstract: false })
+        .ToList();
 
     /// <summary>The part of a file that declares a type: from its declaration to the next top-level one.</summary>
     private static string Body(string file, string type)
@@ -296,8 +303,8 @@ public static partial class ArchitectureMap
         bool Has(params string[] words) => words.Any(w => name.Contains(w, StringComparison.OrdinalIgnoreCase) || ns?.Contains(w, StringComparison.Ordinal) == true);
         if (Has("Eval", "Scenario")) return "evaluations";
         if (Has("Report", "Version")) return "rapports";
-        if (Has("Betting", "betting", "Twitch", "twitch")) return "paris";
-        if (Has("Broadcast", "Channel", "channel", "Live", "Stream", "skip", "Extension")) return "diffusion";
+        if (Has("Betting", "betting", "Bettor", "bettors", "Twitch", "twitch", "Wish", "clips", "Clips")) return "paris";
+        if (Has("Broadcast", "Channel", "channel", "Live", "Stream", "skip", "Extension", "Discord") || name == "/r") return "diffusion";
         if (Has("Providers", "Pricing", "Model", "models", "Agent")) return "ia";
         if (Has("Game", "setup", "werewolf")) return "jeux";
         if (Has("Match", "Seat", "Action", "Event", "Roster", "Budget", "Lineup", "Orchestrator", "matches", "roster", "budget", "stats", "behavior", "Lists", "Replay"))

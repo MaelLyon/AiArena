@@ -52,7 +52,7 @@ export function StreamScene({ view, showHidden, matchId, vertical = false }: {
         <VotePanel view={view} />
         {cue && <CueCard key={cue.key} cue={cue} />}
       </div>
-      <Feed view={view} />
+      <Feed view={view} showHidden={showHidden} />
     </div>
   );
 }
@@ -160,12 +160,67 @@ function toCue(entry: FeedEntry, view: GameView): Cue {
   };
 }
 
-function Feed({ view }: { view: GameView }) {
+/**
+ * "Catch up", over the feed: where the match stands for a spectator who just arrived. Changes
+ * with the phase, the deaths and the votes only, so the scene redraws rarely.
+ */
+function Brief({ view, showHidden }: { view: GameView; showHidden: boolean }) {
+  const w = tw().stream;
+  if (view.phase === "setup" || view.phase === "end") return null;
+  const alive = view.seats.filter((s) => s.alive);
+  const dead = view.seats.filter((s) => !s.alive);
+  // Known to every spectator: the dealt werewolves, less those whose role a death revealed.
+  const wolves = showHidden
+    ? alive.filter((s) => s.role === "Werewolf").length
+    : view.werewolves !== undefined
+      ? view.werewolves - dead.filter((s) => s.role === "Werewolf").length
+      : undefined;
+  const tally = (s: SeatView) => s.votesAgainst + (s.crowMarked ? 2 : 0);
+  const leader = view.phase === "day" ? [...view.seats].filter((s) => s.votesAgainst > 0).sort((a, b) => tally(b) - tally(a))[0] : undefined;
+  const now = leader
+    ? w.briefVote(leader.player, tally(leader))
+    : view.phase === "night"
+      ? view.discussion?.wolves
+        ? w.briefWolvesTalk(view.round)
+        : w.briefNight(view.round)
+      : view.election
+        ? w.briefElection
+        : w.briefDay(view.round);
+  const last = view.lastEliminated ? view.seats[view.lastEliminated.seat] : undefined;
+  return (
+    <div className="s-brief">
+      <div className="s-brief-title">{w.brief}</div>
+      <div className="s-brief-now">{now}</div>
+      <div>{w.briefAlive(alive.length, wolves)}</div>
+      <div>
+        {dead.length === 0
+          ? w.briefNoDead
+          : (
+            <>
+              {w.briefDead}
+              {dead.map((s, i) => (
+                <span key={s.seat}>
+                  {i > 0 && ", "}
+                  <b>{s.player}</b>
+                  {s.roleRevealed && s.role && <span className={`s-brief-role role-${s.role}`}> {roleLabel(s.role)}</span>}
+                </span>
+              ))}
+            </>
+          )}
+      </div>
+      {last && !leader && <div>{w.briefLastOut(last.player, view.lastEliminated?.votes)}</div>}
+      <div className="s-brief-goal">{w.briefGoal}</div>
+    </div>
+  );
+}
+
+function Feed({ view, showHidden }: { view: GameView; showHidden: boolean }) {
   // Thoughts appear as bubbles on the table: the column keeps what is said and done.
   const lines = view.feed.filter((e) => e.kind !== "thought").slice(-FeedLines);
   const who = feedPlayer(view);
   return (
     <aside className="s-feed">
+      <Brief view={view} showHidden={showHidden} />
       <div className="s-feed-lines">
         {lines.map((entry) => (
           <FeedLine key={entry.key + entry.kind} entry={entry} who={who} />

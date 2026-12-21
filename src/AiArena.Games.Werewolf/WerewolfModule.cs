@@ -43,6 +43,52 @@ public sealed class WerewolfModule : IGameModule
         _ => null,
     };
 
+    /// <summary>Deaths and the end of the match: the moments spectators share.</summary>
+    public Highlight? Highlight(GameEvent e, string language)
+    {
+        var fr = language.StartsWith("fr", StringComparison.OrdinalIgnoreCase);
+        var name = e.Target is { } target ? SeatName(target) : "";
+        if (e.Type == WerewolfEvents.GameEnded)
+            return new(e.Data?.GetValueOrDefault("outcome") switch
+            {
+                WerewolfTeams.Village => fr ? "Le village l'emporte !" : "The village wins!",
+                WerewolfTeams.Werewolves => fr ? "Les loups-garous l'emportent !" : "The werewolves win!",
+                WerewolfTeams.Lovers => fr ? "Les amoureux l'emportent !" : "The lovers win!",
+                _ => fr ? "Fin de la partie" : "Game over",
+            }, Always: true);
+        var title = e.Type switch
+        {
+            WerewolfEvents.PlayerEliminated => fr ? $"{name} éliminé·e par le village" : $"{name} voted out by the village",
+            WerewolfEvents.PlayerKilled => fr ? $"{name} ne se réveille pas" : $"{name} does not wake up",
+            WerewolfEvents.HunterShot => fr ? $"Le chasseur abat {name}" : $"The Hunter shoots {name}",
+            WerewolfEvents.LoverDied => fr ? $"{name} meurt de chagrin" : $"{name} dies of grief",
+            _ => null,
+        };
+        return title is null ? null : new(title);
+    }
+
+    /// <summary>The optional roles spectators may ask for: they play when there is room (FitOptionalRoles draws otherwise).</summary>
+    public IReadOnlyDictionary<string, string> WishOptions(string language)
+    {
+        var fr = language.StartsWith("fr", StringComparison.OrdinalIgnoreCase);
+        return new Dictionary<string, string>
+        {
+            [WerewolfOptions.WitchKey] = fr ? "Sorcière" : "Witch",
+            [WerewolfOptions.HunterKey] = fr ? "Chasseur" : "Hunter",
+            [WerewolfOptions.CupidKey] = fr ? "Cupidon" : "Cupid",
+            [WerewolfOptions.LittleGirlKey] = fr ? "Petite fille" : "Little girl",
+            [WerewolfOptions.ElderKey] = fr ? "Ancien" : "Elder",
+            [WerewolfOptions.IdiotKey] = fr ? "Idiot du village" : "Village idiot",
+            [WerewolfOptions.CrowKey] = fr ? "Corbeau" : "Crow",
+            [WerewolfOptions.FoxKey] = fr ? "Renard" : "Fox",
+            [WerewolfOptions.MayorKey] = fr ? "Maire" : "Mayor",
+        };
+    }
+
+    /// <summary>Short bets while the match airs: votes, the night's victim, the Seer's and the Doctor's picks, deaths.</summary>
+    public IReadOnlyList<SideBet> SideBets(GameConfiguration configuration, IReadOnlyList<GameEvent> events, int aired, string language, Random random) =>
+        WerewolfSideBets.Propose(events, aired, language, random);
+
     /// <summary>What players say may move to spread a discussion; everything else keeps its time.</summary>
     public TimeSpan? ReadingTime(GameEvent gameEvent) => gameEvent.Type switch
     {
