@@ -13,6 +13,12 @@ public sealed class BettingSettings
     /// <summary>Off by default: bets only open once a platform is set up and this is turned on.</summary>
     public bool Enabled { get; set; }
 
+    /// <summary>
+    /// Why this instance never bets, shown in the administration (uat: the channel's single
+    /// prediction belongs to prd). Set, it keeps bets off whatever Enabled says.
+    /// </summary>
+    public string? Unavailable { get; set; }
+
     /// <summary>How long spectators may bet once a match is on air.</summary>
     public TimeSpan Window { get; set; } = TimeSpan.FromSeconds(60);
 
@@ -75,7 +81,8 @@ public sealed record BetRecord(
     BetState State, string? Winner, string? Error, DateTime OpenedAt, DateTime? ClosedAt);
 
 public sealed record BettingStatus(
-    bool Enabled, string Platform, bool PlatformConfigured, TimeSpan Window, bool OnReplays, TimeSpan VideoDelay, IReadOnlyList<BetRecord> Recent);
+    bool Enabled, string Platform, bool PlatformConfigured, TimeSpan Window, bool OnReplays, TimeSpan VideoDelay, IReadOnlyList<BetRecord> Recent,
+    string? Unavailable = null);
 
 /// <summary>
 /// Runs the bets of the channel: opens one when a match goes on air, on the terms its game
@@ -106,13 +113,15 @@ public sealed class BettingService(
     // The last deferred step: each one waits for the one before it, so a bet is never settled before it opens.
     private Task _tail = Task.CompletedTask;
 
-    public bool Active => settings.Enabled && platform.IsConfigured;
+    public bool Active => settings.Enabled && Blank(settings.Unavailable) is null && platform.IsConfigured;
+
+    private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     public BettingStatus Status()
     {
         lock (_lock)
             return new BettingStatus(settings.Enabled, platform.Name, platform.IsConfigured, settings.Window, settings.OnReplays,
-                settings.VideoDelay, _recent.AsEnumerable().Reverse().ToList());
+                settings.VideoDelay, _recent.AsEnumerable().Reverse().ToList(), Blank(settings.Unavailable));
     }
 
     /// <summary>Done once every step deferred so far has run.</summary>

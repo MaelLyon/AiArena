@@ -104,6 +104,8 @@ services:
       Arena__AdminToken: ${ARENA_ADMIN_TOKEN}
       # Simulated players only, and no API key: this instance cannot spend anything.
       Arena__Roster__0__Model: random
+      # No bets: Twitch runs one prediction at a time on the channel, and it belongs to prd.
+      Betting__Unavailable: "Paris réservés à prd : Twitch ne fait tourner qu'une prédiction à la fois sur la chaîne, et elle est à prd."
       Arena__Budget__MonthlyUsd: "0"
       Arena__Budget__DailyUsd: "0"
 

@@ -164,6 +164,21 @@ public class BettingTests
     }
 
     [Fact]
+    public async Task An_instance_without_bets_says_why_and_never_opens_one()
+    {
+        var platform = new FakeBettingPlatform();
+        var betting = new BettingService(GameCatalog.Modules, platform,
+            new BettingSettings { Enabled = true, Unavailable = "Paris réservés à prd.", VideoDelay = TimeSpan.Zero },
+            TimeProvider.System, NullLogger<BettingService>.Instance);
+
+        await betting.OnAirAsync(OnAir(), default);
+
+        Assert.Empty(platform.Opened);
+        Assert.False(betting.Active);
+        Assert.Equal("Paris réservés à prd.", betting.Status().Unavailable);
+    }
+
+    [Fact]
     public async Task Reruns_get_bets_when_allowed()
     {
         var platform = new FakeBettingPlatform();

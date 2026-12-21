@@ -743,6 +743,8 @@ interface BettingStatus {
   onReplays: boolean;
   videoDelay: string;
   recent: BetRecord[];
+  /** Why this instance never bets (uat). */
+  unavailable?: string | null;
 }
 
 const betStates: Record<BetRecord["state"], string> = {
@@ -880,7 +882,7 @@ function BettingPanel({ token }: { token: string }) {
   const toSeconds = (span: string) => Math.round(span.split(":").reduce((total, part) => total * 60 + Number(part), 0));
   const seconds = toSeconds(betting.window);
   const delay = toSeconds(betting.videoDelay);
-  const state = !betting.platformConfigured ? "off" : betting.enabled ? "on" : "paused";
+  const state = betting.unavailable ? "unavailable" : !betting.platformConfigured ? "off" : betting.enabled ? "on" : "paused";
   const tones: Record<BetRecord["state"], Tone> = { Open: "live", Resolved: "good", Refunded: "info", Failed: "danger" };
   return (
     <>
@@ -895,12 +897,18 @@ function BettingPanel({ token }: { token: string }) {
             </p>
           </div>
           <Pill tone={state === "on" ? "good" : state === "paused" ? "warn" : "muted"}>
-            {state === "on" ? "actif" : state === "paused" ? "désactivé" : "non configuré"}
+            {state === "on" ? "actif" : state === "paused" ? "désactivé" : state === "unavailable" ? "réservé à prd" : "non configuré"}
           </Pill>
         </header>
-        <VideoDelay token={token} seconds={delay} onSaved={setBetting} />
-        {state === "paused" && <p className="adm-alert">Compte connecté : ajouter TWITCH_BETTING=true dans deploy/.env du serveur pour ouvrir les paris.</p>}
-        <TwitchConnect token={token} />
+        {betting.unavailable ? (
+          <p className="adm-alert">{betting.unavailable}</p>
+        ) : (
+          <>
+            <VideoDelay token={token} seconds={delay} onSaved={setBetting} />
+            {state === "paused" && <p className="adm-alert">Compte connecté : ajouter TWITCH_BETTING=true dans deploy/.env du serveur pour ouvrir les paris.</p>}
+            <TwitchConnect token={token} />
+          </>
+        )}
       </section>
       <section className="adm-card">
         <header className="adm-card-head">
