@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as signalR from "@microsoft/signalr";
-import type { BehaviorCases, BettorsResponse, ClipInfo, FollowersInfo, RecentWin, ChannelInfo, ChannelSnapshot, MatchSummary, MatchTimeline, StatsResponse, TimelineItem } from "./types";
+import type { BehaviorCases, BettorsResponse, ClipInfo, FollowersInfo, LiveSlotInfo, RecentWin, ChannelInfo, ChannelSnapshot, MatchSummary, MatchTimeline, StatsResponse, TimelineItem } from "./types";
 import type { BaseView } from "./games/types";
 
 /** Where the server is: the page's own origin on the site, the arena's address in the Twitch extension. */
@@ -21,6 +21,7 @@ export const api = {
   bettors: (query: Record<string, string>) =>
     get<BettorsResponse>(`/api/bettors?${new URLSearchParams(Object.entries(query).filter(([, v]) => v !== ""))}`),
   followers: () => get<FollowersInfo>("/api/followers"),
+  liveSlot: () => get<LiveSlotInfo | null>("/api/live-slot"),
   clips: (limit = 12) => get<ClipInfo[]>(`/api/clips?limit=${limit}`),
   recentWins: (limit = 10) => get<RecentWin[]>(`/api/bettors/recent?limit=${limit}`),
   behaviorCases: (key: string, query: Record<string, string>) =>

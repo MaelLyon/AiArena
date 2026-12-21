@@ -85,6 +85,17 @@ export interface BettorStats {
   net: number;
 }
 
+/** The live slot on now, or the next one: new matches at an announced time. */
+export interface LiveSlotInfo {
+  start: string;
+  end: string;
+  matches: number;
+  title: string;
+  /** Where its time is read (Europe/Paris...). */
+  timeZone: string;
+  onNow: boolean;
+}
+
 /** The channel's followers: how many, the goal, the newest. */
 export interface FollowersInfo {
   total?: number | null;

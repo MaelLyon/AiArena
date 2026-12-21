@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, useResource } from "../api";
 import { MatchLine, ModelChip } from "../components/Common";
+import { slotWhen } from "../arena";
 import { anyBehaviorLabel, anyRoleLabel } from "../games";
 import { t, useLang } from "../i18n";
 import { NewScenarioButton } from "./AdminEvals";
@@ -41,6 +42,7 @@ export function Replays() {
 
 export function Schedule() {
   const { data, error } = useResource(api.channel, [], 15000);
+  const slot = useResource(api.liveSlot, [], 300000).data;
   useLang();
   const l = t().lists;
   const budget = data?.budget;
@@ -50,6 +52,11 @@ export function Schedule() {
       {error && <p className="warn">{error}</p>}
       {data?.now.match && (
         <p>{l.onAir(data.now.match.number, data.now.isReplay)}</p>
+      )}
+      {slot && (
+        <p className="live-slot">
+          <b>{slot.onNow ? l.liveNow(slot.title) : l.nextLive(slot.title, slotWhen(slot.start, slot.timeZone), slot.matches)}</b>
+        </p>
       )}
       <h3>{l.upcoming}</h3>
       {data?.upcoming.map((m) => <MatchLine key={m.id} match={m} />)}

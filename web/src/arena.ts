@@ -90,3 +90,25 @@ export function modelColor(model: string) {
   for (const c of model) hash = (hash * 31 + c.charCodeAt(0)) | 0;
   return `hsl(${Math.abs(hash) % 360} 55% 52%)`;
 }
+
+/**
+ * When a live slot starts, in its own time zone (the stream's machine may run on UTC):
+ * "aujourd'hui 21:00", "demain 21:00", else the weekday.
+ */
+export function slotWhen(start: string, timeZone: string) {
+  const date = new Date(start);
+  // An unknown zone would throw: the clock of the machine is then the best guess.
+  let zone: string | undefined = timeZone;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone });
+  } catch {
+    zone = undefined;
+  }
+  const dayOf = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const hour = new Intl.DateTimeFormat(t().locale, { timeZone: zone, hour: "2-digit", minute: "2-digit" }).format(date);
+  const today = dayOf(new Date());
+  const tomorrow = dayOf(new Date(Date.now() + 24 * 3600 * 1000));
+  const s = t().stream;
+  const which = dayOf(date) === today ? s.today : dayOf(date) === tomorrow ? s.tomorrow : new Intl.DateTimeFormat(t().locale, { timeZone: zone, weekday: "long" }).format(date);
+  return `${which} ${hour}`;
+}

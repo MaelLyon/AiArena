@@ -145,6 +145,9 @@ public static class ArenaApi
                 $"{origin}/og/card.png", $"{origin}/r/{id}", $"/#/replay/{id}", fr ? "fr" : "en"), "text/html; charset=utf-8");
         }).RequireRateLimiting("api");
 
+        // The live slot on now, or the next one; null when there is none.
+        api.MapGet("/live-slot", (AiArena.Orchestration.LiveSlots slots) => slots.Next());
+
         // The channel's followers: how many, the goal, the newest (thanked on the stream).
         api.MapGet("/followers", (AiArena.Orchestration.Twitch.TwitchFollowers followers) => followers.Info());
 

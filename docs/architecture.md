@@ -169,6 +169,8 @@ flowchart LR
 | `StreamTitle` | Garde le titre du stream sur la partie à l'antenne. |
 | `TwitchFollowers` | Les abonnés de la chaîne : leur nombre, l'objectif affiché et les derniers, remerciés sur le stream. |
 | `DiscordAlerts` | Prévient un salon Discord quand une nouvelle partie passe à l'antenne. |
+| `LiveSlots`, `LiveSlotSettings` | Créneaux en direct annoncés : à heure fixe, demande des parties neuves (mode à la demande). |
+| `TwitchSchedule` | Inscrit les créneaux en direct au planning Twitch de la chaîne. |
 
 ### Données (tables, `ArenaDbContext`)
 
@@ -202,6 +204,7 @@ Publique (lecture seule, limitée en débit) :
 | `/api/bettors` | Classement des parieurs, et derniers paris gagnants pour le bandeau du stream. |
 | `/api/clips` | Les derniers clips des moments forts. |
 | `/api/followers` | Nombre d'abonnés, objectif et derniers abonnés, pour le stream. |
+| `/api/live-slot` | Le créneau en direct en cours ou le prochain, pour le stream et le site. |
 | `/r` | Lien de partage d'un replay, avec la carte d'aperçu lue par Discord, X… |
 | `/hubs/channel` | La chaîne en temps réel (SignalR). |
 | `/health` | État du serveur, du générateur et de la chaîne. |

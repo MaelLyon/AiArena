@@ -108,6 +108,13 @@ services:
       # The stream thanks new followers and shows a goal (0: the next round number).
       Twitch__Followers: ${TWITCH_FOLLOWERS:-true}
       Twitch__FollowGoal: ${TWITCH_FOLLOW_GOAL:-0}
+      # Live slots: new matches at fixed times each day ("HH:mm", in LIVE_SLOT_TIMEZONE),
+      # announced on the stream, the site and the Twitch schedule. Empty: none. Spends the budget.
+      LiveSlots__Times__0: ${LIVE_SLOT_0:-}
+      LiveSlots__Times__1: ${LIVE_SLOT_1:-}
+      LiveSlots__TimeZone: ${LIVE_SLOT_TIMEZONE:-Europe/Paris}
+      LiveSlots__Matches: ${LIVE_SLOT_MATCHES:-3}
+      LiveSlots__Title: ${LIVE_SLOT_TITLE:-}
       # A Discord channel hears when a new match goes on air (at most once every 45 minutes).
       Alerts__DiscordWebhookUrl: ${DISCORD_WEBHOOK_URL:-}
       Twitch__RewardModelCost: ${TWITCH_REWARD_MODEL_COST:-1500}

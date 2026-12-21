@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, useChannel, useResource, useTickingView, type LiveChannel } from "../api";
-import { modelColor, modelIcon, seatColor, seatLabels, shortModel } from "../arena";
+import { modelColor, modelIcon, seatColor, seatLabels, shortModel, slotWhen } from "../arena";
 import { ModelChip } from "../components/Common";
 import { gameModule, type GameModule } from "../games";
 import type { BaseView } from "../games/types";
-import type { BettorStats, FollowersInfo, MatchSummary, ModelStats, RecentWin, TimelineSeat } from "../types";
+import type { BettorStats, FollowersInfo, LiveSlotInfo, MatchSummary, ModelStats, RecentWin, TimelineSeat } from "../types";
 import { forceLang, t, useLang } from "../i18n";
 import "../stream.css";
 // Broadcast view for Twitch: a fixed 1920x1080 scene, scaled to the window, to capture
@@ -46,6 +46,7 @@ export function useStream(channel: LiveChannel, showHidden: boolean, lang?: stri
   const wins = useResource(() => api.recentWins(10), [channel.version], 300000);
   // New followers are thanked within a minute.
   const followers = useResource(api.followers, [], 60000);
+  const slot = useResource(api.liveSlot, [channel.version], 300000);
   // Applied before the texts below are written.
   forceLang(lang ?? channel.match?.seats[0]?.language ?? channel.result?.seats[0]?.language ?? info.data?.language);
   const current = useLang();
@@ -59,7 +60,7 @@ export function useStream(channel: LiveChannel, showHidden: boolean, lang?: stri
     [channel.match, channel.items, showHidden, current, game],
   );
   const view = useTickingView(folded, channel.status === "Live");
-  return { info, stats, bettors, wins, followers, game, view };
+  return { info, stats, bettors, wins, followers, slot, game, view };
 }
 
 /** How long the end screen stays before the bettors' leaderboard takes the rest of the intermission (20 s by default). */
@@ -86,7 +87,9 @@ export function StreamFrame({ channel, stream, showHidden, scale, vertical = fal
   vertical?: boolean;
   className?: string;
 }) {
-  const { info, stats, bettors, wins, followers, game, view } = stream;
+  const { info, stats, bettors, wins, followers, slot, game, view } = stream;
+  // Announced while the channel shows reruns or waits: not during the slot's own matches.
+  const nextLive = slot.data && !slot.data.onNow ? slot.data : undefined;
   const live = channel.status === "Live" && view && game;
   const size = sceneSize(vertical);
   // Some intermissions (Broadcast:BettorsEvery) end on the bettors' leaderboard, when there is one.
@@ -99,7 +102,7 @@ export function StreamFrame({ channel, stream, showHidden, scale, vertical = fal
       {live ? (
         <game.StreamScene view={view} showHidden={showHidden} matchId={channel.match?.matchId} vertical={vertical} />
       ) : showBettors ? (
-        <BettorsScreen bettors={topBettors} next={info.data?.upcoming[0]} />
+        <BettorsScreen bettors={topBettors} next={info.data?.upcoming[0]} slot={nextLive} />
       ) : channel.status === "Intermission" && channel.result ? (
         <EndScreen
           game={game}
@@ -107,11 +110,18 @@ export function StreamFrame({ channel, stream, showHidden, scale, vertical = fal
           outcome={channel.result.outcome}
           reason={channel.result.reason}
           next={info.data?.upcoming[0]}
+          slot={nextLive}
         />
       ) : (
-        <IdleScreen next={info.data?.upcoming[0]} />
+        <IdleScreen next={info.data?.upcoming[0]} slot={nextLive} />
       )}
-      <Ticker upcoming={info.data?.upcoming ?? []} models={stats.data?.models ?? []} wins={wins.data ?? []} followers={followers.data} />
+      <Ticker
+        upcoming={info.data?.upcoming ?? []}
+        models={stats.data?.models ?? []}
+        wins={wins.data ?? []}
+        followers={followers.data}
+        slot={channel.isReplay || channel.status !== "Live" ? nextLive : undefined}
+      />
     </div>
   );
 }
@@ -168,12 +178,13 @@ function TopBar({ channel, view, game, followers }: { channel: LiveChannel; view
   );
 }
 
-function EndScreen({ game, seats, outcome, reason, next }: {
+function EndScreen({ game, seats, outcome, reason, next, slot }: {
   game?: GameModule;
   seats: TimelineSeat[];
   outcome?: string;
   reason?: string;
   next?: MatchSummary;
+  slot?: LiveSlotInfo;
 }) {
   const labels = seatLabels(seats);
   const icon = game?.outcomeIcon?.(outcome);
@@ -202,11 +213,24 @@ function EndScreen({ game, seats, outcome, reason, next }: {
         ))}
       </div>
       {next && <NextUp match={next} />}
+      {slot && <LiveNext slot={slot} />}
     </div>
   );
 }
 
-function BettorsScreen({ bettors, next }: { bettors: BettorStats[]; next?: MatchSummary }) {
+/** The next live slot, under the next match: when new matches play live. */
+function LiveNext({ slot }: { slot: LiveSlotInfo }) {
+  const s = t().stream;
+  return (
+    <div className="s-live-next">
+      <span className="s-next-label">{s.nextLive}</span>
+      <b>{slot.title}</b>
+      <span>{s.liveLine(slotWhen(slot.start, slot.timeZone), slot.matches)}</span>
+    </div>
+  );
+}
+
+function BettorsScreen({ bettors, next, slot }: { bettors: BettorStats[]; next?: MatchSummary; slot?: LiveSlotInfo }) {
   const s = t().stream;
   const points = (n: number) => s.points(n.toLocaleString(t().locale));
   return (
@@ -230,17 +254,19 @@ function BettorsScreen({ bettors, next }: { bettors: BettorStats[]; next?: Match
       </ol>
       <div className="s-bettors-site">{s.bettorsSite}</div>
       {next && <NextUp match={next} />}
+      {slot && <LiveNext slot={slot} />}
     </div>
   );
 }
 
-function IdleScreen({ next }: { next?: MatchSummary }) {
+function IdleScreen({ next, slot }: { next?: MatchSummary; slot?: LiveSlotInfo }) {
   return (
     <div className="s-screen s-idle">
       <div className="s-idle-moon" />
       <div className="s-end-title">AI Arena</div>
       <div className="s-end-reason">{t().stream.idle}</div>
       {next && <NextUp match={next} />}
+      {slot && <LiveNext slot={slot} />}
     </div>
   );
 }
@@ -275,15 +301,17 @@ function useRotation(count: number, ms: number) {
 /** New followers are thanked for this long. */
 const ThankMs = 30 * 60 * 1000;
 
-function Ticker({ upcoming, models, wins, followers }: {
+function Ticker({ upcoming, models, wins, followers, slot }: {
   upcoming: MatchSummary[];
   models: ModelStats[];
   wins: RecentWin[];
   followers?: FollowersInfo;
+  slot?: LiveSlotInfo;
 }) {
   const s = t().stream;
-  // One message at a time: thanks to the newest followers first, then the latest wins.
+  // One message at a time: the next live slot, thanks to the newest followers, then the latest wins.
   const messages = [
+    ...(slot ? [{ key: `l-${slot.start}`, label: s.nextLive, text: s.liveLine(slotWhen(slot.start, slot.timeZone), slot.matches), kind: "live" }] : []),
     ...(followers?.recent ?? [])
       .filter((f) => Date.now() - Date.parse(f.at) < ThankMs)
       .map((f) => ({ key: `f-${f.name}-${f.at}`, label: s.thanks, text: s.newFollower(f.name), kind: "follow" })),

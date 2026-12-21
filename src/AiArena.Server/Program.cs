@@ -40,6 +40,14 @@ builder.Services.AddBetting(
     builder.Configuration.GetSection(AiArena.Orchestration.Betting.TwitchSettings.Section).Get<AiArena.Orchestration.Betting.TwitchSettings>() ?? new());
 builder.Services.AddSingleton(
     builder.Configuration.GetSection(AiArena.Orchestration.Twitch.AlertSettings.Section).Get<AiArena.Orchestration.Twitch.AlertSettings>() ?? new());
+// Announced live slots: new matches at fixed times (on-demand mode), on the Twitch schedule too.
+builder.Services.AddSingleton(
+    builder.Configuration.GetSection(AiArena.Orchestration.LiveSlotSettings.Section).Get<AiArena.Orchestration.LiveSlotSettings>() ?? new());
+if (hostOrchestrator)
+{
+    builder.Services.AddHostedService(sp => sp.GetRequiredService<AiArena.Orchestration.LiveSlots>());
+    builder.Services.AddHostedService(sp => sp.GetRequiredService<AiArena.Orchestration.Twitch.TwitchSchedule>());
+}
 
 // Application Insights, when its connection string is set (Azure sets it on the web app).
 if (!string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))

@@ -317,6 +317,16 @@
       ]
     },
     {
+      "id": "route:/api/live-slot",
+      "label": "/api/live-slot",
+      "kind": "route",
+      "domain": "diffusion",
+      "description": "Le créneau en direct en cours ou le prochain, pour le stream et le site.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
       "id": "route:/api/matches",
       "label": "/api/matches",
       "kind": "route",
@@ -607,6 +617,16 @@
       ]
     },
     {
+      "id": "svc:LiveSlots",
+      "label": "LiveSlots",
+      "kind": "service",
+      "domain": "diffusion",
+      "description": "Créneaux en direct annoncés : à heure fixe, demande des parties neuves (mode à la demande).",
+      "files": [
+        "src/AiArena.Orchestration/LiveSlots.cs"
+      ]
+    },
+    {
       "id": "svc:MatchStore",
       "label": "MatchStore",
       "kind": "service",
@@ -757,6 +777,16 @@
       ]
     },
     {
+      "id": "svc:TwitchSchedule",
+      "label": "TwitchSchedule",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Inscrit les créneaux en direct au planning Twitch de la chaîne.",
+      "files": [
+        "src/AiArena.Orchestration/Twitch/TwitchSchedule.cs"
+      ]
+    },
+    {
       "id": "svc:ViewerWishes",
       "label": "ViewerWishes",
       "kind": "service",
@@ -804,6 +834,16 @@
       "description": "Réglages de la chaîne : rythme de lecture, pauses entre parties.",
       "files": [
         "src/AiArena.Orchestration/Broadcast/ChannelBroadcaster.cs"
+      ]
+    },
+    {
+      "id": "svc:LiveSlotSettings",
+      "label": "LiveSlotSettings",
+      "kind": "setting",
+      "domain": "diffusion",
+      "description": "Créneaux en direct annoncés : à heure fixe, demande des parties neuves (mode à la demande).",
+      "files": [
+        "src/AiArena.Orchestration/LiveSlots.cs"
       ]
     },
     {
@@ -1201,6 +1241,11 @@
     {
       "from": "route:/api/followers",
       "to": "svc:TwitchFollowers",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/live-slot",
+      "to": "svc:LiveSlots",
       "kind": "serves"
     },
     {
@@ -1669,6 +1714,31 @@
       "kind": "uses"
     },
     {
+      "from": "svc:LiveSlots",
+      "to": "svc:ArenaOrchestrator",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:LiveSlots",
+      "to": "svc:ArenaSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:LiveSlots",
+      "to": "svc:LiveSlotSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:LiveSlots",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:LiveSlots",
+      "to": "table:Settings",
+      "kind": "stores"
+    },
+    {
       "from": "svc:MatchStore",
       "to": "svc:ArenaVersion",
       "kind": "uses"
@@ -1921,6 +1991,21 @@
     {
       "from": "svc:TwitchRewards",
       "to": "svc:ViewerWishes",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchSchedule",
+      "to": "svc:LiveSlotSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchSchedule",
+      "to": "svc:LiveSlots",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchSchedule",
+      "to": "svc:TwitchApi",
       "kind": "uses"
     },
     {

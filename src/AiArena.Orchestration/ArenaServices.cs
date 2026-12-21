@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using AiArena.Games;
 using AiArena.Orchestration.Persistence;
 using AiArena.Providers;
@@ -86,6 +87,10 @@ public static class ArenaServices
         services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Twitch.StreamTitle>());
         services.AddSingleton<Twitch.ChatCommands>();
         services.AddSingleton<Twitch.ITwitchEventHandler>(sp => sp.GetRequiredService<Twitch.ChatCommands>());
+        // Configured by the host (LiveSlots section) when it registers its own settings.
+        services.TryAddSingleton(new LiveSlotSettings());
+        services.AddSingleton<LiveSlots>();
+        services.AddSingleton<Twitch.TwitchSchedule>();
         services.AddSingleton<Twitch.DiscordAlerts>();
         services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Twitch.DiscordAlerts>());
         services.AddSingleton<Twitch.TwitchClips>();
