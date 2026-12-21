@@ -41,6 +41,10 @@ public sealed class WerewolfModule : IGameModule
         _ => null,
     };
 
+    /// <summary>Short bets while the match airs: votes, the night's victim, the Seer's and the Doctor's picks, deaths.</summary>
+    public IReadOnlyList<SideBet> SideBets(GameConfiguration configuration, IReadOnlyList<GameEvent> events, int aired, string language, Random random) =>
+        WerewolfSideBets.Propose(events, aired, language, random);
+
     /// <summary>What players say may move to spread a discussion; everything else keeps its time.</summary>
     public TimeSpan? ReadingTime(GameEvent gameEvent) => gameEvent.Type switch
     {

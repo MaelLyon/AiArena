@@ -175,6 +175,88 @@ public class BettorsTests
         Assert.True(match.Duration > TimeSpan.Zero);
     }
 
+    /// <summary>A played match as it airs: its timeline and the MatchOnAir the channel would announce.</summary>
+    private static async Task<(MatchOnAir Match, IReadOnlyList<TimelineItem> Items)> AiredMatchAsync(TestArena arena)
+    {
+        Assert.Equal(CycleOutcome.Completed, await arena.Orchestrator().RunCycleAsync());
+        var entity = (await arena.Store.ListAsync(MatchStatus.Completed, 1, newestFirst: true))[0];
+        var record = (await arena.Store.LoadRecordAsync(entity.Id))!;
+        var timeline = TimelineBuilder.Build(entity, record, arena.Registry.Get(entity.GameType));
+        return (new MatchOnAir(entity.Id, entity.Number, entity.GameType, record.Configuration, "fr", false), timeline.Items);
+    }
+
+    private static BettingService SideService(FakeBettingPlatform platform) => new(GameCatalog.Modules, platform,
+        new BettingSettings
+        {
+            Enabled = true, VideoDelay = TimeSpan.Zero, SideBetsShare = 1, SidePauseMin = TimeSpan.Zero, SidePauseMax = TimeSpan.Zero,
+            SideBetsPerMatch = 100,
+        },
+        TimeProvider.System, NullLogger<BettingService>.Instance, random: new Random(3));
+
+    [Fact]
+    public async Task Short_bets_open_while_a_match_airs_and_settle_when_their_answer_does()
+    {
+        using var arena = new TestArena();
+        var (match, items) = await AiredMatchAsync(arena);
+        var platform = new FakeBettingPlatform();
+        var betting = SideService(platform);
+
+        await betting.OnAirAsync(match, default);
+        // Five seconds between items: answers further than the window come up.
+        for (var aired = 1; aired <= items.Count; aired++)
+        {
+            var shown = aired;
+            await betting.AiredAsync(match, new OnAirProgress(items, shown, i => TimeSpan.FromSeconds(5 * (i - shown + 1))), default);
+        }
+        await betting.OffAirAsync(match, match.GameType == "werewolf" ? "Village" : null, default);
+
+        Assert.NotEmpty(platform.Opened);
+        Assert.DoesNotContain(platform.Opened, p => p.Title == "Qui va gagner la partie ?");
+        var recent = betting.Status().Recent;
+        Assert.Equal(platform.Opened.Count, recent.Count);
+        Assert.Equal(platform.Opened.Count, platform.Resolved.Count + platform.Canceled.Count);
+        Assert.All(recent, r => Assert.NotEqual(BetState.Open, r.State));
+        Assert.NotEmpty(platform.Resolved);
+        Assert.Equal(1, betting.Status().SideBetsShare);
+    }
+
+    [Fact]
+    public async Task A_short_bet_still_waiting_for_its_answer_is_refunded_when_the_match_is_cut()
+    {
+        using var arena = new TestArena();
+        var (match, items) = await AiredMatchAsync(arena);
+        var platform = new FakeBettingPlatform();
+        var betting = SideService(platform);
+
+        await betting.OnAirAsync(match, default);
+        for (var aired = 1; aired <= items.Count && platform.Opened.Count == 0; aired++)
+        {
+            var shown = aired;
+            await betting.AiredAsync(match, new OnAirProgress(items, shown, i => TimeSpan.FromSeconds(5 * (i - shown + 1))), default);
+        }
+        await betting.OffAirAsync(match, null, default);
+
+        Assert.Single(platform.Opened);
+        Assert.Equal(["bet1"], platform.Canceled);
+        Assert.Equal("Partie coupée avant la réponse.", Assert.Single(betting.Status().Recent).Error);
+    }
+
+    [Fact]
+    public async Task No_short_bet_whose_answer_airs_before_its_window_closes()
+    {
+        using var arena = new TestArena();
+        var (match, items) = await AiredMatchAsync(arena);
+        var platform = new FakeBettingPlatform();
+        var betting = SideService(platform);
+
+        await betting.OnAirAsync(match, default);
+        // The whole match airs in seconds: no answer is far enough.
+        for (var aired = 1; aired <= items.Count; aired++)
+            await betting.AiredAsync(match, new OnAirProgress(items, aired, _ => TimeSpan.FromSeconds(1)), default);
+
+        Assert.Empty(platform.Opened);
+    }
+
     [Fact]
     public async Task The_intermission_shows_the_bettors_once_every_few_matches()
     {

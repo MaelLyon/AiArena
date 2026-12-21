@@ -97,7 +97,7 @@ const fr = {
   bettors: {
     title: "Parieurs",
     explain:
-      "À chaque partie diffusée sur Twitch, rediffusions comprises, une prédiction demande qui va gagner. On mise des points de chaîne, gagnés en regardant le stream : rien à payer.",
+      "À chaque partie diffusée sur Twitch, rediffusions comprises, une prédiction demande qui va gagner, ou des prédictions courtes surgissent en cours de partie : qui sera éliminé, qui les loups vont dévorer… On mise des points de chaîne, gagnés en regardant le stream : rien à payer.",
     partial:
       "Twitch ne nomme que les dix plus gros parieurs de chaque réponse : les petites mises n'apparaissent pas ici. Gain net = points reçus − points misés.",
     sort: "Trier par",
@@ -231,7 +231,7 @@ const en: Messages = {
   bettors: {
     title: "Bettors",
     explain:
-      "Every game aired on Twitch, reruns included, opens a prediction on who will win. Bets are made with channel points, earned by watching the stream: nothing to pay.",
+      "Every game aired on Twitch, reruns included, opens a prediction on who will win, or short ones pop up while it plays: who is voted out, who the werewolves devour… Bets are made with channel points, earned by watching the stream: nothing to pay.",
     partial:
       "Twitch only names the ten biggest bettors of each answer: small bets do not show here. Net gain = points paid out − points bet.",
     sort: "Sort by",

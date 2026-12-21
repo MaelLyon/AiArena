@@ -745,6 +745,8 @@ interface BettingStatus {
   recent: BetRecord[];
   /** Why this instance never bets (uat). */
   unavailable?: string | null;
+  /** Share of matches with short bets while they air instead of the bet on the winner. */
+  sideBetsShare?: number;
 }
 
 const betStates: Record<BetRecord["state"], string> = {
@@ -894,6 +896,13 @@ function BettingPanel({ token }: { token: string }) {
               Les spectateurs parient leurs points de chaîne sur le vainqueur pendant {seconds} s, dès qu'une partie passe à l'antenne
               {betting.onReplays ? ", rediffusions comprises" : " (pas sur les rediffusions)"}. La prédiction s'ouvre et se résout {delay} s
               après le site, quand la vidéo Twitch montre le début et la fin de la partie.
+              {!!betting.sideBetsShare && (
+                <>
+                  {" "}
+                  {Math.round(betting.sideBetsShare * 100)} % des parties remplacent ce pari par des prédictions courtes tirées au hasard
+                  (qui sera voté, dévoré…), car Twitch n'en mène qu'une à la fois (réglage TWITCH_SIDE_BETS_SHARE).
+                </>
+              )}
             </p>
           </div>
           <Pill tone={state === "on" ? "good" : state === "paused" ? "warn" : "muted"}>

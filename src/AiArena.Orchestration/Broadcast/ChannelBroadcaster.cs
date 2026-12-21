@@ -119,6 +119,10 @@ public interface IChannelPublisher
 public sealed record MatchOnAir(
     Guid MatchId, long Number, string GameType, GameConfiguration Configuration, string Language, bool IsReplay, TimeSpan? Duration = null);
 
+/// <summary>Where the match on air stands: every item known so far, the first <see cref="Aired"/> on screen.</summary>
+/// <param name="Until">How long until an item (by index) reaches the screen, at the channel's pace.</param>
+public sealed record OnAirProgress(IReadOnlyList<TimelineItem> Items, int Aired, Func<int, TimeSpan> Until);
+
 /// <summary>
 /// Follows what spectators see: a match goes on air, then off air. Called by the channel in
 /// order; a failing observer never stops the broadcast.
@@ -126,6 +130,11 @@ public sealed record MatchOnAir(
 public interface IChannelObserver
 {
     Task OnAirAsync(MatchOnAir match, CancellationToken ct);
+
+    /// <summary>
+    /// Items of the match on air just reached the screen. Called often: keep it cheap.
+    /// </summary>
+    Task AiredAsync(MatchOnAir match, OnAirProgress progress, CancellationToken ct) => Task.CompletedTask;
 
     /// <param name="outcome">How the match ended, now shown on screen. Null when it has no
     /// result: still being played when skipped, or stopped before its end.</param>
@@ -243,7 +252,7 @@ public sealed class ChannelBroadcaster(
         var isReplay = match.BroadcastCount > 0;
         var onAir = new MatchOnAir(match.Id, match.Number, match.GameType,
             ArenaJson.Deserialize<GameConfiguration>(match.ConfigurationJson), MainLanguage(match), isReplay,
-            playing ? null : AiringTime(timeline));
+            playing ? null : AiringTime(timeline.Items, 0, timeline.Items.Count - 1));
 
         await store.MarkBroadcastAsync(match.Id, time.GetUtcNow().UtcDateTime, ct);
         state.Start(timeline, isReplay);
@@ -305,6 +314,9 @@ public sealed class ChannelBroadcaster(
             state.Advance(position);
             await publisher.ItemsAsync(batch, ct);
             metrics?.ChannelBeat(time.GetUtcNow());
+            var aired = timeline.Items;
+            var shown = position;
+            await NotifyAsync(o => o.AiredAsync(onAir, new OnAirProgress(aired, shown, i => AiringTime(aired, shown, i)), ct), ct);
         }
 
         var bettors = !skipped && settings.BettorsEvery > 0 && ++_sinceBettors >= settings.BettorsEvery;
@@ -333,17 +345,20 @@ public sealed class ChannelBroadcaster(
         }
     }
 
-    /// <summary>How long a complete timeline stays on air: its virtual time at the channel's speed, silences cut to MaxGap.</summary>
-    private TimeSpan AiringTime(MatchTimeline timeline)
+    /// <summary>
+    /// How long from the airing of item <paramref name="from"/> - 1 until item <paramref name="to"/>
+    /// airs: virtual time at the channel's speed, silences cut to MaxGap.
+    /// </summary>
+    private TimeSpan AiringTime(IReadOnlyList<TimelineItem> items, int from, int to)
     {
         var total = TimeSpan.Zero;
-        var clock = 0L;
-        foreach (var item in timeline.Items)
+        var clock = from > 0 && from <= items.Count ? items[from - 1].TimeMs : 0L;
+        for (var i = Math.Max(0, from); i <= to && i < items.Count; i++)
         {
-            var wait = TimeSpan.FromMilliseconds((item.TimeMs - clock) / settings.Speed);
+            var wait = TimeSpan.FromMilliseconds((items[i].TimeMs - clock) / settings.Speed);
             if (wait > TimeSpan.Zero)
                 total += wait < settings.MaxGap ? wait : settings.MaxGap;
-            clock = Math.Max(clock, item.TimeMs);
+            clock = Math.Max(clock, items[i].TimeMs);
         }
         return total;
     }

@@ -38,6 +38,14 @@ public interface IGameModule
     string? BetWinner(GameConfiguration configuration, string outcome) => null;
 
     /// <summary>
+    /// Short bets spectators could take now, during a match: <paramref name="events"/> are
+    /// every event known (aired and to come), the first <paramref name="aired"/> of them
+    /// already on screen. Each settles at a later event. Only what spectators know at that
+    /// point may shape a question; the site picks one at random. Default: none.
+    /// </summary>
+    IReadOnlyList<SideBet> SideBets(GameConfiguration configuration, IReadOnlyList<GameEvent> events, int aired, string language, Random random) => [];
+
+    /// <summary>
     /// For spectators: how long an event stays on screen when its time may move to spread the
     /// players' messages evenly, or null when it must keep its time (a phase change, a vote...).
     /// Default: every event keeps its time.

@@ -84,6 +84,9 @@ services:
       Betting__Enabled: ${TWITCH_BETTING:-false}
       # Reruns too: the channel mostly shows them. A rerun cut for a new match is refunded.
       Betting__OnReplays: ${TWITCH_BETTING_REPLAYS:-true}
+      # Share of matches with short bets while they air (who is voted out, devoured...) instead
+      # of the bet on the winner: Twitch runs one prediction at a time. 0: winner bets only.
+      Betting__SideBetsShare: ${TWITCH_SIDE_BETS_SHARE:-0.5}
       # The stream's intermission shows the bettors' leaderboard once every N matches (0: never).
       Broadcast__BettorsEvery: ${STREAM_BETTORS_EVERY:-3}
       # Twitch video lag behind the site: bets open and settle when the video shows the match.

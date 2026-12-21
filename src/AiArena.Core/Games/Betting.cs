@@ -17,3 +17,12 @@ public sealed record BetProposal(string Title, IReadOnlyList<BetOutcome> Outcome
     public const int MinOutcomes = 2;
     public const int MaxOutcomes = 10;
 }
+
+/// <summary>
+/// A short bet a game proposes while a match airs ("who will the village vote out?"), on
+/// something the events already played settle further on. The site opens it while the
+/// answer is still to come on screen and settles it when <see cref="ResolvesAt"/> airs.
+/// </summary>
+/// <param name="ResolvesAt">Index, in the events given, of the event that settles it.</param>
+/// <param name="Winner">The winning <see cref="BetOutcome.Id"/>; null refunds the bets.</param>
+public sealed record SideBet(BetProposal Proposal, int ResolvesAt, string? Winner);
