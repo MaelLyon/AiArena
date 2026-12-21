@@ -346,7 +346,13 @@ public sealed class ArenaOrchestrator(
     private IReadOnlyList<SeatMetric> Behavior(MatchRecord record) =>
         BehaviorMetrics.Of(record, games?.Find(record.Configuration.GameType));
 
-    /// <summary>Gives the matches played before the behaviour indicators existed theirs. Never stops the arena.</summary>
+    /// <summary>Version of the indicators' definitions for a game type: a seat stored with another one is computed again.</summary>
+    private int BehaviorVersion(string gameType) => BehaviorMetrics.VersionOf(games?.Find(gameType));
+
+    /// <summary>
+    /// Computes the behaviour indicators of the matches that have none, or were computed with
+    /// earlier definitions (their version changed since). Never stops the arena.
+    /// </summary>
     public async Task BackfillBehaviorAsync(CancellationToken ct)
     {
         try
@@ -354,9 +360,9 @@ public sealed class ArenaOrchestrator(
             int filled;
             do
             {
-                filled = await store.BackfillBehaviorAsync(Behavior, 200, ct);
+                filled = await store.BackfillBehaviorAsync(BehaviorVersion, Behavior, 200, ct);
                 if (filled > 0)
-                    logger.LogInformation("Behaviour indicators computed for {Count} earlier matches.", filled);
+                    logger.LogInformation("Behaviour indicators computed (again) for {Count} earlier matches.", filled);
             }
             while (filled == 200);
         }
@@ -426,7 +432,8 @@ public sealed class ArenaOrchestrator(
             if (!verified)
                 logger.LogError("Match #{Number} does not replay identically.", match.Number);
 
-            await store.CompleteAsync(match.Id, record.Result, outcomes, verified, Now, CancellationToken.None, Behavior(record));
+            await store.CompleteAsync(match.Id, record.Result, outcomes, verified, Now, CancellationToken.None, Behavior(record),
+                BehaviorVersion(record.Configuration.GameType));
             if (metrics is not null)
             {
                 metrics.MatchFinished("completed", record.EndedAt - record.StartedAt);

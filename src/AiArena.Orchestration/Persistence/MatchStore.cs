@@ -296,8 +296,9 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
     }
 
     /// <param name="behavior">Behaviour indicators of every seat (BehaviorMetrics); null: computed later by <see cref="BackfillBehaviorAsync"/>.</param>
+    /// <param name="behaviorVersion">Version of their definitions (BehaviorMetrics.VersionOf).</param>
     public async Task CompleteAsync(Guid id, GameResult result, IReadOnlyList<SeatOutcome> seats, bool replayVerified, DateTime now,
-        CancellationToken ct = default, IReadOnlyList<SeatMetric>? behavior = null)
+        CancellationToken ct = default, IReadOnlyList<SeatMetric>? behavior = null, int behaviorVersion = 0)
     {
         await using var db = await contexts.CreateDbContextAsync(ct);
         var match = await db.Matches.Include(m => m.Seats).SingleAsync(m => m.Id == id, ct);
@@ -312,7 +313,10 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
             seat.Team = seats[seat.Seat].Team;
             seat.Won = seats[seat.Seat].Won;
             if (behavior is not null)
+            {
                 seat.BehaviorJson = BehaviorJsonOf(behavior, seat.Seat);
+                seat.BehaviorVersion = behaviorVersion;
+            }
         }
         await db.SaveChangesAsync(ct);
     }
@@ -325,24 +329,38 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
     private static readonly System.Text.Json.JsonSerializerOptions CompactJson = new(ArenaJson.Options) { WriteIndented = false };
 
     /// <summary>
-    /// Computes the behaviour indicators of completed matches that have none yet (played before
-    /// they existed), at most <paramref name="max"/> of them. Returns how many were filled.
+    /// Computes again the behaviour indicators of completed matches that have none, or were
+    /// computed with other definitions than the current ones (<paramref name="versionOf"/>, by
+    /// game type), at most <paramref name="max"/> matches. Returns how many were computed.
     /// </summary>
-    public async Task<int> BackfillBehaviorAsync(Func<MatchRecord, IReadOnlyList<SeatMetric>> compute, int max = 500, CancellationToken ct = default)
+    public async Task<int> BackfillBehaviorAsync(Func<string, int> versionOf, Func<MatchRecord, IReadOnlyList<SeatMetric>> compute,
+        int max = 500, CancellationToken ct = default)
     {
-        List<Guid> ids;
+        var ids = new List<(Guid Id, int Version)>();
         await using (var db = await contexts.CreateDbContextAsync(ct))
         {
-            ids = await db.Matches.Where(m => m.Status == MatchStatus.Completed && m.Seats.Any(s => s.BehaviorJson == null))
-                .OrderBy(m => m.Number).Select(m => m.Id).Take(max).ToListAsync(ct);
+            var completed = db.Matches.Where(m => m.Status == MatchStatus.Completed);
+            foreach (var gameType in await completed.Select(m => m.GameType).Distinct().ToListAsync(ct))
+            {
+                var version = versionOf(gameType);
+                ids.AddRange((await completed
+                        .Where(m => m.GameType == gameType && m.Seats.Any(s => s.BehaviorJson == null || s.BehaviorVersion != version))
+                        .OrderBy(m => m.Number).Select(m => m.Id).Take(max - ids.Count).ToListAsync(ct))
+                    .Select(id => (id, version)));
+                if (ids.Count >= max)
+                    break;
+            }
         }
-        foreach (var id in ids)
+        foreach (var (id, version) in ids)
         {
-            // Written even when empty, so a match is never taken up again.
+            // Written even when empty, with its version, so a match is never taken up again.
             var metrics = await LoadRecordAsync(id, ct) is { } record ? compute(record) : [];
             await using var db = await contexts.CreateDbContextAsync(ct);
             foreach (var seat in await db.Seats.Where(s => s.MatchId == id).ToListAsync(ct))
+            {
                 seat.BehaviorJson = BehaviorJsonOf(metrics, seat.Seat);
+                seat.BehaviorVersion = version;
+            }
             await db.SaveChangesAsync(ct);
         }
         return ids.Count;

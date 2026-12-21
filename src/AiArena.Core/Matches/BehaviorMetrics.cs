@@ -26,6 +26,12 @@ public sealed record MetricOccasion(int Action, bool Occurred, int? Round = null
 /// </summary>
 public static class DecisionMetrics
 {
+    /// <summary>
+    /// Version of these definitions. Raise it with any change to what they count: at the next
+    /// start, every match computed with an earlier version is computed again.
+    /// </summary>
+    public const int Version = 1;
+
     /// <summary>The first answer of the decision was rejected (invalid, timeout, error); retries may have fixed it.</summary>
     public const string InvalidReply = "invalid_reply";
 
@@ -99,6 +105,12 @@ public static class DecisionMetrics
 /// </summary>
 public static class BehaviorMetrics
 {
+    /// <summary>
+    /// Version of the indicators of a game's matches: the decisions' and the game's own. A seat
+    /// stored with another version is computed again.
+    /// </summary>
+    public static int VersionOf(IGameModule? module) => DecisionMetrics.Version * 1000 + (module?.BehaviorVersion ?? 0);
+
     public static IReadOnlyList<SeatMetric> Of(MatchRecord record, IGameModule? module)
     {
         var rounds = module is null ? null : DecisionMetrics.Rounds(record, module.Definition);

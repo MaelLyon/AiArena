@@ -93,6 +93,9 @@ public sealed class SeatEntity
     /// code when the match ends (BehaviorMetrics). Null until computed.
     /// </summary>
     public string? BehaviorJson { get; set; }
+
+    /// <summary>Version of the definitions <see cref="BehaviorJson"/> was computed with (BehaviorMetrics.VersionOf); 0 before versions.</summary>
+    public int BehaviorVersion { get; set; }
 }
 
 public sealed class ActionEntity

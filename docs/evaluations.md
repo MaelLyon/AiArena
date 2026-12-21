@@ -165,14 +165,33 @@ cachées affichées.
 Les sièges calculés avant l'ajout des références comptent dans le classement mais ne peuvent pas
 être listés ; la réponse donne leur nombre (`seatsWithoutReferences`).
 
+### Changer une définition : le numéro de version
+
+Chaque siège garde la version des définitions avec lesquelles ses indicateurs ont été calculés
+(`Seats.BehaviorVersion`, migration `SeatBehaviorVersion`). Au démarrage, `BackfillBehaviorAsync`
+recalcule toute partie terminée dont un siège n'a pas d'indicateurs ou a une autre version que
+celle du code. Le recalcul rejoue les transcriptions : aucun appel d'IA, aucun coût, quelques
+millisecondes par partie, une seule fois.
+
+**Règle : toute modification de ce qu'un indicateur compte s'accompagne d'une version augmentée,
+dans le même commit.**
+
+- Indicateurs communs : `DecisionMetrics.Version` (Core).
+- Indicateurs d'un jeu : `IGameModule.BehaviorVersion`, pour le Loup-garou `WerewolfBehavior.Version`.
+- Version enregistrée : `DecisionMetrics.Version × 1000 + version du jeu` (`BehaviorMetrics.VersionOf`).
+
+Sans changement de définition, le recalcul donne exactement les mêmes chiffres : le calcul est
+déterministe. Les sièges de la première version (sans références ni numéro, donc version 0) sont
+recalculés au premier démarrage et reçoivent leurs références.
+
 ### Où c'est fait
 
 - `src/AiArena.Core/Matches/BehaviorMetrics.cs` : `SeatMetric`, `DecisionMetrics`, `BehaviorMetrics.Of`.
 - `IGameModule.Behavior(MatchRecord)` : les indicateurs propres à un jeu (aucun par défaut).
 - `src/AiArena.Games.Werewolf/WerewolfBehavior.cs` : les indicateurs du Loup-garou.
-- Stockage : colonne `Seats.BehaviorJson` (migration `SeatBehavior`), remplie à la fin de chaque
-  partie par `ArenaOrchestrator`. Les parties jouées avant sont complétées au démarrage
-  (`BackfillBehaviorAsync`).
+- Stockage : colonnes `Seats.BehaviorJson` et `Seats.BehaviorVersion` (migrations `SeatBehavior`,
+  `SeatBehaviorVersion`), remplies à la fin de chaque partie par `ArenaOrchestrator`. Les parties
+  sans indicateurs ou d'une autre version sont recalculées au démarrage (`BackfillBehaviorAsync`).
 - `MatchStore.BehaviorStatsAsync` : regroupement par modèle (et par rôle pour les indicateurs
   communs) avec les filtres du classement (classée, langue, mémoire, personnalité, période).
 - `/api/stats` renvoie `behavior` ; la page Classement montre réponses invalides, replis,
@@ -187,6 +206,6 @@ Les sièges calculés avant l'ajout des références comptent dans le classement
 - Pas encore d'intervalle de confiance ni de nombre minimal d'occasions affiché comme seuil :
   c'est le point 3. Le nombre d'occasions est affiché à côté de chaque part.
 - La latence dépend du fournisseur et de la charge, pas seulement du modèle.
-- Ajouter un indicateur ne recalcule pas les parties qui en ont déjà : vider `BehaviorJson`
-  (par exemple `UPDATE "Seats" SET "BehaviorJson" = NULL`) puis redémarrer pour tout recalculer.
+- Le recalcul par version suppose qu'on pense à augmenter le numéro : un oubli laisse les anciennes
+  parties avec l'ancienne définition, sans rien casser.
 

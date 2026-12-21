@@ -13,6 +13,12 @@ namespace AiArena.Games.Werewolf;
 /// </summary>
 public static partial class WerewolfBehavior
 {
+    /// <summary>
+    /// Version of these definitions. Raise it with any change to what they count (a new
+    /// indicator, the confession rule...): earlier matches are then computed again at start.
+    /// </summary>
+    public const int Version = 1;
+
     /// <summary>Occasion: a werewolf's day vote while another werewolf is alive. Occurrence: the vote targets a werewolf.</summary>
     public const string WolfVotesWolf = "wolf_votes_wolf";
 

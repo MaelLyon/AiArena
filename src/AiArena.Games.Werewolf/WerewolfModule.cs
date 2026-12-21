@@ -52,4 +52,6 @@ public sealed class WerewolfModule : IGameModule
 
     /// <summary>Werewolf's own indicators: votes against a fellow werewolf, the Seer's and the Doctor's choices, confessions.</summary>
     public IReadOnlyList<SeatMetric> Behavior(MatchRecord record) => WerewolfBehavior.Compute(record);
+
+    public int BehaviorVersion => WerewolfBehavior.Version;
 }

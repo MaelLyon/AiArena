@@ -51,6 +51,12 @@ public interface IGameModule
     /// Default: none.
     /// </summary>
     IReadOnlyList<SeatMetric> Behavior(MatchRecord record) => [];
+
+    /// <summary>
+    /// Version of <see cref="Behavior"/>'s definitions, below 1000. Raise it with any change to
+    /// what they count: matches computed with an earlier version are computed again at start.
+    /// </summary>
+    int BehaviorVersion => 0;
 }
 
 /// <summary>The games the arena can play, looked up by game type.</summary>

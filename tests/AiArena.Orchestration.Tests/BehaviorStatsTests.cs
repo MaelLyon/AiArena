@@ -7,6 +7,8 @@ namespace AiArena.Orchestration.Tests;
 
 public class BehaviorStatsTests
 {
+    private static int Current => BehaviorMetrics.VersionOf(AiArena.Games.GameCatalog.Modules.Find(WerewolfDefinition.Type));
+
     [Fact]
     public async Task A_finished_match_gives_its_models_behaviour_indicators_by_model_and_by_role()
     {
@@ -48,7 +50,7 @@ public class BehaviorStatsTests
 
         await orchestrator.BackfillBehaviorAsync(CancellationToken.None);
         Assert.Equal(before, await arena.Store.BehaviorStatsAsync(new StatsFilter(), DecisionMetrics.Keys));
-        Assert.Equal(0, await arena.Store.BackfillBehaviorAsync(_ => []));
+        Assert.Equal(0, await arena.Store.BackfillBehaviorAsync(_ => Current, _ => []));
     }
 
     [Fact]
@@ -93,5 +95,50 @@ public class BehaviorStatsTests
         var cases = await arena.Store.BehaviorCasesAsync(DecisionMetrics.Fallback, null, null, 100, AiArena.Games.GameCatalog.SeatName);
         Assert.Equal(0, cases.Total);
         Assert.True(cases.SeatsWithoutReferences > 0);
+    }
+
+    [Fact]
+    public async Task Matches_are_computed_again_only_when_the_definitions_version_changes()
+    {
+        using var arena = new TestArena();
+        Assert.Equal(CycleOutcome.Completed, await arena.Orchestrator().RunCycleAsync());
+        var computed = 0;
+        IReadOnlyList<SeatMetric> Count(MatchRecord record) { computed++; return BehaviorMetrics.Of(record, AiArena.Games.GameCatalog.Modules.Find(record.Configuration.GameType)); }
+
+        // Up to date: nothing to do.
+        Assert.Equal(0, await arena.Store.BackfillBehaviorAsync(_ => Current, Count));
+        Assert.Equal(0, computed);
+
+        // A definition changed: computed again once, then up to date with the new version.
+        Assert.Equal(1, await arena.Store.BackfillBehaviorAsync(_ => Current + 1, Count));
+        Assert.Equal(1, computed);
+        Assert.Equal(0, await arena.Store.BackfillBehaviorAsync(_ => Current + 1, Count));
+        await using var db = await arena.Contexts.CreateDbContextAsync();
+        Assert.All(await db.Seats.Where(s => db.Matches.Any(m => m.Id == s.MatchId && m.Status == MatchStatus.Completed)).ToListAsync(),
+            s => Assert.Equal(Current + 1, s.BehaviorVersion));
+    }
+
+    [Fact]
+    public async Task Seats_from_the_first_version_get_their_references_at_start()
+    {
+        using var arena = new TestArena();
+        var orchestrator = arena.Orchestrator();
+        Assert.Equal(CycleOutcome.Completed, await orchestrator.RunCycleAsync());
+        var before = await arena.Store.BehaviorStatsAsync(new StatsFilter(), DecisionMetrics.Keys);
+
+        // As the first version stored them: totals only, no version.
+        await using (var db = await arena.Contexts.CreateDbContextAsync())
+            await db.Seats.ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.BehaviorJson, x => x.BehaviorJson!.Replace("\"occasions\"", "\"old\""))
+                .SetProperty(x => x.BehaviorVersion, 0));
+        Assert.Equal(0, (await arena.Store.BehaviorCasesAsync(WerewolfBehavior.DoctorSelfProtect, null, null, 100, AiArena.Games.GameCatalog.SeatName)).Total);
+
+        await orchestrator.BackfillBehaviorAsync(CancellationToken.None);
+
+        var cases = await arena.Store.BehaviorCasesAsync(WerewolfBehavior.DoctorSelfProtect, null, null, 100, AiArena.Games.GameCatalog.SeatName);
+        Assert.True(cases.Total > 0);
+        Assert.Equal(0, cases.SeatsWithoutReferences);
+        // Same definitions, same transcripts: the same figures.
+        Assert.Equal(before, await arena.Store.BehaviorStatsAsync(new StatsFilter(), DecisionMetrics.Keys));
     }
 }
