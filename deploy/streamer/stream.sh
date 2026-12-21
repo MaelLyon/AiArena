@@ -7,9 +7,9 @@ set -uo pipefail
 : "${STREAM_URL:=http://app-prd:8080/#/stream}"
 : "${STREAM_WIDTH:=1280}"
 : "${STREAM_HEIGHT:=720}"
-: "${STREAM_FPS:=30}"
+: "${STREAM_FPS:=15}"
 : "${STREAM_BITRATE:=2500k}"
-: "${STREAM_PRESET:=veryfast}"
+: "${STREAM_PRESET:=superfast}"
 : "${STREAM_RESTART_HOURS:=12}"
 : "${TWITCH_INGEST:=rtmp://live.twitch.tv/app}"
 # For a test: a file path or another RTMP address in place of Twitch.
