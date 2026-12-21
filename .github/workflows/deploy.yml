@@ -67,6 +67,16 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_vps
           chmod 600 ~/.ssh/id_vps
+          # Checks the key without showing it: its fingerprint only, to compare with
+          # `ssh-keygen -lf vps-deploy.pub` on the computer that made it.
+          if ! ssh-keygen -lf ~/.ssh/id_vps; then
+            echo "VPS_SSH_KEY is not a private key: paste the whole file, BEGIN and END lines included." >&2
+            exit 1
+          fi
+          if ! ssh-keygen -y -P '' -f ~/.ssh/id_vps > /dev/null 2>&1; then
+            echo "VPS_SSH_KEY has a passphrase: the workflow cannot type it. Make a key without one." >&2
+            exit 1
+          fi
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           cat > ~/.ssh/config <<'EOF'
           Host *
