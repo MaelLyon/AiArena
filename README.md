@@ -199,6 +199,12 @@ Un VPS Ubuntu 24.04 (2 vCPU, 8 Go, par exemple Hostinger KVM 2) fait tout tourne
 
 Chaque nouvelle version se déploie avec la même commande ; la base, les sauvegardes et les certificats sont conservés. Journaux : `docker compose -f deploy/docker-compose.prod.yml logs -f app` dans `/opt/ai-arena`. Restaurer une sauvegarde (remplace toute la base) : arrêter le serveur (`docker compose -f deploy/docker-compose.prod.yml stop app`), recréer la base (`... exec db dropdb -U arena arena`, puis `... exec db createdb -U arena arena`), charger le dump (`gunzip -c backups/arena-AAAA-MM-JJ.sql.gz | docker compose -f deploy/docker-compose.prod.yml exec -T db psql -U arena -d arena`), puis `... start app`.
 
+**Déployer depuis GitHub** (sans PC) : le workflow [deploy.yml](.github/workflows/deploy.yml) lance les tests, puis fait la même chose que `deploy-vps.ps1`. On le lance dans GitHub, **Actions**, **Deploy to the VPS**, **Run workflow**, ou par l'API. Mise en place, une seule fois :
+1. Sur le PC, créer une paire de clés réservée au workflow : `ssh-keygen -t ed25519 -f vps-deploy -N '""' -C github-deploy`.
+2. Ajouter la clé publique sur le VPS : `type vps-deploy.pub | ssh root@IP_DU_VPS "cat >> ~/.ssh/authorized_keys"`.
+3. Dans GitHub, **Settings**, **Secrets and variables**, **Actions**, créer trois secrets : `VPS_HOST` (`root@IP_DU_VPS`), `VPS_SSH_KEY` (le contenu du fichier `vps-deploy`, la clé privée), `VPS_KNOWN_HOSTS` (la ligne affichée par `ssh-keygen -F IP_DU_VPS`, depuis un PC qui se connecte déjà au VPS : le workflow refuse tout autre serveur).
+4. Supprimer le fichier `vps-deploy` du PC. `deploy/.env` reste sur le VPS : aucun secret de l'application ne passe par GitHub.
+
 **Joueurs.** Par défaut, seulement des joueurs simulés : aucun coût de modèle. Pour ajouter un modèle, dans `.env` : `ARENA_ROSTER_1_MODEL=anthropic:claude-haiku-5-5`, `ARENA_ROSTER_1_WEIGHT=2`, `ARENA_ROSTER_1_ENABLED=true`, `ANTHROPIC_API_KEY=...`, puis redéployer. L'arène plafonne les dépenses de modèles (`ARENA_MONTHLY_USD`, `ARENA_DAILY_USD`, `ARENA_MAX_PER_MATCH_USD`).
 
 ### Azure (variante gérée, plus chère)
