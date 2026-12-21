@@ -102,4 +102,32 @@ public class TwitchFeaturesTests
         Assert.StartsWith("@Bob 1 pari(s), 0 gagné(s), -500 pts · 3e", await chat.AnswerAsync("!moi", new Chatter("2", "bob", "Bob")));
         Assert.StartsWith("@Zoé pas encore au classement", await chat.AnswerAsync("!moi", new Chatter("7", "zoe", "Zoé")));
     }
+
+    [Theory]
+    [InlineData(0, 0, 10)]
+    [InlineData(37, 0, 50)]
+    [InlineData(50, 0, 75)]
+    [InlineData(37, 42, 42)]
+    [InlineData(43, 42, 50)]
+    [InlineData(12000, 0, 20000)]
+    public void The_followers_goal_is_the_next_round_number_unless_set(int total, int configured, int goal) =>
+        Assert.Equal(goal, TwitchFollowers.Goal(total, configured));
+
+    [Fact]
+    public async Task A_new_follower_is_counted_and_thanked_once()
+    {
+        using var arena = new TestArena();
+        var twitch = new TwitchSettings { Followers = true };
+        var followers = new TwitchFollowers(new TwitchApi(new HttpClient(), twitch,
+            new TwitchConnection(twitch, arena.Contexts, arena.Store, new HttpClient(), TimeProvider.System), TimeProvider.System,
+            NullLogger<TwitchApi>.Instance), twitch, TimeProvider.System, NullLogger<TwitchFollowers>.Instance);
+        var follow = new System.Text.Json.Nodes.JsonObject { ["user_id"] = "7", ["user_login"] = "zoe", ["user_name"] = "Zoé" };
+
+        await followers.HandleAsync(follow, default);
+        await followers.HandleAsync((System.Text.Json.Nodes.JsonObject)follow.DeepClone(), default);
+
+        var info = followers.Info();
+        Assert.Equal(1, info.Total);
+        Assert.Equal("Zoé", Assert.Single(info.Recent).Name);
+    }
 }

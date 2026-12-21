@@ -33,8 +33,15 @@ public sealed class TwitchConnection(
     public const string RedemptionsScope = "channel:manage:redemptions";
     public const string ClipsScope = "clips:edit";
 
+    /// <summary>The followers: their number and the new ones, thanked on the stream.</summary>
+    public const string FollowersScope = "moderator:read:followers";
+
+    /// <summary>The channel's schedule on Twitch: the announced live slots.</summary>
+    public const string ScheduleScope = "channel:manage:schedule";
+
     /// <summary>Every right asked for; each feature runs once its own is granted.</summary>
-    public static readonly IReadOnlyList<string> Scopes = [Scope, BroadcastScope, ReadChatScope, WriteChatScope, RedemptionsScope, ClipsScope];
+    public static readonly IReadOnlyList<string> Scopes =
+        [Scope, BroadcastScope, ReadChatScope, WriteChatScope, RedemptionsScope, ClipsScope, FollowersScope, ScheduleScope];
 
     private const string SettingKey = "twitch-refresh-token";
     private const string ScopesKey = "twitch-scopes";

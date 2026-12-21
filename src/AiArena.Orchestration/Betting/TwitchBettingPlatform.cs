@@ -55,6 +55,12 @@ public sealed class TwitchSettings
 
     public TimeSpan ClipGap { get; set; } = TimeSpan.FromMinutes(4);
 
+    /// <summary>The stream thanks new followers and shows a goal (right moderator:read:followers).</summary>
+    public bool Followers { get; set; }
+
+    /// <summary>The followers goal on the stream; 0 or reached: the next round number.</summary>
+    public int FollowGoal { get; set; }
+
     /// <summary>The public site, for links given in the chat: from RedirectUri when not set.</summary>
     public string? SiteUrl { get; set; }
 

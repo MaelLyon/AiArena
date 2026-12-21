@@ -776,6 +776,8 @@ const scopeUses: Record<string, string> = {
   "user:write:chat": "répondre dans le chat",
   "channel:manage:redemptions": "récompenses de points de chaîne",
   "clips:edit": "clips des moments forts",
+  "moderator:read:followers": "remerciements des followers",
+  "channel:manage:schedule": "planning des directs",
 };
 
 /** "Connect Twitch": the broadcaster allows the predictions on Twitch, the server keeps the grant. */

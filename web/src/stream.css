@@ -343,6 +343,13 @@
 .s-ticker-item b { color: var(--text); }
 /* Latest wins: one at a time, changed every few seconds with a single fade (no scrolling: see below). */
 .s-ticker-wins { margin-left: auto; }
+.s-ticker-win.follow { color: #b9a8ff; }
+/* Followers goal, in the top bar. */
+.s-goal { display: flex; align-items: center; gap: 12px; font-size: 20px; color: #c5c8dc; }
+.s-goal b { color: var(--text); }
+.s-goal-label { font-weight: 800; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: #b9a8ff; }
+.s-goal-bar { width: 110px; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.s-goal-bar span { display: block; height: 100%; background: linear-gradient(90deg, #7b6cf0, #b9a8ff); }
 .s-ticker-win { color: #7fd98c; font-weight: 700; animation: fade 0.5s ease; }
 .s-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: 1px; }
 
