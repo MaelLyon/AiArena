@@ -1,0 +1,124 @@
+# Deploys AI Arena to the VPS, like scripts/deploy-vps.ps1: tests, then sends the source code
+# over SSH, builds the Docker image on the VPS and restarts the services. Started by hand
+# (Actions > Deploy to the VPS > Run workflow) or through the API.
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   VPS_HOST         user@address of the VPS, e.g. root@203.0.113.10
+#   VPS_SSH_KEY      private key of a key pair kept for this workflow (its public key in
+#                    ~/.ssh/authorized_keys on the VPS)
+#   VPS_KNOWN_HOSTS  the VPS's host key line, from `ssh-keygen -F <address>` on a computer
+#                    that already connects to it: the workflow refuses any other server
+# deploy/.env stays on the VPS: no application secret goes through GitHub.
+name: Deploy to the VPS
+
+on:
+  workflow_dispatch:
+
+# One deployment at a time; a second one waits instead of cutting the first.
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: .NET tests
+        run: dotnet test AiArena.sln
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Web checks
+        working-directory: web
+        run: |
+          npm ci
+          node scripts/check-games.mjs
+          npx tsc --noEmit
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      APP_DIR: /opt/ai-arena
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SSH key
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$SSH_KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "Set the secrets VPS_HOST, VPS_SSH_KEY and VPS_KNOWN_HOSTS first." >&2
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_vps
+          chmod 600 ~/.ssh/id_vps
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            IdentityFile ~/.ssh/id_vps
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            BatchMode yes
+            ServerAliveInterval 20
+            ServerAliveCountMax 6
+          EOF
+
+      - name: Pack the source code
+        run: |
+          tar -czf /tmp/ai-arena.tar.gz --exclude=bin --exclude=obj --exclude=node_modules --exclude=.vs --exclude=.claude \
+            --exclude=src/AiArena.Server/wwwroot --exclude=replays --exclude=publish --exclude=backups \
+            --exclude=deploy/.env --exclude='*.db' --exclude='*.db-*' \
+            Dockerfile .dockerignore AiArena.sln Directory.Build.props src web deploy
+
+      - name: Send to the VPS
+        run: scp /tmp/ai-arena.tar.gz "$VPS_HOST:/tmp/ai-arena.tar.gz"
+
+      - name: Build and start on the VPS
+        run: |
+          # Same steps as scripts/deploy-vps.ps1. Old source folders are replaced so that deleted
+          # files do not linger; deploy/.env, backups/ and the Docker volumes are not touched.
+          ssh "$VPS_HOST" "APP_DIR='$APP_DIR' bash -s" <<'EOF'
+          set -euo pipefail
+          mkdir -p "$APP_DIR"
+          cd "$APP_DIR"
+          rm -rf src web Dockerfile .dockerignore AiArena.sln Directory.Build.props
+          tar -xzf /tmp/ai-arena.tar.gz
+          rm /tmp/ai-arena.tar.gz
+          if [ ! -f deploy/.env ]; then
+            echo 'deploy/.env is missing on the VPS: create it from deploy/.env.example.' >&2
+            exit 2
+          fi
+          chmod 600 deploy/.env
+          docker compose -f deploy/docker-compose.prod.yml up -d --build --remove-orphans
+          docker image prune -f > /dev/null
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 10 http://127.0.0.1:8080/health && curl -fsS --max-time 10 http://127.0.0.1:8082/health; then
+              # The streamer's browser kept its connection's address: once prd is recreated, that
+              # address may belong to uat. A restart makes it look app-prd up again.
+              docker compose -f deploy/docker-compose.prod.yml restart streamer > /dev/null
+              echo; echo 'Deployed.'; exit 0
+            fi
+            sleep 5
+          done
+          echo 'A server does not answer /health: docker compose -f deploy/docker-compose.prod.yml logs app-prd app-uat' >&2
+          exit 1
+          EOF
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/id_vps
