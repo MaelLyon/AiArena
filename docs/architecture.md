@@ -167,6 +167,7 @@ flowchart LR
 | `ViewerWishes` | Les souhaits des spectateurs pour les prochaines parties, gardés jusqu'à ce qu'une partie les prenne. |
 | `TwitchClips` | Clips des moments forts, au moment où la vidéo les montre ; gardés pour le site et annoncés dans le chat. |
 | `StreamTitle` | Garde le titre du stream sur la partie à l'antenne. |
+| `TwitchFollowers` | Les abonnés de la chaîne : leur nombre, l'objectif affiché et les derniers, remerciés sur le stream. |
 | `DiscordAlerts` | Prévient un salon Discord quand une nouvelle partie passe à l'antenne. |
 
 ### Données (tables, `ArenaDbContext`)
@@ -200,6 +201,7 @@ Publique (lecture seule, limitée en débit) :
 | `/api/behavior` | Les décisions derrière un indicateur. |
 | `/api/bettors` | Classement des parieurs, et derniers paris gagnants pour le bandeau du stream. |
 | `/api/clips` | Les derniers clips des moments forts. |
+| `/api/followers` | Nombre d'abonnés, objectif et derniers abonnés, pour le stream. |
 | `/r` | Lien de partage d'un replay, avec la carte d'aperçu lue par Discord, X… |
 | `/hubs/channel` | La chaîne en temps réel (SignalR). |
 | `/health` | État du serveur, du générateur et de la chaîne. |

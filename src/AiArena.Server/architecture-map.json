@@ -307,6 +307,16 @@
       ]
     },
     {
+      "id": "route:/api/followers",
+      "label": "/api/followers",
+      "kind": "route",
+      "domain": "paris",
+      "description": "Nombre d'abonnés, objectif et derniers abonnés, pour le stream.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
       "id": "route:/api/matches",
       "label": "/api/matches",
       "kind": "route",
@@ -724,6 +734,16 @@
       "description": "Écoute les événements de la chaîne (chat, récompenses) par WebSocket et les passe aux fonctions qui les attendent.",
       "files": [
         "src/AiArena.Orchestration/Twitch/TwitchEventSub.cs"
+      ]
+    },
+    {
+      "id": "svc:TwitchFollowers",
+      "label": "TwitchFollowers",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Les abonnés de la chaîne : leur nombre, l'objectif affiché et les derniers, remerciés sur le stream.",
+      "files": [
+        "src/AiArena.Orchestration/Twitch/TwitchFollowers.cs"
       ]
     },
     {
@@ -1179,6 +1199,11 @@
       "kind": "serves"
     },
     {
+      "from": "route:/api/followers",
+      "to": "svc:TwitchFollowers",
+      "kind": "serves"
+    },
+    {
       "from": "route:/api/matches",
       "to": "svc:GameModuleCatalog",
       "kind": "serves"
@@ -1625,6 +1650,11 @@
     },
     {
       "from": "svc:ITwitchEventHandler",
+      "to": "svc:TwitchFollowers",
+      "kind": "calls"
+    },
+    {
+      "from": "svc:ITwitchEventHandler",
       "to": "svc:TwitchRewards",
       "kind": "calls"
     },
@@ -1851,6 +1881,16 @@
     {
       "from": "svc:TwitchEventSub",
       "to": "svc:TwitchApi",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchFollowers",
+      "to": "svc:TwitchApi",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchFollowers",
+      "to": "svc:TwitchSettings",
       "kind": "uses"
     },
     {

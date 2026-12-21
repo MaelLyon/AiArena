@@ -303,7 +303,7 @@ public static partial class ArchitectureMap
         bool Has(params string[] words) => words.Any(w => name.Contains(w, StringComparison.OrdinalIgnoreCase) || ns?.Contains(w, StringComparison.Ordinal) == true);
         if (Has("Eval", "Scenario")) return "evaluations";
         if (Has("Report", "Version")) return "rapports";
-        if (Has("Betting", "betting", "Bettor", "bettors", "Twitch", "twitch", "Wish", "clips", "Clips")) return "paris";
+        if (Has("Betting", "betting", "Bettor", "bettors", "Twitch", "twitch", "Wish", "clips", "Clips", "followers")) return "paris";
         if (Has("Broadcast", "Channel", "channel", "Live", "Stream", "skip", "Extension", "Discord") || name == "/r") return "diffusion";
         if (Has("Providers", "Pricing", "Model", "models", "Agent")) return "ia";
         if (Has("Game", "setup", "werewolf")) return "jeux";
