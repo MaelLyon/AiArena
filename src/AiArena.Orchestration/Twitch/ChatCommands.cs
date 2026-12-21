@@ -25,7 +25,6 @@ public sealed class ChatCommands(
     TimeProvider time,
     ILogger<ChatCommands> logger) : ITwitchEventHandler
 {
-    public const int MaxLength = 500;
     private static readonly TimeSpan SameAnswer = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan SameChatter = TimeSpan.FromSeconds(30);
 
@@ -47,14 +46,7 @@ public sealed class ChatCommands(
             payload["chatter_user_name"]?.GetValue<string>() ?? "");
         if (await AnswerAsync(text, chatter, ct) is not { } answer)
             return;
-        var broadcaster = await api.BroadcasterIdAsync(ct);
-        await api.SendAsync(HttpMethod.Post, "/chat/messages", new JsonObject
-        {
-            ["broadcaster_id"] = broadcaster,
-            ["sender_id"] = broadcaster,
-            ["message"] = answer.Length <= MaxLength ? answer : answer[..(MaxLength - 1)] + "…",
-            ["reply_parent_message_id"] = payload["message_id"]?.GetValue<string>(),
-        }, ct);
+        await TwitchChat.SayAsync(api, answer, payload["message_id"]?.GetValue<string>(), ct);
     }
 
     /// <summary>The answer to a chat message, or null: not a command, or answered too recently.</summary>

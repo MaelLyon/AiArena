@@ -41,6 +41,24 @@ public sealed class WerewolfModule : IGameModule
         _ => null,
     };
 
+    /// <summary>The optional roles spectators may ask for: they play when there is room (FitOptionalRoles draws otherwise).</summary>
+    public IReadOnlyDictionary<string, string> WishOptions(string language)
+    {
+        var fr = language.StartsWith("fr", StringComparison.OrdinalIgnoreCase);
+        return new Dictionary<string, string>
+        {
+            [WerewolfOptions.WitchKey] = fr ? "Sorcière" : "Witch",
+            [WerewolfOptions.HunterKey] = fr ? "Chasseur" : "Hunter",
+            [WerewolfOptions.CupidKey] = fr ? "Cupidon" : "Cupid",
+            [WerewolfOptions.LittleGirlKey] = fr ? "Petite fille" : "Little girl",
+            [WerewolfOptions.ElderKey] = fr ? "Ancien" : "Elder",
+            [WerewolfOptions.IdiotKey] = fr ? "Idiot du village" : "Village idiot",
+            [WerewolfOptions.CrowKey] = fr ? "Corbeau" : "Crow",
+            [WerewolfOptions.FoxKey] = fr ? "Renard" : "Fox",
+            [WerewolfOptions.MayorKey] = fr ? "Maire" : "Mayor",
+        };
+    }
+
     /// <summary>Short bets while the match airs: votes, the night's victim, the Seer's and the Doctor's picks, deaths.</summary>
     public IReadOnlyList<SideBet> SideBets(GameConfiguration configuration, IReadOnlyList<GameEvent> events, int aired, string language, Random random) =>
         WerewolfSideBets.Propose(events, aired, language, random);

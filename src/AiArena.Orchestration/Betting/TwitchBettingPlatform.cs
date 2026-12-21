@@ -33,6 +33,20 @@ public sealed class TwitchSettings
     /// <summary>The channel answers chat commands (!pari, !classement, !moi...): rights user:read:chat and user:write:chat.</summary>
     public bool ChatCommands { get; set; }
 
+    /// <summary>
+    /// Channel-point rewards that shape coming matches (right channel:manage:redemptions): an AI,
+    /// a role, a personality; and a new match, only in on-demand mode and when its cost is set.
+    /// A cost of 0 turns a reward off.
+    /// </summary>
+    public bool Rewards { get; set; }
+
+    public int RewardModelCost { get; set; } = 1500;
+    public int RewardRoleCost { get; set; } = 1000;
+    public int RewardPersonalityCost { get; set; } = 800;
+
+    /// <summary>Starts a match, paid from the arena's budget: off (0) unless the administrator sets a cost.</summary>
+    public int RewardNewMatchCost { get; set; }
+
     /// <summary>The public site, for links given in the chat: from RedirectUri when not set.</summary>
     public string? SiteUrl { get; set; }
 

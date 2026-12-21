@@ -101,6 +101,8 @@ if (hostOrchestrator)
     await app.Services.GetRequiredService<AiArena.Orchestration.Betting.TwitchConnection>().LoadAsync();
     // The video delay of the bets, as last set in the administration.
     await app.Services.GetRequiredService<AiArena.Orchestration.Betting.BettingService>().LoadAsync();
+    // Spectators' wishes for coming matches (channel-point rewards).
+    await app.Services.GetRequiredService<AiArena.Orchestration.ViewerWishes>().LoadAsync();
 }
 
 // Behind the App Service front end: rate limits use the visitor's address. Only the last

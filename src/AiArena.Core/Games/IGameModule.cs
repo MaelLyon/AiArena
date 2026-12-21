@@ -38,6 +38,12 @@ public interface IGameModule
     string? BetWinner(GameConfiguration configuration, string outcome) => null;
 
     /// <summary>
+    /// Setup options spectators may ask for in a coming match (an extra role...): option key,
+    /// set to "true", and its name in this language. Default: none.
+    /// </summary>
+    IReadOnlyDictionary<string, string> WishOptions(string language) => new Dictionary<string, string>();
+
+    /// <summary>
     /// Short bets spectators could take now, during a match: <paramref name="events"/> are
     /// every event known (aired and to come), the first <paramref name="aired"/> of them
     /// already on screen. Each settles at a later event. Only what spectators know at that

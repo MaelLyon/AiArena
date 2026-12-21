@@ -38,6 +38,7 @@ public static class ArenaServices
         services.AddSingleton<IModelProbe, ModelProbe>();
         services.AddSingleton(sp => new ModelLister(sp.GetRequiredService<HttpClient>(), pricing));
         services.AddSingleton<ArenaMetrics>();
+        services.AddSingleton<ViewerWishes>();
         services.AddSingleton<ArenaOrchestrator>();
         if (hostOrchestrator)
             services.AddHostedService(sp => sp.GetRequiredService<ArenaOrchestrator>());
@@ -74,6 +75,8 @@ public static class ArenaServices
         services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Twitch.StreamTitle>());
         services.AddSingleton<Twitch.ChatCommands>();
         services.AddSingleton<Twitch.ITwitchEventHandler>(sp => sp.GetRequiredService<Twitch.ChatCommands>());
+        services.AddSingleton<Twitch.TwitchRewards>();
+        services.AddSingleton<Twitch.ITwitchEventHandler>(sp => sp.GetRequiredService<Twitch.TwitchRewards>());
         services.AddSingleton<Twitch.TwitchEventSub>();
         services.AddHostedService(sp => sp.GetRequiredService<Twitch.TwitchEventSub>());
         return services;

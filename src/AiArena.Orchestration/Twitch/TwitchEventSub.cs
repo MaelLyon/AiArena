@@ -22,6 +22,9 @@ public interface ITwitchEventHandler
     JsonObject Condition(string broadcasterId);
 
     Task HandleAsync(JsonObject payload, CancellationToken ct);
+
+    /// <summary>Run before subscribing, on each new session: set up what the events need (rewards...).</summary>
+    Task PrepareAsync(CancellationToken ct) => Task.CompletedTask;
 }
 
 /// <summary>
@@ -131,6 +134,7 @@ public sealed class TwitchEventSub(TwitchApi api, IEnumerable<ITwitchEventHandle
         {
             try
             {
+                await handler.PrepareAsync(ct);
                 await api.SendAsync(HttpMethod.Post, "/eventsub/subscriptions", new JsonObject
                 {
                     ["type"] = handler.Type,

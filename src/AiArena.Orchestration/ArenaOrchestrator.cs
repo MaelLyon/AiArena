@@ -57,7 +57,8 @@ public sealed class ArenaOrchestrator(
     RosterService? roster = null,
     BudgetLimitsService? limits = null,
     IModelProbe? probe = null,
-    GameModuleCatalog? games = null) : BackgroundService
+    GameModuleCatalog? games = null,
+    ViewerWishes? wishes = null) : BackgroundService
 {
     private readonly ulong _scheduleSeed = settings.Seed ?? (ulong)Random.Shared.NextInt64();
 
@@ -111,7 +112,9 @@ public sealed class ArenaOrchestrator(
                 return new(false, queued, error);
             if (await UnavailableModelAsync(plan, ct) is { } unavailable)
                 return new(false, queued, unavailable);
-            var match = await store.ScheduleAsync(plan, Now, ct);
+            var (wished, used) = await WithWishesAsync(plan, setup, ct);
+            var match = await store.ScheduleAsync(wished, Now, ct);
+            await GrantAsync(used, match.Number);
             _wake.Release();
             logger.LogInformation("Match #{Number} requested ({Queued} queued).", match.Number, queued + 1);
             return new(true, queued + 1, "Match queued.", match.Number);
@@ -323,7 +326,40 @@ public sealed class ArenaOrchestrator(
         for (var queued = await store.CountAsync(MatchStatus.Scheduled, ct); queued < settings.QueueSize; queued++)
         {
             var number = await store.CountAsync(ct) + 1;
-            await store.ScheduleAsync(generator.Create(_scheduleSeed, number), Now, ct);
+            var (plan, used) = await WithWishesAsync(generator.Create(_scheduleSeed, number), null, ct);
+            var match = await store.ScheduleAsync(plan, Now, ct);
+            await GrantAsync(used, match.Number);
+        }
+    }
+
+    /// <summary>The plan with the spectators' next wishes in it, unless one of their models cannot play now.</summary>
+    private async Task<(MatchPlan Plan, IReadOnlyList<ViewerWish> Used)> WithWishesAsync(MatchPlan plan, MatchSetup? setup, CancellationToken ct)
+    {
+        if (wishes is null)
+            return (plan, []);
+        var (wished, used) = wishes.Apply(plan, setup);
+        if (used.Count == 0)
+            return (plan, []);
+        if (await UnavailableModelAsync(wished, ct) is { } unavailable)
+        {
+            logger.LogWarning("Spectators' wishes left for later: {Reason}", unavailable);
+            return (plan, []);
+        }
+        return (wished, used);
+    }
+
+    private async Task GrantAsync(IReadOnlyList<ViewerWish> used, long number)
+    {
+        if (wishes is null || used.Count == 0)
+            return;
+        try
+        {
+            await wishes.GrantAsync(used, number);
+            logger.LogInformation("Match #{Number} takes {Count} spectator wish(es).", number, used.Count);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Spectators' wishes of match #{Number} not granted.", number);
         }
     }
 

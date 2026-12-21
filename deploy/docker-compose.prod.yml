@@ -100,6 +100,13 @@ services:
       Twitch__Title: ${TWITCH_TITLE:-}
       # The channel answers !pari, !classement, !moi, !partie and !arena in the chat.
       Twitch__ChatCommands: ${TWITCH_CHAT_COMMANDS:-true}
+      # Channel-point rewards for the coming matches: an AI, a role, a personality (cost 0: off).
+      # A new match costs the arena's budget: off until TWITCH_REWARD_NEW_MATCH_COST is set.
+      Twitch__Rewards: ${TWITCH_REWARDS:-true}
+      Twitch__RewardModelCost: ${TWITCH_REWARD_MODEL_COST:-1500}
+      Twitch__RewardRoleCost: ${TWITCH_REWARD_ROLE_COST:-1000}
+      Twitch__RewardPersonalityCost: ${TWITCH_REWARD_PERSONALITY_COST:-800}
+      Twitch__RewardNewMatchCost: ${TWITCH_REWARD_NEW_MATCH_COST:-0}
 
   app-uat:
     <<: *app
