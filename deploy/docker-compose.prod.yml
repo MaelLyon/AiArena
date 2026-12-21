@@ -82,6 +82,8 @@ services:
       # Twitch bets (channel points, live matches only). Off until set; the channel's account is
       # connected from the administration (Paris > Connecter Twitch).
       Betting__Enabled: ${TWITCH_BETTING:-false}
+      # Twitch video lag behind the site: bets open and settle when the video shows the match.
+      Betting__VideoDelay: ${TWITCH_VIDEO_DELAY:-00:00:15}
       Twitch__ClientId: ${TWITCH_CLIENT_ID:-}
       Twitch__ClientSecret: ${TWITCH_CLIENT_SECRET:-}
       Twitch__RefreshToken: ${TWITCH_REFRESH_TOKEN:-}

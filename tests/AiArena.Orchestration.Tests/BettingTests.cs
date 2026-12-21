@@ -5,6 +5,7 @@ using AiArena.Orchestration.Betting;
 using AiArena.Orchestration.Broadcast;
 using AiArena.Orchestration.Persistence;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
 
 namespace AiArena.Orchestration.Tests;
 
@@ -65,8 +66,39 @@ public class BettingTests
         new(Guid.NewGuid(), 7, "werewolf", Werewolf, language, isReplay);
 
     private static BettingService Service(FakeBettingPlatform platform, bool enabled = true, bool onReplays = false) =>
-        new(GameCatalog.Modules, platform, new BettingSettings { Enabled = enabled, OnReplays = onReplays }, TimeProvider.System,
-            NullLogger<BettingService>.Instance);
+        new(GameCatalog.Modules, platform, new BettingSettings { Enabled = enabled, OnReplays = onReplays, VideoDelay = TimeSpan.Zero },
+            TimeProvider.System, NullLogger<BettingService>.Instance);
+
+    [Fact]
+    public async Task Bets_open_and_settle_when_the_video_shows_the_match_without_holding_the_channel()
+    {
+        var platform = new FakeBettingPlatform();
+        var clock = new FakeTimeProvider();
+        var betting = new BettingService(GameCatalog.Modules, platform,
+            new BettingSettings { Enabled = true, VideoDelay = TimeSpan.FromSeconds(15) }, clock, NullLogger<BettingService>.Instance);
+        var match = OnAir();
+
+        // The channel goes on at once: nothing is open while the video still shows the previous screen.
+        await betting.OnAirAsync(match, default);
+        clock.Advance(TimeSpan.FromSeconds(14));
+        Assert.Empty(platform.Opened);
+        clock.Advance(TimeSpan.FromSeconds(1));
+        await betting.Idle;
+        Assert.Single(platform.Opened);
+
+        // A short match: its end is on the site before the bet even opened on the video.
+        var quick = OnAir();
+        await betting.OffAirAsync(match, "Village", default);
+        await betting.OnAirAsync(quick, default);
+        await betting.OffAirAsync(quick, "Werewolves", default);
+        clock.Advance(TimeSpan.FromSeconds(10));
+        Assert.Empty(platform.Resolved);
+        clock.Advance(TimeSpan.FromSeconds(5));
+        await betting.Idle;
+
+        Assert.Equal([("bet1", "Village"), ("bet2", "Werewolves")], platform.Resolved);
+        Assert.Equal(TimeSpan.FromSeconds(15), betting.Status().VideoDelay);
+    }
 
     [Fact]
     public async Task A_new_match_opens_a_bet_on_the_terms_of_its_game_and_pays_the_winner()

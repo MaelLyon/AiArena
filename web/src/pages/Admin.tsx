@@ -741,6 +741,7 @@ interface BettingStatus {
   platformConfigured: boolean;
   window: string;
   onReplays: boolean;
+  videoDelay: string;
   recent: BetRecord[];
 }
 
@@ -835,7 +836,9 @@ function BettingPanel({ token }: { token: string }) {
     return () => clearInterval(timer);
   }, [token]);
   if (!betting) return <Empty>État des paris indisponible.</Empty>;
-  const seconds = betting.window.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+  const toSeconds = (span: string) => Math.round(span.split(":").reduce((total, part) => total * 60 + Number(part), 0));
+  const seconds = toSeconds(betting.window);
+  const delay = toSeconds(betting.videoDelay);
   const state = !betting.platformConfigured ? "off" : betting.enabled ? "on" : "paused";
   const tones: Record<BetRecord["state"], Tone> = { Open: "live", Resolved: "good", Refunded: "info", Failed: "danger" };
   return (
@@ -846,7 +849,8 @@ function BettingPanel({ token }: { token: string }) {
             <h2>Paris {betting.platform}</h2>
             <p className="muted">
               Les spectateurs parient leurs points de chaîne sur le vainqueur pendant {seconds} s, dès qu'une partie passe à l'antenne
-              {betting.onReplays ? ", rediffusions comprises" : " (pas sur les rediffusions)"}.
+              {betting.onReplays ? ", rediffusions comprises" : " (pas sur les rediffusions)"}. La prédiction s'ouvre et se résout {delay} s
+              après le site, quand la vidéo Twitch montre le début et la fin de la partie (TWITCH_VIDEO_DELAY).
             </p>
           </div>
           <Pill tone={state === "on" ? "good" : state === "paused" ? "warn" : "muted"}>

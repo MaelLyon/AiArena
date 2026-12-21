@@ -16,6 +16,15 @@ public sealed class BettingSettings
 
     /// <summary>Bets on reruns too. Off: their result can be looked up on the site.</summary>
     public bool OnReplays { get; set; }
+
+    /// <summary>
+    /// How far the Twitch video runs behind the site (capture, encoding, Twitch's player). A bet
+    /// opens and is settled this long after the site shows the match start or end, so viewers
+    /// see the prediction when the match appears on their video, and its result when the end
+    /// screen does. Read it in the Twitch player: Settings, Advanced, Video stats, "Latency to
+    /// broadcaster", plus a few seconds of capture.
+    /// </summary>
+    public TimeSpan VideoDelay { get; set; } = TimeSpan.FromSeconds(15);
 }
 
 /// <summary>A bet open on the platform: its id and the platform's id of each answer.</summary>
@@ -44,12 +53,15 @@ public sealed record BetRecord(
     long Id, long MatchNumber, string GameType, string Title, IReadOnlyList<BetOutcome> Outcomes,
     BetState State, string? Winner, string? Error, DateTime OpenedAt, DateTime? ClosedAt);
 
-public sealed record BettingStatus(bool Enabled, string Platform, bool PlatformConfigured, TimeSpan Window, bool OnReplays, IReadOnlyList<BetRecord> Recent);
+public sealed record BettingStatus(
+    bool Enabled, string Platform, bool PlatformConfigured, TimeSpan Window, bool OnReplays, TimeSpan VideoDelay, IReadOnlyList<BetRecord> Recent);
 
 /// <summary>
 /// Runs the bets of the channel: opens one when a match goes on air, on the terms its game
-/// gives, and settles it when the match goes off air with the winner its game names. Knows
-/// no game: everything game-specific comes from <see cref="IGameModule"/>.
+/// gives, and settles it when the match goes off air with the winner its game names. Both
+/// happen <see cref="BettingSettings.VideoDelay"/> later, when the Twitch video shows them, in
+/// the order of the channel, without holding the channel up. Knows no game: everything
+/// game-specific comes from <see cref="IGameModule"/>.
 /// </summary>
 public sealed class BettingService(
     GameModuleCatalog games,
@@ -64,6 +76,8 @@ public sealed class BettingService(
     private readonly List<BetRecord> _recent = [];
     private (Guid MatchId, OpenBet Bet, long RecordId)? _open;
     private long _nextId;
+    // The last deferred step: each one waits for the one before it, so a bet is never settled before it opens.
+    private Task _tail = Task.CompletedTask;
 
     public bool Active => settings.Enabled && platform.IsConfigured;
 
@@ -71,10 +85,57 @@ public sealed class BettingService(
     {
         lock (_lock)
             return new BettingStatus(settings.Enabled, platform.Name, platform.IsConfigured, settings.Window, settings.OnReplays,
-                _recent.AsEnumerable().Reverse().ToList());
+                settings.VideoDelay, _recent.AsEnumerable().Reverse().ToList());
     }
 
-    public async Task OnAirAsync(MatchOnAir match, CancellationToken ct)
+    /// <summary>Done once every step deferred so far has run.</summary>
+    public Task Idle
+    {
+        get
+        {
+            lock (_lock)
+                return _tail;
+        }
+    }
+
+    public Task OnAirAsync(MatchOnAir match, CancellationToken ct) => Defer(c => OpenAsync(match, c), ct);
+
+    public Task OffAirAsync(MatchOnAir match, string? outcome, CancellationToken ct) => Defer(c => SettleAsync(match, outcome, c), ct);
+
+    /// <summary>
+    /// Runs a step once the video shows what the site shows now, after the steps before it.
+    /// Returns at once, so the channel goes on; with no delay, once the step has run.
+    /// </summary>
+    private Task Defer(Func<CancellationToken, Task> step, CancellationToken ct)
+    {
+        var delay = settings.VideoDelay;
+        var due = time.GetUtcNow() + delay;
+        Task next;
+        lock (_lock)
+            _tail = next = RunAsync(_tail, due, step, ct);
+        return delay > TimeSpan.Zero ? Task.CompletedTask : next;
+    }
+
+    private async Task RunAsync(Task previous, DateTimeOffset due, Func<CancellationToken, Task> step, CancellationToken ct)
+    {
+        await previous;
+        try
+        {
+            var wait = due - time.GetUtcNow();
+            if (wait > TimeSpan.Zero)
+                await Task.Delay(wait, time, ct);
+            await step(ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Bet step failed.");
+        }
+    }
+
+    private async Task OpenAsync(MatchOnAir match, CancellationToken ct)
     {
         if (!Active || (match.IsReplay && !settings.OnReplays))
             return;
@@ -105,7 +166,7 @@ public sealed class BettingService(
         }
     }
 
-    public async Task OffAirAsync(MatchOnAir match, string? outcome, CancellationToken ct)
+    private async Task SettleAsync(MatchOnAir match, string? outcome, CancellationToken ct)
     {
         (Guid MatchId, OpenBet Bet, long RecordId) open;
         lock (_lock)
