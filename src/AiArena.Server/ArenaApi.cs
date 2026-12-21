@@ -5,7 +5,9 @@ using AiArena.Core.Matches;
 using AiArena.Games;
 using AiArena.Orchestration;
 using AiArena.Orchestration.Broadcast;
+using AiArena.Orchestration.Evals;
 using AiArena.Orchestration.Persistence;
+using AiArena.Orchestration.Reports;
 
 namespace AiArena.Server;
 
@@ -272,6 +274,86 @@ public static class ArenaApi
                 ? Results.BadRequest(new { message = error })
                 : Results.Ok(roster.View()));
 
+        // Frozen scenarios: real decisions put again to models, graded by code.
+        admin.MapGet("/scenarios", async (ScenarioStatus? status, EvalService evals, CancellationToken ct) => await evals.ListAsync(status, ct));
+
+        admin.MapPost("/scenarios", async (CreateScenarioRequest request, EvalService evals, CancellationToken ct) =>
+        {
+            var (scenario, error) = await evals.CreateFromMatchAsync(request.MatchId, request.Action, Empty(request.Indicator), ct);
+            return scenario is null ? Results.BadRequest(new { message = error }) : Results.Ok(scenario);
+        });
+
+        admin.MapGet("/scenarios/{id:guid}", async (Guid id, EvalService evals, CancellationToken ct) =>
+            await evals.GetAsync(id, ct) is { } scenario ? Results.Ok(scenario) : Results.NotFound());
+
+        admin.MapGet("/scenarios/{id:guid}/prompt", async (Guid id, EvalService evals, CancellationToken ct) =>
+            await evals.PromptAsync(id, ct) is { } prompt ? Results.Ok(prompt) : Results.NotFound());
+
+        admin.MapPatch("/scenarios/{id:guid}", async (Guid id, ScenarioUpdate update, EvalService evals, CancellationToken ct) =>
+            await evals.UpdateAsync(id, update, ct) is { } error
+                ? Results.BadRequest(new { message = error })
+                : Results.Ok(await evals.GetAsync(id, ct)));
+
+        admin.MapDelete("/scenarios/{id:guid}", async (Guid id, EvalService evals, CancellationToken ct) =>
+            await evals.DeleteAsync(id, ct) ? Results.NoContent() : Results.NotFound());
+
+        admin.MapGet("/evals/settings", async (EvalService evals, CancellationToken ct) => await evals.GetSettingsAsync(ct));
+
+        admin.MapPut("/evals/settings", async (EvalSettings request, EvalService evals, CancellationToken ct) =>
+            await evals.SaveSettingsAsync(request, ct) is { } error
+                ? Results.BadRequest(new { message = error })
+                : Results.Ok(await evals.GetSettingsAsync(ct)));
+
+        admin.MapGet("/evals", async (EvalService evals, CancellationToken ct) => await evals.RunsAsync(30, ct));
+
+        admin.MapPost("/evals", async (EvalStartRequest request, EvalService evals, CancellationToken ct) =>
+        {
+            var (run, error) = await evals.StartAsync(request, "manual", ct);
+            return run is null ? Results.Conflict(new { message = error }) : Results.Accepted(value: run);
+        });
+
+        admin.MapGet("/evals/{id:guid}", async (Guid id, EvalService evals, CancellationToken ct) =>
+            await evals.RunAsync(id, ct) is { } run ? Results.Ok(run) : Results.NotFound());
+
+        admin.MapGet("/evals/{id:guid}/trials", async (Guid id, Guid? scenario, string? model, EvalService evals, CancellationToken ct) =>
+            await evals.TrialsAsync(id, scenario, Empty(model), ct));
+
+        admin.MapPost("/evals/{id:guid}/stop", (Guid id, EvalService evals) =>
+            evals.Stop(id) ? Results.NoContent() : Results.Conflict(new { message = "Cette exécution est déjà terminée." }));
+
+        // Reports: frozen figures over a period, against the period before and between versions of the code.
+        admin.MapGet("/reports", async (ReportService reports, CancellationToken ct) => await reports.ListAsync(ct));
+
+        admin.MapGet("/reports/default-period", async (ReportService reports, CancellationToken ct) => await reports.DefaultPeriodAsync(ct));
+
+        admin.MapPost("/reports", async (ReportRequest request, ReportService reports, CancellationToken ct) =>
+        {
+            var period = request.From is { } from && request.To is { } to ? new ReportPeriod(from.ToUniversalTime(), to.ToUniversalTime()) : await reports.DefaultPeriodAsync(ct);
+            var (report, error) = await reports.GenerateAsync(ReportKinds.Manual, period.From, period.To, ct);
+            return report is null ? Results.BadRequest(new { message = error }) : Results.Ok(report);
+        });
+
+        admin.MapGet("/reports/{id:guid}", async (Guid id, ReportService reports, CancellationToken ct) =>
+            await reports.GetAsync(id, ct) is { } report ? Results.Ok(report) : Results.NotFound());
+
+        admin.MapDelete("/reports/{id:guid}", async (Guid id, ReportService reports, CancellationToken ct) =>
+            await reports.DeleteAsync(id, ct) ? Results.NoContent() : Results.NotFound());
+
+        admin.MapGet("/reports/settings", async (ReportService reports, CancellationToken ct) => await reports.GetSettingsAsync(ct));
+
+        admin.MapPut("/reports/settings", async (ReportSettings request, ReportService reports, CancellationToken ct) =>
+        {
+            await reports.SaveSettingsAsync(request, ct);
+            return Results.Ok(await reports.GetSettingsAsync(ct));
+        });
+
+        // The explorable map of the arena, generated from the code by the tests (docs/architecture.md).
+        admin.MapGet("/map", () =>
+        {
+            var file = Path.Combine(AppContext.BaseDirectory, "architecture-map.json");
+            return File.Exists(file) ? Results.File(file, "application/json") : Results.NotFound();
+        });
+
         // The models a provider offers, asked to the provider (cached an hour).
         admin.MapGet("/models/{provider}", async (string provider, AiArena.Providers.ModelLister lister, ILoggerFactory logs, CancellationToken ct) =>
         {
@@ -336,6 +418,10 @@ public static class ArenaApi
                 "text/html; charset=utf-8");
         }).RequireRateLimiting("admin");
     }
+
+    public sealed record ReportRequest(DateTime? From, DateTime? To);
+
+    public sealed record CreateScenarioRequest(Guid MatchId, int Action, string? Indicator);
 
     /// <summary>A page that link previews read, and that browsers leave at once for <paramref name="target"/>.</summary>
     private static string SharePage(string title, string description, string image, string url, string target, string lang)

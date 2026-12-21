@@ -74,6 +74,9 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
     /// <summary>Model of a simulated seat: random moves, no AI.</summary>
     public const string SimulatedModel = "random";
 
+    /// <summary>The code running: written on each match at its start.</summary>
+    public string? Version { get; init; }
+
     /// <summary>
     /// Matches with a simulated seat are kept but never shown: not listed, not aired, not in
     /// the leaderboard. Spectators then only see AIs playing.
@@ -226,6 +229,7 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
         var match = await db.Matches.Include(m => m.Seats).SingleAsync(m => m.Id == id, ct);
         match.Status = MatchStatus.Running;
         match.StartedAt ??= now;
+        match.Version ??= Version;
         if (resumed)
             match.Resumes++;
         foreach (var seat in match.Seats)
@@ -482,13 +486,14 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
         await db.SaveChangesAsync(ct);
     }
 
-    /// <summary>Known cost of the matches started since <paramref name="from"/>, whatever their status.</summary>
+    /// <summary>Known cost of the matches and evaluation runs started since <paramref name="from"/>, whatever their status.</summary>
     public async Task<decimal> SpentSinceAsync(DateTime from, CancellationToken ct = default)
     {
         await using var db = await contexts.CreateDbContextAsync(ct);
-        // Summed client-side: SQLite cannot aggregate decimals.
+        // Summed client-side: SQLite cannot aggregate decimals. Evaluations spend the same budget.
         var costs = await db.Matches.Where(m => m.StartedAt >= from).Select(m => m.CostUsd).ToListAsync(ct);
-        return costs.Sum();
+        var evals = await db.EvalRuns.Where(r => r.StartedAt >= from).Select(r => r.CostUsd).ToListAsync(ct);
+        return costs.Sum() + evals.Sum();
     }
 
     public async Task<IReadOnlyList<ModelStats>> ModelStatsAsync(StatsFilter? filter = null, CancellationToken ct = default)

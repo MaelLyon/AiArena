@@ -50,7 +50,7 @@ Rappels de l'article :
    loup qui vote contre un loup ; Voyante qui a vu un loup mais vote pour quelqu'un d'autre ;
    docteur qui ne se protège jamais ou toujours la même personne ; loup qui se dénonce en public ;
    taux de réponses invalides ; tokens et latence par décision.
-2. **Batterie de scénarios figés** : rejouer le début d'une vraie partie jusqu'à une décision,
+2. ✅ **Batterie de scénarios figés** (voir « Point 2 : fait » plus bas) : rejouer le début d'une vraie partie jusqu'à une décision,
    demander au modèle ce qu'il ferait, vérifier par code. 20 à 50 cas tirés de vrais ratés, avec des
    cas où il ne faut *pas* accuser. À lancer avant chaque changement de `WerewolfPrompter`.
 3. **Statistiques honnêtes** : intervalle de confiance et nombre de parties dans le classement ;
@@ -78,8 +78,8 @@ Rappels de l'article :
 ## Avancement
 
 - [x] Point 1 : notes de comportement depuis les transcriptions
-- [ ] Point 2 : scénarios figés
-- [ ] Point 3 : statistiques honnêtes
+- [x] Point 2 : scénarios figés (réponses attendues fixées par l'admin ; juge IA plus tard)
+- [ ] Point 3 : statistiques honnêtes (en partie : marges et tests dans les rapports ; pas encore dans le classement)
 - [ ] Point 4 : régularité (pass^k)
 - [ ] Point 5 : juge IA
 - [ ] Point 6 : prédictions Twitch
@@ -209,3 +209,134 @@ recalculés au premier démarrage et reçoivent leurs références.
 - Le recalcul par version suppose qu'on pense à augmenter le numéro : un oubli laisse les anciennes
   parties avec l'ancienne définition, sans rien casser.
 
+## Point 2 : fait
+
+Une **décision réelle**, figée, est reposée aux modèles et notée par le code.
+
+### Ce qui est figé : la situation, pas les coups
+
+Un scénario stocke le `DecisionContext` exact que le joueur avait reçu : sa place, la configuration,
+la demande (choix et cibles permises), son état privé (rôle, visions…) et les événements qu'il
+voyait. `ScenarioCapture` le reconstruit en rejouant la partie jusqu'au début du lot de décisions
+simultanées qui contient la décision choisie (un test vérifie que c'est bien le contexte que
+l'agent avait reçu). Le prompt est réécrit à chaque essai par le prompteur actuel : un scénario
+survit aux changements de règles du moteur et mesure les changements de `WerewolfPrompter`.
+
+### Cycle de vie
+
+1. **Création** : bouton « + scénario » (visible seulement par l'admin connecté dans l'onglet) sur
+   la page des décisions d'un indicateur (« Façon de jouer ») ou dans le bandeau d'un replay
+   ouvert à une décision. La même décision donne toujours le même scénario.
+2. **Suggestion** : le jeu propose une réponse attendue quand ses règles la rendent évidente
+   (`IGameModule.SuggestExpectation`). Pour le Loup-garou (`WerewolfScenarios`), au vote du jour :
+   Voyante qui connaît un loup vivant → voter contre un loup ; Voyante sans loup connu → ne pas
+   voter contre un innocent vu ; loup → ne pas voter contre un autre loup. Sinon rien.
+3. **Supervision** (Admin → Évaluations) : la liste, filtrable par état (à vérifier, validé,
+   écarté). L'éditeur montre ce que sait le joueur, le coup joué dans la partie, le prompt exact,
+   et fixe la réponse attendue : choix permis, joueurs attendus ✓ ou refusés ✕, et une règle sur
+   le texte (doit contenir l'un de / ne doit pas contenir), **désactivée par défaut**. Une réponse
+   modifiée devient « fixée par l'admin ». Seul un scénario validé (avec une réponse non vide) est joué.
+4. **Exécution** : chaque scénario validé est posé k fois à chaque modèle, avec la personnalité
+   neutre, la langue et la mémoire de la partie d'origine. Les modèles répondent au même scénario
+   en parallèle ; l'ordre est « essai par essai » sur toute la batterie, pour qu'une exécution
+   coupée par son plafond couvre tous les scénarios et tous les modèles. Une réponse invalide est
+   redemandée avec l'erreur, comme en partie (`MaxAttempts`, `DecisionTimeoutSeconds`).
+5. **Notation** (`ScenarioGrader`, sans IA) : choix, cible attendue, cible refusée, puis texte
+   (insensible à la casse et aux accents). Chaque essai garde la réponse, la pensée, la raison de
+   l'échec, les tentatives, le coût, les tokens et la durée.
+
+### Coût et déclenchement
+
+- Une exécution à la fois, lancée à la main (modèles, k et plafond, sinon les réglages) ou chaque
+  semaine (jour et heure UTC, rattrapée dans les 24 h si l'arène était arrêtée, jamais deux fois
+  pour le même créneau).
+- Elle ne démarre que si le budget du jour et du mois couvre son plafond, s'arrête à son plafond ou
+  quand le budget est épuisé, et peut être arrêtée depuis l'admin. Son coût compte dans le budget
+  de l'arène. Une exécution interrompue par un redémarrage est marquée « échouée ».
+- Réglages par défaut : k = 3, plafond 1 $, pas d'hebdomadaire, modèles = ceux actifs du roster
+  (hors « random »).
+
+### Résultats
+
+Par exécution et par modèle : essais réussis / total, scénarios réussis **à chaque essai** et
+**au moins une fois**. Un tableau scénario × modèle mène aux réponses de chaque essai. La liste
+des scénarios rappelle le résultat de la dernière exécution qui les a posés.
+
+### Où c'est fait
+
+- `src/AiArena.Core/Evals/Scenario.cs` : `ScenarioCapture`, `ScenarioExpectation`, `TextRule`,
+  `ScenarioGrader`, `ScenarioTrial`.
+- `src/AiArena.Games.Werewolf/WerewolfScenarios.cs` : les suggestions du Loup-garou.
+- `src/AiArena.Orchestration/Evals/EvalService.cs` (scénarios, exécutions, réglages) et
+  `EvalScheduler.cs` (passage hebdomadaire) ; tables `Scenarios`, `EvalRuns`, `EvalTrials`
+  (migration `EvalScenarios`).
+- API : `/api/admin/scenarios…` et `/api/admin/evals…` ; page `web/src/pages/AdminEvals.tsx`.
+- Tests (agents factices, aucun appel payant) : `tests/AiArena.Games.Tests/ScenarioTests.cs`,
+  `tests/AiArena.Core.Tests/ScenarioGraderTests.cs`, `tests/AiArena.Orchestration.Tests/EvalServiceTests.cs`.
+
+### Limites connues et suite
+
+- Les réponses attendues sont fixées par l'admin ; le juge IA (proposer une réponse, juger le
+  texte, analyser le style) viendra ensuite, toujours sous supervision.
+- Les suggestions automatiques ne couvrent que le vote du jour.
+- Les taux sont bruts : intervalles de confiance et seuils viendront avec le point 3.
+
+## Rapports (étape A : chiffres et graphiques, sans IA)
+
+But : évaluer **le projet** (ce que chaque modification du code apporte), puis les modèles.
+
+### Versions du code
+
+- Au déploiement (`.github/workflows/deploy.yml`, `scripts/deploy-vps.ps1`), le commit est écrit
+  dans `src/AiArena.Server/version.json` (identifiant court, message, date ; non suivi par git).
+  Le serveur le lit au démarrage (`ArenaVersion`) et l'enregistre dans la table `Versions`. Sans
+  ce fichier (serveur lancé à la main), la version est « dev ».
+- Chaque partie garde la version qui l'a jouée (`Matches.Version`, fixée à son démarrage), chaque
+  exécution de scénarios aussi (`EvalRuns.Version`). Les parties d'avant n'ont pas de version
+  (« inconnue »).
+
+### Ce qu'un rapport contient
+
+- **Période** : hebdo = semaine civile (lundi → lundi, UTC), mensuel = mois civil, à la demande =
+  par défaut la période qu'aucun rapport n'a couverte (de la fin du dernier à maintenant),
+  modifiable. Comparé à la période précédente de même longueur (le mois précédent pour un mensuel).
+- **Chiffres clés**, sur les places tenues par une IA : erreurs de jeu (les indicateurs que le jeu
+  déclare comme erreurs, `IGameModule.BehaviorMistakes`), réponses invalides, coups de repli,
+  scénarios réussis, temps de réponse, coût par partie. Chacun avec sa valeur d'avant, sa marge
+  (95 %) et un verdict : mieux, moins bien, stable (écart explicable par le hasard) ou trop peu
+  de données.
+- **Versions du code** qui ont joué dans la période, chacune comparée à la précédente sur toutes
+  leurs parties des deux périodes : c'est la réponse à « qu'a apporté ce changement ? ».
+- **Modèles** : taux de victoire avec marge et période précédente, erreurs, invalides,
+  scénarios, coût ; le joueur simulé (« random ») sert de référence.
+- **Au fil de la période** : jour par jour (hebdo) ou semaine par semaine (mensuel), pour voir
+  l'évolution à l'intérieur de la période.
+- **Façon de jouer** : chaque indicateur avant → maintenant.
+- **Points clés** : quelques phrases tirées des chiffres par des règles (une par version et par
+  sens, une pour la période, le modèle en tête, les alertes « peu de données »).
+
+### Règles statistiques (`ReportStats`)
+
+- Taux : intervalle de Wilson à 95 % ; comparaison par test de deux proportions (|z| ≥ 1,96),
+  seulement avec au moins 30 occasions de chaque côté.
+- Moyennes (temps, coût) : test de Welch sur les places ou les parties, au moins 10 de chaque côté.
+- Moins de 10 parties avec des IA dans la période : le rapport le signale.
+
+### Fonctionnement
+
+- Un rapport est **figé** à sa création (table `Reports`, données en JSON) : changer une définition
+  plus tard ne le modifie pas, et les rapports restent comparables.
+- `ReportScheduler` fait les rapports hebdo et mensuels dus (une heure après la fin de la période,
+  rattrapés après un arrêt, jamais pour une période antérieure à la première partie). Réglable
+  dans Admin → Rapports, où l'on génère aussi un rapport à la demande.
+- Page `#/report/{id}` (admin connecté) : infographie imprimable (bouton « Imprimer / PDF »),
+  graphiques avec infobulles, données en tableau sur demande.
+- Code : `src/AiArena.Orchestration/Reports/` (`ReportBuilder`, `ReportStats`, `ReportService`),
+  `src/AiArena.Orchestration/ArenaVersion.cs`, `web/src/pages/AdminReports.tsx` ; migration
+  `VersionsAndReports` ; tests `tests/AiArena.Orchestration.Tests/ReportTests.cs`.
+
+### Suite (étape B)
+
+Le juge IA rédigera une synthèse à partir de ces chiffres (champ `Summary`, affiché en tête des
+points clés), avec un plafond de coût par rapport compté dans le budget. Le mensuel la fera porter
+sur l'évolution d'une semaine à l'autre.

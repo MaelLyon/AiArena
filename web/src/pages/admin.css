@@ -208,3 +208,36 @@
   .adm-card-head { flex-wrap: wrap; }
   .adm-setup-foot { flex-direction: column-reverse; }
 }
+
+/* Evaluations: frozen scenarios and their runs. */
+.adm-switch-line { display: flex; align-items: center; gap: 10px; margin: 10px 0; cursor: pointer; }
+.eval-table .small, .adm-card .small { font-size: 0.82rem; }
+.eval-click { cursor: pointer; }
+.eval-click:hover td, .eval-click.on td { background: rgba(255, 255, 255, 0.04); }
+.eval-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--adm-gap); margin: 12px 0; }
+@media (max-width: 800px) { .eval-grid { grid-template-columns: 1fr; } }
+.eval-grid h3, .eval-detail h3 { font-size: 0.95rem; margin: 0 0 8px; }
+.eval-state { display: grid; gap: 4px; margin: 0 0 12px; }
+.eval-state div { display: flex; gap: 8px; font-size: 0.85rem; }
+.eval-state dt { color: var(--muted); min-width: 90px; }
+.eval-state dd { margin: 0; word-break: break-word; }
+.eval-choices { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.eval-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); font-size: 0.85rem; }
+.eval-target { padding: 5px 12px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); color: inherit; cursor: pointer; font: inherit; font-size: 0.85rem; }
+.eval-target.accepted { background: rgba(80, 200, 120, 0.18); border-color: var(--adm-good); color: var(--adm-good); }
+.eval-target.rejected { background: rgba(255, 93, 108, 0.14); border-color: var(--adm-danger); color: var(--adm-danger); text-decoration: line-through; }
+.eval-text { margin: 8px 0; }
+.eval-prompt { margin-top: 12px; }
+.eval-prompt h4 { margin: 12px 0 4px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.eval-prompt pre { white-space: pre-wrap; font-size: 0.8rem; max-height: 340px; overflow: auto; padding: 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--line); }
+.eval-detail { margin-top: 16px; }
+.eval-cell { min-width: 52px; padding: 4px 8px; border-radius: 6px; border: 1px solid transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.eval-cell.good { background: rgba(80, 200, 120, 0.18); }
+.eval-cell.bad { background: rgba(255, 93, 108, 0.16); }
+.eval-cell.mixed { background: rgba(244, 193, 101, 0.16); }
+.eval-cell.on { border-color: var(--accent); }
+.eval-trials { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.eval-trials li { padding: 8px 12px; border-radius: 8px; background: var(--panel-2); border-left: 3px solid var(--line); font-size: 0.88rem; }
+.eval-trials li.good { border-left-color: var(--adm-good); }
+.eval-trials li.bad { border-left-color: var(--adm-danger); }
+.eval-thought { margin: 6px 0 0; color: var(--muted); white-space: pre-wrap; font-size: 0.82rem; }

@@ -62,6 +62,9 @@ public sealed class MatchEntity
     public int ActionCount { get; set; }
     public int EventCount { get; set; }
 
+    /// <summary>The code that played it (<see cref="ArenaVersion.Id"/>), from its start; null before versions were kept.</summary>
+    public string? Version { get; set; }
+
     public List<SeatEntity> Seats { get; set; } = [];
 }
 
@@ -181,6 +184,11 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
     public DbSet<ActionEntity> Actions => Set<ActionEntity>();
     public DbSet<EventEntity> Events => Set<EventEntity>();
     public DbSet<SettingEntity> Settings => Set<SettingEntity>();
+    public DbSet<ScenarioEntity> Scenarios => Set<ScenarioEntity>();
+    public DbSet<EvalRunEntity> EvalRuns => Set<EvalRunEntity>();
+    public DbSet<EvalTrialEntity> EvalTrials => Set<EvalTrialEntity>();
+    public DbSet<ArenaVersionEntity> Versions => Set<ArenaVersionEntity>();
+    public DbSet<ReportEntity> Reports => Set<ReportEntity>();
     public DbSet<BettorResultEntity> BettorResults => Set<BettorResultEntity>();
     public DbSet<ClipEntity> Clips => Set<ClipEntity>();
 
@@ -218,6 +226,8 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
             match.HasIndex(m => m.Number).IsUnique();
             match.HasIndex(m => new { m.Status, m.Number });
             match.HasIndex(m => m.StartedAt);
+            match.HasIndex(m => m.EndedAt);
+            match.Property(m => m.Version).HasMaxLength(40);
             match.Property(m => m.Status).HasConversion<string>().HasMaxLength(16);
             match.Property(m => m.GameType).HasMaxLength(32);
             match.Property(m => m.Outcome).HasMaxLength(64);
@@ -239,6 +249,61 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
             action.HasKey(a => new { a.MatchId, a.Index });
             action.HasOne<MatchEntity>().WithMany().HasForeignKey(a => a.MatchId).OnDelete(DeleteBehavior.Cascade);
             action.Property(a => a.Kind).HasMaxLength(32);
+        });
+
+        model.Entity<ScenarioEntity>(scenario =>
+        {
+            scenario.HasKey(s => s.Id);
+            scenario.HasIndex(s => s.Number).IsUnique();
+            scenario.HasIndex(s => new { s.SourceMatchId, s.SourceAction });
+            scenario.Property(s => s.Status).HasConversion<string>().HasMaxLength(16);
+            scenario.Property(s => s.GameType).HasMaxLength(32);
+            scenario.Property(s => s.Title).HasMaxLength(200);
+            scenario.Property(s => s.ExpectedBy).HasMaxLength(16);
+            scenario.Property(s => s.Language).HasMaxLength(16);
+            scenario.Property(s => s.Memory).HasMaxLength(32);
+            scenario.Property(s => s.SourceModel).HasMaxLength(128);
+            scenario.Property(s => s.SourceIndicator).HasMaxLength(64);
+            scenario.Property(s => s.Notes).HasMaxLength(2000);
+        });
+
+        model.Entity<EvalRunEntity>(run =>
+        {
+            run.HasKey(r => r.Id);
+            run.HasIndex(r => r.Number).IsUnique();
+            run.HasIndex(r => r.StartedAt);
+            run.Property(r => r.Status).HasConversion<string>().HasMaxLength(16);
+            run.Property(r => r.Trigger).HasMaxLength(16);
+            run.Property(r => r.Version).HasMaxLength(40);
+            run.Property(r => r.CostUsd).HasPrecision(18, 8);
+            run.Property(r => r.MaxCostUsd).HasPrecision(18, 8);
+        });
+
+        model.Entity<EvalTrialEntity>(trial =>
+        {
+            trial.HasKey(t => new { t.RunId, t.Index });
+            trial.HasOne<EvalRunEntity>().WithMany().HasForeignKey(t => t.RunId).OnDelete(DeleteBehavior.Cascade);
+            trial.HasIndex(t => t.ScenarioId);
+            trial.Property(t => t.Model).HasMaxLength(128);
+            trial.Property(t => t.Reason).HasMaxLength(500);
+            trial.Property(t => t.CostUsd).HasPrecision(18, 8);
+        });
+
+        model.Entity<ArenaVersionEntity>(version =>
+        {
+            version.HasKey(v => v.Id);
+            version.Property(v => v.Id).HasMaxLength(40);
+            version.Property(v => v.Subject).HasMaxLength(300);
+        });
+
+        model.Entity<ReportEntity>(report =>
+        {
+            report.HasKey(r => r.Id);
+            report.HasIndex(r => r.Number).IsUnique();
+            report.HasIndex(r => new { r.Kind, r.To });
+            report.Property(r => r.Kind).HasMaxLength(16);
+            report.Property(r => r.Title).HasMaxLength(200);
+            report.Property(r => r.SummaryBy).HasMaxLength(128);
         });
 
         model.Entity<EventEntity>(e =>

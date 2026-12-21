@@ -9,6 +9,7 @@ arena.db*
 
 node_modules/
 src/AiArena.Server/wwwroot/
+src/AiArena.Server/version.json
 
 deploy/.env
 backups/

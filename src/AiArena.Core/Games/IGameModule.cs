@@ -1,4 +1,6 @@
+using AiArena.Core.Agents;
 using AiArena.Core.Agents.Llm;
+using AiArena.Core.Evals;
 using AiArena.Core.Matches;
 
 namespace AiArena.Core.Games;
@@ -77,6 +79,19 @@ public interface IGameModule
     /// what they count: matches computed with an earlier version are computed again at start.
     /// </summary>
     int BehaviorVersion => 0;
+
+    /// <summary>
+    /// Indicators of <see cref="Behavior"/> that are plain mistakes (playing against one's own
+    /// side), not a style: reports pool them into one error rate, where lower is better.
+    /// </summary>
+    IReadOnlyCollection<string> BehaviorMistakes => [];
+
+    /// <summary>
+    /// A first guess at the right answer to a frozen decision, for the administrator to check
+    /// (only when the game's rules leave little doubt, e.g. the Seer facing a werewolf she
+    /// unmasked). Null: no guess, the administrator writes it.
+    /// </summary>
+    ScenarioExpectation? SuggestExpectation(DecisionContext context) => null;
 }
 
 /// <summary>The games the arena can play, looked up by game type.</summary>

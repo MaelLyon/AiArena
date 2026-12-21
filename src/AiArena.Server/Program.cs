@@ -32,7 +32,8 @@ builder.Services.AddArena(
     builder.Configuration["Database:Provider"] ?? "sqlite",
     builder.Configuration.GetConnectionString("Arena") ?? "Data Source=arena.db",
     pricing,
-    hostOrchestrator);
+    hostOrchestrator,
+    ArenaVersion.Load(AppContext.BaseDirectory));
 builder.Services.AddChannel<SignalRChannelPublisher>(broadcast);
 builder.Services.AddBetting(
     builder.Configuration.GetSection(AiArena.Orchestration.Betting.BettingSettings.Section).Get<AiArena.Orchestration.Betting.BettingSettings>() ?? new(),
@@ -95,6 +96,11 @@ builder.Services.AddSignalR().AddJsonProtocol(options =>
 });
 
 var app = builder.Build();
+
+// The code running, remembered so that reports can tell what each deployment changed.
+await app.Services.GetRequiredService<ArenaVersion>().RegisterAsync(
+    app.Services.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<ArenaDbContext>>(),
+    app.Services.GetRequiredService<MatchStore>(), DateTime.UtcNow);
 
 if (hostOrchestrator)
 {

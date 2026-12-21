@@ -3,6 +3,9 @@ import "./admin.css";
 import type { BudgetStatus } from "../types";
 import { ModelChip } from "../components/Common";
 import { gameModule } from "../games";
+import { AdminEvals } from "./AdminEvals";
+import { AdminReports } from "./AdminReports";
+import { AdminMap } from "./AdminMap";
 
 interface QueuedMatch {
   id: string;
@@ -143,7 +146,7 @@ export const TokenKey = "arena-admin-token";
 export const AdminSignInEvent = "arena-admin-sign-in";
 const TabKey = "arena-admin-tab";
 
-type AdminTab = "live" | "new" | "models" | "budget" | "bets";
+type AdminTab = "live" | "new" | "models" | "budget" | "evals" | "reports" | "bets" | "map";
 
 async function call<T>(token: string, method: "GET" | "POST" | "DELETE", url: string): Promise<T> {
   const response = await fetch(url, { method, headers: { "X-Admin-Token": token } });
@@ -1082,7 +1085,10 @@ export function Admin() {
     ...(onDemand ? [{ id: "new" as const, label: "Nouvelle partie" }] : []),
     { id: "models", label: "Modèles" },
     { id: "budget", label: "Budget" },
+    { id: "evals", label: "Évaluations" },
+    { id: "reports", label: "Rapports" },
     { id: "bets", label: "Paris" },
+    { id: "map", label: "Carte" },
   ];
   const current = tabs.some((t) => t.id === tab) ? tab : "live";
 
@@ -1278,7 +1284,10 @@ export function Admin() {
 
           {current === "models" && <RosterEditor token={token} />}
           {current === "budget" && <BudgetEditor token={token} onSaved={refresh} />}
+          {current === "evals" && <AdminEvals token={token} />}
+          {current === "reports" && <AdminReports token={token} />}
           {current === "bets" && <BettingPanel token={token} />}
+          {current === "map" && <AdminMap token={token} />}
         </>
       )}
 

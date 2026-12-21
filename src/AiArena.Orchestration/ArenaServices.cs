@@ -15,9 +15,11 @@ public static class ArenaServices
     /// <param name="provider">"sqlite" (default) or "postgres".</param>
     public static IServiceCollection AddArena(
         this IServiceCollection services, ArenaSettings settings, string provider, string connectionString, PricingCatalog pricing,
-        bool hostOrchestrator = true)
+        bool hostOrchestrator = true, ArenaVersion? version = null)
     {
         settings.Validate();
+        version ??= ArenaVersion.Dev;
+        services.AddSingleton(version);
         services.AddDbContextFactory<ArenaDbContext>(options => UseDatabase(options, provider, connectionString));
         services.AddSingleton(settings);
         services.AddSingleton(pricing);
@@ -31,6 +33,7 @@ public static class ArenaServices
         services.AddSingleton(sp => new MatchStore(sp.GetRequiredService<IDbContextFactory<ArenaDbContext>>())
         {
             HideSimulated = settings.HideSimulatedMatches,
+            Version = version.Id,
         });
         services.AddSingleton<BudgetGuard>();
         services.AddSingleton<RosterService>();
@@ -40,8 +43,16 @@ public static class ArenaServices
         services.AddSingleton<ArenaMetrics>();
         services.AddSingleton<ViewerWishes>();
         services.AddSingleton<ArenaOrchestrator>();
+        services.AddSingleton<Evals.EvalService>();
+        services.AddSingleton<Evals.EvalScheduler>();
+        services.AddSingleton<Reports.ReportService>();
+        services.AddSingleton<Reports.ReportScheduler>();
         if (hostOrchestrator)
+        {
             services.AddHostedService(sp => sp.GetRequiredService<ArenaOrchestrator>());
+            services.AddHostedService(sp => sp.GetRequiredService<Evals.EvalScheduler>());
+            services.AddHostedService(sp => sp.GetRequiredService<Reports.ReportScheduler>());
+        }
         return services;
     }
 
