@@ -97,7 +97,7 @@ Dans OBS : **Sources**, **+**, **Navigateur**, URL `https://<domaine>/#/stream`,
 
 ### Diffuser depuis le VPS, sans OBS
 
-Le service `streamer` (`deploy/streamer`) ouvre `#/stream` dans un Chromium sans écran, filme cet écran avec ffmpeg (720p, 30 i/s, 2 500 kb/s, piste son muette) et l'envoie à Twitch. Il redémarre seul s'il s'arrête, et toutes les 12 heures pour repartir d'un navigateur propre.
+Le service `streamer` (`deploy/streamer`) ouvre `#/stream` dans un Chromium sans écran, filme cet écran avec ffmpeg (720p, 15 i/s, 2 500 kb/s, préréglage x264 `superfast`, piste son muette) et l'envoie à Twitch. Il redémarre seul s'il s'arrête, et toutes les 12 heures pour repartir d'un navigateur propre.
 
 1. Twitch, **Tableau de bord**, **Paramètres**, **Stream** : copier la **clé de stream principale**. Ne jamais la coller dans un chat ni dans un fichier envoyé.
 2. Sur le VPS, dans `/opt/ai-arena/deploy/.env`, ajouter `TWITCH_STREAM_KEY=<la clé>` et `COMPOSE_PROFILES=stream`.
@@ -106,7 +106,7 @@ Le service `streamer` (`deploy/streamer`) ouvre `#/stream` dans un Chromium sans
 
 **Langues.** `ARENA_LANGUAGE_0` (et `ARENA_LANGUAGE_1`…) dans `deploy/.env` : langues des joueurs, une tirée par partie ; la première est aussi celle du site et de la chaîne, qui ne rediffuse que des parties dans ses langues. Le site a un bouton FR / EN (choix gardé dans le navigateur). Le stream s'affiche dans la langue de la partie à l'antenne ; `#/stream?lang=en` la fixe. Ajouter une langue au site : un dictionnaire dans `web/src/i18n.ts`. Le formulaire de partie de l'admin permet de choisir la langue d'une partie.
 
-Par défaut, il diffuse la chaîne de prd. `STREAM_URL=http://app-uat:8080/#/stream` diffuse celle d'uat (parties simulées en continu). `STREAM_WIDTH`, `STREAM_HEIGHT`, `STREAM_FPS` et `STREAM_BITRATE` changent l'image (1080p : `STREAM_BITRATE=4500k` et plus de processeur). Mesuré sur 1 vCPU : environ 55 % du processeur en 720p.
+Par défaut, il diffuse la chaîne de prd. `STREAM_URL=http://app-uat:8080/#/stream` diffuse celle d'uat (parties simulées en continu). `STREAM_WIDTH`, `STREAM_HEIGHT`, `STREAM_FPS` et `STREAM_BITRATE` changent l'image (1080p : `STREAM_BITRATE=4500k` et plus de processeur). Une scène de jeu de plateau n'a pas besoin de plus de 15 i/s, et le VPS reste ainsi sous la limite d'usage processeur de l'hébergeur (à 30 i/s, Hostinger bridait le processeur).
 ## Commandes
 
 ```powershell

@@ -43,7 +43,7 @@
   background: rgba(255, 255, 255, 0.08);
 }
 .s-badge.on-air { background: var(--live); box-shadow: 0 0 26px rgba(255, 59, 74, 0.6); }
-.s-badge.on-air::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 10px; border-radius: 50%; background: #fff; animation: pulse 1.4s infinite; vertical-align: 1px; }
+.s-badge.on-air::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 10px; border-radius: 50%; background: #fff; vertical-align: 1px; }
 .s-match { color: #c5c8dc; font-size: 22px; }
 .s-match b { color: var(--text); font-family: var(--title); letter-spacing: 0.04em; }
 .s-phase {
@@ -277,7 +277,6 @@
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #fffbe8, #f1dfa6 60%, #c9b47a);
   box-shadow: 0 0 80px rgba(255, 240, 190, 0.45), 0 0 200px rgba(140, 160, 255, 0.3);
-  animation: float 6s ease-in-out infinite;
 }
 
 /* Bottom ticker */
@@ -302,7 +301,10 @@
 @keyframes zoom { 0% { transform: scale(0.85); } 100% { transform: scale(1.04); } }
 @keyframes zoom-in { from { transform: scale(0.7); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes rise { from { transform: translate(var(--x, 0), calc(var(--y, 0px) + 24px)); opacity: 0; } to { transform: translate(var(--x, 0), var(--y, 0px)); opacity: 1; } }
-@keyframes float { 50% { transform: translateY(-14px); } }
+
+/* No endless animation on the stream: the VPS draws it without a GPU, and a moving element
+   makes the browser redraw the whole scene 60 times a second. The page only redraws on change. */
+.stream .bubble.typing { animation: none; }
 
 .stream .bubble { border-width: 4px; }
 .stream .bubble-who { font-size: 17px; }
