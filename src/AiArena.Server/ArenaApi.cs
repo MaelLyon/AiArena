@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using AiArena.Core.Games;
+using AiArena.Core.Matches;
 using AiArena.Orchestration;
 using AiArena.Orchestration.Broadcast;
 using AiArena.Orchestration.Persistence;
@@ -62,7 +63,8 @@ public sealed record AdminStatus(
     OnAirMatch? OnAir, PlayingMatch? Playing, IReadOnlyList<QueuedMatch> Queue, IReadOnlyList<StoppedMatch> Stopped,
     IReadOnlyList<FailedMatch> Failed);
 
-public sealed record StatsResponse(IReadOnlyList<ModelStats> Models, IReadOnlyList<ModelRoleStats> Roles);
+/// <param name="Behavior">Behaviour indicators computed from the transcripts, by model, and by model and role for the decisions' own.</param>
+public sealed record StatsResponse(IReadOnlyList<ModelStats> Models, IReadOnlyList<ModelRoleStats> Roles, IReadOnlyList<BehaviorStats> Behavior);
 
 /// <summary>Read-only API for spectators.</summary>
 public static class ArenaApi
@@ -107,7 +109,8 @@ public static class ArenaApi
         {
             DateTime? since = days is > 0 ? time.GetUtcNow().UtcDateTime.AddDays(-days.Value) : null;
             var filter = new StatsFilter(ranked, null, Empty(model), Empty(language), Empty(memory), Empty(personality), since);
-            return new StatsResponse(await store.ModelStatsAsync(filter, ct), await store.ModelRoleStatsAsync(filter, ct));
+            return new StatsResponse(await store.ModelStatsAsync(filter, ct), await store.ModelRoleStatsAsync(filter, ct),
+                await store.BehaviorStatsAsync(filter, DecisionMetrics.Keys, ct));
         });
     }
 

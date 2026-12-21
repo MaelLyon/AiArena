@@ -56,7 +56,8 @@ public sealed class ArenaOrchestrator(
     ArenaMetrics? metrics = null,
     RosterService? roster = null,
     BudgetLimitsService? limits = null,
-    IModelProbe? probe = null) : BackgroundService
+    IModelProbe? probe = null,
+    GameModuleCatalog? games = null) : BackgroundService
 {
     private readonly ulong _scheduleSeed = settings.Seed ?? (ulong)Random.Shared.NextInt64();
 
@@ -130,6 +131,7 @@ public sealed class ArenaOrchestrator(
             await limits.LoadAsync(stoppingToken);
         logger.LogInformation("Arena started: {Game}, {Mode}, schedule seed {Seed}.", settings.GameType,
             settings.IsOnDemand ? "matches on demand" : "continuous matches", _scheduleSeed);
+        await BackfillBehaviorAsync(stoppingToken);
 
         var finished = 0;
         while (!stoppingToken.IsCancellationRequested)
@@ -340,6 +342,30 @@ public sealed class ArenaOrchestrator(
         }
     }
 
+    /// <summary>Behaviour indicators of a finished match, computed by code: the decisions' and the game's own.</summary>
+    private IReadOnlyList<SeatMetric> Behavior(MatchRecord record) =>
+        BehaviorMetrics.Of(record, games?.Find(record.Configuration.GameType));
+
+    /// <summary>Gives the matches played before the behaviour indicators existed theirs. Never stops the arena.</summary>
+    public async Task BackfillBehaviorAsync(CancellationToken ct)
+    {
+        try
+        {
+            int filled;
+            do
+            {
+                filled = await store.BackfillBehaviorAsync(Behavior, 200, ct);
+                if (filled > 0)
+                    logger.LogInformation("Behaviour indicators computed for {Count} earlier matches.", filled);
+            }
+            while (filled == 200);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Behaviour indicators of earlier matches could not be computed.");
+        }
+    }
+
     private async Task<CycleOutcome> PlayAsync(MatchEntity match, bool resumed, CancellationToken ct)
     {
         var plan = MatchStore.PlanOf(match);
@@ -400,7 +426,7 @@ public sealed class ArenaOrchestrator(
             if (!verified)
                 logger.LogError("Match #{Number} does not replay identically.", match.Number);
 
-            await store.CompleteAsync(match.Id, record.Result, outcomes, verified, Now, CancellationToken.None);
+            await store.CompleteAsync(match.Id, record.Result, outcomes, verified, Now, CancellationToken.None, Behavior(record));
             if (metrics is not null)
             {
                 metrics.MatchFinished("completed", record.EndedAt - record.StartedAt);

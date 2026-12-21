@@ -17,6 +17,7 @@ export const werewolf: GameModule<GameView> = {
   outcomeLabel,
   reasonLabel,
   roleLabel,
+  behaviorLabel: (key) => tw().behavior[key],
   outcomeIcon: (outcome) => (outcome === "Village" ? pixelIcon("win-village") : outcome === "Werewolves" ? pixelIcon("win-wolves") : undefined),
   roleArt: rolePortrait,
   chapters: (items) =>

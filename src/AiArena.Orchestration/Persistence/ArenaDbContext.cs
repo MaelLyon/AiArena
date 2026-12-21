@@ -87,6 +87,12 @@ public sealed class SeatEntity
     public decimal CostUsd { get; set; }
     public int Calls { get; set; }
     public int Fallbacks { get; set; }
+
+    /// <summary>
+    /// Behaviour indicators of this seat as JSON, key -> { value, opportunities }, computed by
+    /// code when the match ends (BehaviorMetrics). Null until computed.
+    /// </summary>
+    public string? BehaviorJson { get; set; }
 }
 
 public sealed class ActionEntity

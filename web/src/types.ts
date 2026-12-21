@@ -121,7 +121,20 @@ export interface ModelRoleStats {
   winRate: number;
 }
 
+/** One behaviour indicator, pooled: rate = value / opportunities (a share, or an average for tokens and ms). */
+export interface BehaviorStats {
+  model: string;
+  /** Null: every role. */
+  role?: string | null;
+  key: string;
+  value: number;
+  opportunities: number;
+  games: number;
+  rate: number;
+}
+
 export interface StatsResponse {
   models: ModelStats[];
+  behavior: BehaviorStats[];
   roles: ModelRoleStats[];
 }

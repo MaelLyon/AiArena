@@ -1,4 +1,5 @@
 using AiArena.Core.Agents.Llm;
+using AiArena.Core.Matches;
 
 namespace AiArena.Core.Games;
 
@@ -42,6 +43,14 @@ public interface IGameModule
     /// Default: every event keeps its time.
     /// </summary>
     TimeSpan? ReadingTime(GameEvent gameEvent) => null;
+
+    /// <summary>
+    /// The game's own behaviour indicators for a finished match, computed by code from its
+    /// record (no model call). Only occasions a seat actually had are returned; the indicators
+    /// every game shares (invalid answers, tokens, latency) come from <see cref="DecisionMetrics"/>.
+    /// Default: none.
+    /// </summary>
+    IReadOnlyList<SeatMetric> Behavior(MatchRecord record) => [];
 }
 
 /// <summary>The games the arena can play, looked up by game type.</summary>
