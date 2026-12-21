@@ -1,4 +1,6 @@
+using AiArena.Core.Agents;
 using AiArena.Core.Agents.Llm;
+using AiArena.Core.Evals;
 using AiArena.Core.Games;
 using AiArena.Core.Matches;
 
@@ -54,4 +56,7 @@ public sealed class WerewolfModule : IGameModule
     public IReadOnlyList<SeatMetric> Behavior(MatchRecord record) => WerewolfBehavior.Compute(record);
 
     public int BehaviorVersion => WerewolfBehavior.Version;
+
+    /// <summary>The day vote's clear cases: the Seer facing what she saw, a werewolf facing a fellow werewolf.</summary>
+    public ScenarioExpectation? SuggestExpectation(DecisionContext context) => WerewolfScenarios.Suggest(context);
 }

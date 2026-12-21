@@ -402,3 +402,6 @@ a.match-line:hover { text-decoration: none; border-color: rgba(244, 193, 101, 0.
 .focus-decision { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--panel-2); }
 .focus-decision q { margin-left: 6px; font-style: italic; }
 .focus-decision p { margin: 6px 0 0; white-space: pre-wrap; }
+.scenario-btn { margin-top: 4px; padding: 2px 8px; border-radius: 99px; border: 1px dashed var(--accent); background: transparent; color: var(--accent); font: inherit; font-size: 0.75rem; cursor: pointer; }
+.scenario-btn:hover:not(:disabled) { background: rgba(244, 193, 101, 0.12); }
+.focus-decision .scenario-btn { margin-left: 8px; }

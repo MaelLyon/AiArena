@@ -141,6 +141,9 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
     public DbSet<ActionEntity> Actions => Set<ActionEntity>();
     public DbSet<EventEntity> Events => Set<EventEntity>();
     public DbSet<SettingEntity> Settings => Set<SettingEntity>();
+    public DbSet<ScenarioEntity> Scenarios => Set<ScenarioEntity>();
+    public DbSet<EvalRunEntity> EvalRuns => Set<EvalRunEntity>();
+    public DbSet<EvalTrialEntity> EvalTrials => Set<EvalTrialEntity>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -177,6 +180,43 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
             action.HasKey(a => new { a.MatchId, a.Index });
             action.HasOne<MatchEntity>().WithMany().HasForeignKey(a => a.MatchId).OnDelete(DeleteBehavior.Cascade);
             action.Property(a => a.Kind).HasMaxLength(32);
+        });
+
+        model.Entity<ScenarioEntity>(scenario =>
+        {
+            scenario.HasKey(s => s.Id);
+            scenario.HasIndex(s => s.Number).IsUnique();
+            scenario.HasIndex(s => new { s.SourceMatchId, s.SourceAction });
+            scenario.Property(s => s.Status).HasConversion<string>().HasMaxLength(16);
+            scenario.Property(s => s.GameType).HasMaxLength(32);
+            scenario.Property(s => s.Title).HasMaxLength(200);
+            scenario.Property(s => s.ExpectedBy).HasMaxLength(16);
+            scenario.Property(s => s.Language).HasMaxLength(16);
+            scenario.Property(s => s.Memory).HasMaxLength(32);
+            scenario.Property(s => s.SourceModel).HasMaxLength(128);
+            scenario.Property(s => s.SourceIndicator).HasMaxLength(64);
+            scenario.Property(s => s.Notes).HasMaxLength(2000);
+        });
+
+        model.Entity<EvalRunEntity>(run =>
+        {
+            run.HasKey(r => r.Id);
+            run.HasIndex(r => r.Number).IsUnique();
+            run.HasIndex(r => r.StartedAt);
+            run.Property(r => r.Status).HasConversion<string>().HasMaxLength(16);
+            run.Property(r => r.Trigger).HasMaxLength(16);
+            run.Property(r => r.CostUsd).HasPrecision(18, 8);
+            run.Property(r => r.MaxCostUsd).HasPrecision(18, 8);
+        });
+
+        model.Entity<EvalTrialEntity>(trial =>
+        {
+            trial.HasKey(t => new { t.RunId, t.Index });
+            trial.HasOne<EvalRunEntity>().WithMany().HasForeignKey(t => t.RunId).OnDelete(DeleteBehavior.Cascade);
+            trial.HasIndex(t => t.ScenarioId);
+            trial.Property(t => t.Model).HasMaxLength(128);
+            trial.Property(t => t.Reason).HasMaxLength(500);
+            trial.Property(t => t.CostUsd).HasPrecision(18, 8);
         });
 
         model.Entity<EventEntity>(e =>

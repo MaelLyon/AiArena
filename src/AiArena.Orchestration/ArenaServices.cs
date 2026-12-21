@@ -39,8 +39,13 @@ public static class ArenaServices
         services.AddSingleton(sp => new ModelLister(sp.GetRequiredService<HttpClient>(), pricing));
         services.AddSingleton<ArenaMetrics>();
         services.AddSingleton<ArenaOrchestrator>();
+        services.AddSingleton<Evals.EvalService>();
+        services.AddSingleton<Evals.EvalScheduler>();
         if (hostOrchestrator)
+        {
             services.AddHostedService(sp => sp.GetRequiredService<ArenaOrchestrator>());
+            services.AddHostedService(sp => sp.GetRequiredService<Evals.EvalScheduler>());
+        }
         return services;
     }
 

@@ -50,7 +50,7 @@ Rappels de l'article :
    loup qui vote contre un loup ; Voyante qui a vu un loup mais vote pour quelqu'un d'autre ;
    docteur qui ne se protège jamais ou toujours la même personne ; loup qui se dénonce en public ;
    taux de réponses invalides ; tokens et latence par décision.
-2. **Batterie de scénarios figés** : rejouer le début d'une vraie partie jusqu'à une décision,
+2. ✅ **Batterie de scénarios figés** (voir « Point 2 : fait » plus bas) : rejouer le début d'une vraie partie jusqu'à une décision,
    demander au modèle ce qu'il ferait, vérifier par code. 20 à 50 cas tirés de vrais ratés, avec des
    cas où il ne faut *pas* accuser. À lancer avant chaque changement de `WerewolfPrompter`.
 3. **Statistiques honnêtes** : intervalle de confiance et nombre de parties dans le classement ;
@@ -78,7 +78,7 @@ Rappels de l'article :
 ## Avancement
 
 - [x] Point 1 : notes de comportement depuis les transcriptions
-- [ ] Point 2 : scénarios figés
+- [x] Point 2 : scénarios figés (réponses attendues fixées par l'admin ; juge IA plus tard)
 - [ ] Point 3 : statistiques honnêtes
 - [ ] Point 4 : régularité (pass^k)
 - [ ] Point 5 : juge IA
@@ -209,3 +209,74 @@ recalculés au premier démarrage et reçoivent leurs références.
 - Le recalcul par version suppose qu'on pense à augmenter le numéro : un oubli laisse les anciennes
   parties avec l'ancienne définition, sans rien casser.
 
+## Point 2 : fait
+
+Une **décision réelle**, figée, est reposée aux modèles et notée par le code.
+
+### Ce qui est figé : la situation, pas les coups
+
+Un scénario stocke le `DecisionContext` exact que le joueur avait reçu : sa place, la configuration,
+la demande (choix et cibles permises), son état privé (rôle, visions…) et les événements qu'il
+voyait. `ScenarioCapture` le reconstruit en rejouant la partie jusqu'au début du lot de décisions
+simultanées qui contient la décision choisie (un test vérifie que c'est bien le contexte que
+l'agent avait reçu). Le prompt est réécrit à chaque essai par le prompteur actuel : un scénario
+survit aux changements de règles du moteur et mesure les changements de `WerewolfPrompter`.
+
+### Cycle de vie
+
+1. **Création** : bouton « + scénario » (visible seulement par l'admin connecté dans l'onglet) sur
+   la page des décisions d'un indicateur (« Façon de jouer ») ou dans le bandeau d'un replay
+   ouvert à une décision. La même décision donne toujours le même scénario.
+2. **Suggestion** : le jeu propose une réponse attendue quand ses règles la rendent évidente
+   (`IGameModule.SuggestExpectation`). Pour le Loup-garou (`WerewolfScenarios`), au vote du jour :
+   Voyante qui connaît un loup vivant → voter contre un loup ; Voyante sans loup connu → ne pas
+   voter contre un innocent vu ; loup → ne pas voter contre un autre loup. Sinon rien.
+3. **Supervision** (Admin → Évaluations) : la liste, filtrable par état (à vérifier, validé,
+   écarté). L'éditeur montre ce que sait le joueur, le coup joué dans la partie, le prompt exact,
+   et fixe la réponse attendue : choix permis, joueurs attendus ✓ ou refusés ✕, et une règle sur
+   le texte (doit contenir l'un de / ne doit pas contenir), **désactivée par défaut**. Une réponse
+   modifiée devient « fixée par l'admin ». Seul un scénario validé (avec une réponse non vide) est joué.
+4. **Exécution** : chaque scénario validé est posé k fois à chaque modèle, avec la personnalité
+   neutre, la langue et la mémoire de la partie d'origine. Les modèles répondent au même scénario
+   en parallèle ; l'ordre est « essai par essai » sur toute la batterie, pour qu'une exécution
+   coupée par son plafond couvre tous les scénarios et tous les modèles. Une réponse invalide est
+   redemandée avec l'erreur, comme en partie (`MaxAttempts`, `DecisionTimeoutSeconds`).
+5. **Notation** (`ScenarioGrader`, sans IA) : choix, cible attendue, cible refusée, puis texte
+   (insensible à la casse et aux accents). Chaque essai garde la réponse, la pensée, la raison de
+   l'échec, les tentatives, le coût, les tokens et la durée.
+
+### Coût et déclenchement
+
+- Une exécution à la fois, lancée à la main (modèles, k et plafond, sinon les réglages) ou chaque
+  semaine (jour et heure UTC, rattrapée dans les 24 h si l'arène était arrêtée, jamais deux fois
+  pour le même créneau).
+- Elle ne démarre que si le budget du jour et du mois couvre son plafond, s'arrête à son plafond ou
+  quand le budget est épuisé, et peut être arrêtée depuis l'admin. Son coût compte dans le budget
+  de l'arène. Une exécution interrompue par un redémarrage est marquée « échouée ».
+- Réglages par défaut : k = 3, plafond 1 $, pas d'hebdomadaire, modèles = ceux actifs du roster
+  (hors « random »).
+
+### Résultats
+
+Par exécution et par modèle : essais réussis / total, scénarios réussis **à chaque essai** et
+**au moins une fois**. Un tableau scénario × modèle mène aux réponses de chaque essai. La liste
+des scénarios rappelle le résultat de la dernière exécution qui les a posés.
+
+### Où c'est fait
+
+- `src/AiArena.Core/Evals/Scenario.cs` : `ScenarioCapture`, `ScenarioExpectation`, `TextRule`,
+  `ScenarioGrader`, `ScenarioTrial`.
+- `src/AiArena.Games.Werewolf/WerewolfScenarios.cs` : les suggestions du Loup-garou.
+- `src/AiArena.Orchestration/Evals/EvalService.cs` (scénarios, exécutions, réglages) et
+  `EvalScheduler.cs` (passage hebdomadaire) ; tables `Scenarios`, `EvalRuns`, `EvalTrials`
+  (migration `EvalScenarios`).
+- API : `/api/admin/scenarios…` et `/api/admin/evals…` ; page `web/src/pages/AdminEvals.tsx`.
+- Tests (agents factices, aucun appel payant) : `tests/AiArena.Games.Tests/ScenarioTests.cs`,
+  `tests/AiArena.Core.Tests/ScenarioGraderTests.cs`, `tests/AiArena.Orchestration.Tests/EvalServiceTests.cs`.
+
+### Limites connues et suite
+
+- Les réponses attendues sont fixées par l'admin ; le juge IA (proposer une réponse, juger le
+  texte, analyser le style) viendra ensuite, toujours sous supervision.
+- Les suggestions automatiques ne couvrent que le vote du jour.
+- Les taux sont bruts : intervalles de confiance et seuils viendront avec le point 3.

@@ -5,6 +5,7 @@ import { formatClock } from "../arena";
 import { gameModule, type GameModule } from "../games";
 import { t, useLang } from "../i18n";
 import type { MatchTimeline } from "../types";
+import { NewScenarioButton } from "./AdminEvals";
 
 /** Silences longer than this are skipped, as on the channel. */
 const MaxGapMs = 6000;
@@ -111,6 +112,7 @@ function Player({ timeline, game, action }: { timeline: MatchTimeline; game: Gam
           {target.decision.target != null && <> → {timeline.seats[target.decision.target]?.name}</>}
           {target.decision.text && <q>{target.decision.text}</q>}
           {target.decision.thought && <p className="muted">{target.decision.thought}</p>}
+          <NewScenarioButton matchId={timeline.matchId} action={target.decision.index} />
         </div>
       )}
 

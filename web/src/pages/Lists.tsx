@@ -3,6 +3,7 @@ import { api, useResource } from "../api";
 import { MatchLine, ModelChip } from "../components/Common";
 import { anyBehaviorLabel, anyRoleLabel } from "../games";
 import { t, useLang } from "../i18n";
+import { NewScenarioButton } from "./AdminEvals";
 import type { BehaviorStats } from "../types";
 
 export function Replays() {
@@ -292,6 +293,9 @@ export function BehaviorCasesPage({ indicator, query }: { indicator: string; que
                   <a href={`#/replay/${x.matchId}?action=${x.action}`} title={c.open}>
                     {t().match(x.number)}
                   </a>
+                  <div>
+                    <NewScenarioButton matchId={x.matchId} action={x.action} indicator={indicator} />
+                  </div>
                 </td>
                 <td>{x.round ?? "–"}</td>
                 <td>
