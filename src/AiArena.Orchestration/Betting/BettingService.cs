@@ -162,6 +162,16 @@ public sealed class BettingService(
                 settings.VideoDelay, _recent.AsEnumerable().Reverse().ToList(), Blank(settings.Unavailable), settings.SideBetsShare);
     }
 
+    /// <summary>The bet open on the platform now, if any.</summary>
+    public BetRecord? Current
+    {
+        get
+        {
+            lock (_lock)
+                return _open is { } open ? _recent.FirstOrDefault(r => r.Id == open.RecordId) : null;
+        }
+    }
+
     /// <summary>Done once every step deferred so far has run.</summary>
     public Task Idle
     {

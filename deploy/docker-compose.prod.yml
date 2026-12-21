@@ -98,6 +98,8 @@ services:
       # The stream's title follows the match on air; TWITCH_TITLE may set it with {match}, {models}, {replay}.
       Twitch__AutoTitle: ${TWITCH_AUTO_TITLE:-true}
       Twitch__Title: ${TWITCH_TITLE:-}
+      # The channel answers !pari, !classement, !moi, !partie and !arena in the chat.
+      Twitch__ChatCommands: ${TWITCH_CHAT_COMMANDS:-true}
 
   app-uat:
     <<: *app

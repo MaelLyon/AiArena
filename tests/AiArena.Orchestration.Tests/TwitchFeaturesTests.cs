@@ -2,6 +2,9 @@ using AiArena.Core.Games;
 using AiArena.Orchestration.Betting;
 using AiArena.Orchestration.Broadcast;
 using AiArena.Orchestration.Twitch;
+using AiArena.Games;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
 
 namespace AiArena.Orchestration.Tests;
 
@@ -45,5 +48,58 @@ public class TwitchFeaturesTests
         var crowded = StreamTitle.Compose(null, Match(false, Enumerable.Range(0, 30).Select(i => $"p:model-with-a-long-name-{i}").ToArray()), "fr");
         Assert.InRange(crowded.Length, 1, StreamTitle.MaxLength);
         Assert.EndsWith("Pariez vos points !", crowded);
+    }
+
+    private static (ChatCommands Chat, BettingService Betting, BettorBoard Board, FakeTimeProvider Clock) Chat(TestArena arena, FakeBettingPlatform platform)
+    {
+        var clock = new FakeTimeProvider();
+        var twitch = new TwitchSettings { ClientId = "id", ClientSecret = "s", RedirectUri = "https://arena.test/twitch/callback", ChatCommands = true };
+        var connection = new TwitchConnection(twitch, arena.Contexts, arena.Store, new HttpClient(), clock);
+        var api = new TwitchApi(new HttpClient(), twitch, connection, clock, NullLogger<TwitchApi>.Instance);
+        var board = new BettorBoard(arena.Contexts, arena.Store);
+        var betting = new BettingService(GameCatalog.Modules, platform, new BettingSettings { Enabled = true, VideoDelay = TimeSpan.Zero },
+            clock, NullLogger<BettingService>.Instance);
+        var arenaSettings = TestArena.Defaults();
+        arenaSettings.Languages = ["fr"];
+        return (new ChatCommands(api, twitch, arenaSettings, betting, board, new ChannelState(), clock, NullLogger<ChatCommands>.Instance),
+            betting, board, clock);
+    }
+
+    [Fact]
+    public async Task The_chat_learns_the_open_prediction_and_where_to_bet()
+    {
+        using var arena = new TestArena();
+        var (chat, betting, _, clock) = Chat(arena, new FakeBettingPlatform());
+        var alice = new Chatter("1", "alice", "Alice");
+
+        Assert.StartsWith("Pas de prédiction ouverte", await chat.AnswerAsync("!pari", alice));
+        await betting.OnAirAsync(Match(), default);
+        // Answered once in a while only.
+        Assert.Null(await chat.AnswerAsync("!pari", alice));
+        clock.Advance(TimeSpan.FromSeconds(21));
+        Assert.Equal("Prédiction en cours : « Qui va gagner la partie ? » (Le village / Les loups-garous). Misez vos points de chaîne dans la prédiction en haut du chat !",
+            await chat.AnswerAsync("!pari", alice));
+        Assert.Null(await chat.AnswerAsync("bonjour", alice));
+        Assert.Null(await chat.AnswerAsync("!inconnue", alice));
+        Assert.Contains("https://arena.test", await chat.AnswerAsync("!arena", alice));
+        Assert.StartsWith("Aucune partie à l'antenne", await chat.AnswerAsync("!partie", alice));
+    }
+
+    [Fact]
+    public async Task The_chat_gives_the_leaderboard_and_each_spectators_own_line()
+    {
+        using var arena = new TestArena();
+        var (chat, _, board, _) = Chat(arena, new FakeBettingPlatform());
+        await board.SaveAsync("p1", 3, "Village", [
+            new("1", "alice", "Alice", "Village", 1000, 3000),
+            new("2", "bob", "Bob", "Werewolves", 500, 0),
+            new("3", "carl", "Carl", "Village", 100, 300),
+        ], DateTime.UtcNow);
+
+        Assert.Equal("Meilleurs parieurs : 1. Alice +2\u202f000 · 2. Carl +200 · 3. Bob -500 · Classement complet : https://arena.test/#/bettors",
+            await chat.AnswerAsync("!classement", new Chatter("9", "x", "X")));
+        Assert.Equal("@Carl 1 pari(s), 1 gagné(s), +200 pts · 2e au classement", await chat.AnswerAsync("!moi", new Chatter("3", "carl", "Carl")));
+        Assert.StartsWith("@Bob 1 pari(s), 0 gagné(s), -500 pts · 3e", await chat.AnswerAsync("!moi", new Chatter("2", "bob", "Bob")));
+        Assert.StartsWith("@Zoé pas encore au classement", await chat.AnswerAsync("!moi", new Chatter("7", "zoe", "Zoé")));
     }
 }

@@ -72,6 +72,10 @@ public static class ArenaServices
         services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Betting.BettingService>());
         services.AddSingleton<Twitch.StreamTitle>();
         services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Twitch.StreamTitle>());
+        services.AddSingleton<Twitch.ChatCommands>();
+        services.AddSingleton<Twitch.ITwitchEventHandler>(sp => sp.GetRequiredService<Twitch.ChatCommands>());
+        services.AddSingleton<Twitch.TwitchEventSub>();
+        services.AddHostedService(sp => sp.GetRequiredService<Twitch.TwitchEventSub>());
         return services;
     }
 

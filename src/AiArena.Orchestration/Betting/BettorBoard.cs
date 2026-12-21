@@ -93,6 +93,23 @@ public sealed class BettorBoard(IDbContextFactory<ArenaDbContext> contexts, Matc
         return new BettorsResponse(bettors, predictions, rows.Sum(r => r.Used));
     }
 
+    /// <summary>One spectator's line and rank by net gain, or null when Twitch never named them.</summary>
+    public async Task<(BettorStats Stats, int Rank)?> StatsOfAsync(string userId, CancellationToken ct = default)
+    {
+        await store.EnsureCreatedAsync(ct);
+        await using var db = await contexts.CreateDbContextAsync(ct);
+        var mine = await db.BettorResults.AsNoTracking().Where(r => r.UserId == userId).OrderBy(r => r.SettledAt).ToListAsync(ct);
+        if (mine.Count == 0)
+            return null;
+        var used = mine.Sum(r => r.PointsUsed);
+        var won = mine.Sum(r => r.PointsWon);
+        var net = won - used;
+        var ahead = await db.BettorResults.AsNoTracking().GroupBy(r => r.UserId)
+            .Select(g => g.Sum(r => r.PointsWon) - g.Sum(r => r.PointsUsed)).CountAsync(n => n > net, ct);
+        var last = mine[^1];
+        return (new BettorStats(last.Login, last.Name, mine.Count, mine.Count(r => r.Won), used, won, net), ahead + 1);
+    }
+
     /// <summary>The latest winning bets, biggest first within a settled bet.</summary>
     public async Task<IReadOnlyList<RecentWin>> RecentWinsAsync(int limit, CancellationToken ct = default)
     {

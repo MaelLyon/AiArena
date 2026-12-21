@@ -30,6 +30,9 @@ public sealed class TwitchSettings
     /// </summary>
     public string? Title { get; set; }
 
+    /// <summary>The channel answers chat commands (!pari, !classement, !moi...): rights user:read:chat and user:write:chat.</summary>
+    public bool ChatCommands { get; set; }
+
     /// <summary>The public site, for links given in the chat: from RedirectUri when not set.</summary>
     public string? SiteUrl { get; set; }
 
