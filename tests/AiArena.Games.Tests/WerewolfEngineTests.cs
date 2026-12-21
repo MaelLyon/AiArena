@@ -69,6 +69,18 @@ public class WerewolfEngineTests
     }
 
     [Fact]
+    public void A_night_is_told_seer_then_doctor_then_wolves()
+    {
+        var engine = Create(8, 1, NoDiscussion);
+        DriveActions(engine, r => r.Kind == WerewolfDecisions.WolfChat ? Ready(r) : null,
+            until: () => Has(engine, WerewolfEvents.DayStarted));
+
+        var order = engine.Events.Where(e => e.Type is WerewolfEvents.SeerResult or WerewolfEvents.DoctorProtected
+            or WerewolfEvents.WolfVote or WerewolfEvents.WolvesChoseVictim).Select(e => e.Type).Distinct().ToList();
+        Assert.Equal([WerewolfEvents.SeerResult, WerewolfEvents.DoctorProtected, WerewolfEvents.WolfVote, WerewolfEvents.WolvesChoseVictim], order);
+    }
+
+    [Fact]
     public void Rejects_invalid_actions()
     {
         var engine = Create(5, 1, NoDiscussion);

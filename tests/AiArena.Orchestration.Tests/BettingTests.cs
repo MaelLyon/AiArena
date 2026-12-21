@@ -101,6 +101,23 @@ public class BettingTests
     }
 
     [Fact]
+    public async Task The_video_delay_set_by_the_administration_survives_a_restart()
+    {
+        using var arena = new TestArena();
+        BettingService Make() => new(GameCatalog.Modules, new FakeBettingPlatform(), new BettingSettings(), TimeProvider.System,
+            NullLogger<BettingService>.Instance, arena.Contexts, arena.Store);
+
+        await Make().SetVideoDelayAsync(TimeSpan.FromSeconds(42));
+        var restarted = Make();
+        Assert.Equal(TimeSpan.FromSeconds(30), restarted.Status().VideoDelay);
+        await restarted.LoadAsync();
+
+        Assert.Equal(TimeSpan.FromSeconds(42), restarted.Status().VideoDelay);
+        await restarted.SetVideoDelayAsync(TimeSpan.FromHours(1));
+        Assert.Equal(BettingSettings.MaxVideoDelay, restarted.Status().VideoDelay);
+    }
+
+    [Fact]
     public async Task A_new_match_opens_a_bet_on_the_terms_of_its_game_and_pays_the_winner()
     {
         var platform = new FakeBettingPlatform();

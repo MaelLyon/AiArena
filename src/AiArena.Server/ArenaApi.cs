@@ -54,6 +54,9 @@ public sealed record ResumeRequest(decimal MaxCostUsd);
 /// <summary>The address of Twitch's return page, pasted by the administrator.</summary>
 public sealed record TwitchReturn(string? Url);
 
+/// <summary>The Twitch video delay of the bets, in seconds.</summary>
+public sealed record BetDelayRequest(int Seconds);
+
 public sealed record AdminStatus(
     string StartMode, int Pending, int MaxPending, bool CanAfford, BudgetStatus Budget,
     OnAirMatch? OnAir, PlayingMatch? Playing, IReadOnlyList<QueuedMatch> Queue, IReadOnlyList<StoppedMatch> Stopped,
@@ -235,6 +238,15 @@ public static class ArenaApi
 
         // Bets of the channel: settings and the last bets, never the platform's credentials.
         admin.MapGet("/betting", (AiArena.Orchestration.Betting.BettingService betting) => betting.Status());
+
+        // How far the Twitch video runs behind the site: bets open and settle that much later.
+        admin.MapPost("/betting/delay", async (BetDelayRequest request, AiArena.Orchestration.Betting.BettingService betting, CancellationToken ct) =>
+        {
+            if (request.Seconds is not (>= 0 and <= 120))
+                return Results.BadRequest(new { message = "Délai entre 0 et 120 secondes." });
+            await betting.SetVideoDelayAsync(TimeSpan.FromSeconds(request.Seconds), ct);
+            return Results.Ok(betting.Status());
+        });
 
         admin.MapGet("/twitch", (AiArena.Orchestration.Betting.TwitchConnection twitch) => twitch.Status);
 

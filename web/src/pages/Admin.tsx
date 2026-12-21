@@ -320,7 +320,7 @@ function RosterEditor({ token }: { token: string }) {
       const roster = await saveRoster(token, entries);
       setView(roster);
       setEntries(roster.entries);
-      setNote("Enregistré : s'applique à la prochaine partie planifiée.");
+      setNote("Enregistré : vaut dès la prochaine ouverture ou résolution.planifiée.");
     } catch (e) {
       setNote((e as Error).message);
     } finally {
@@ -827,6 +827,47 @@ function TwitchConnect({ token }: { token: string }) {
   );
 }
 
+/** The Twitch video delay of the bets, changed while the channel runs. */
+function VideoDelay({ token, seconds, onSaved }: { token: string; seconds: number; onSaved: (status: BettingStatus) => void }) {
+  const [value, setValue] = useState(String(seconds));
+  const [error, setError] = useState<string>();
+  const [saved, setSaved] = useState(false);
+  useEffect(() => setValue(String(seconds)), [seconds]);
+  const save = async () => {
+    setError(undefined);
+    setSaved(false);
+    const response = await fetch("/api/admin/betting/delay", {
+      method: "POST",
+      headers: { "X-Admin-Token": token, "Content-Type": "application/json" },
+      body: JSON.stringify({ seconds: Number(value) }),
+    });
+    const body = (await response.json()) as BettingStatus & { message?: string };
+    if (response.ok) {
+      onSaved(body);
+      setSaved(true);
+    } else setError(body.message ?? `${response.status}`);
+  };
+  const changed = value !== String(seconds);
+  return (
+    <div className="adm-row">
+      <div className="adm-row-main">
+        <label className="adm-field">
+          <span>
+            Retard de la vidéo Twitch (s). Prédiction trop tôt : augmenter ; trop tard : baisser. Le lecteur Twitch l'indique dans
+            Paramètres, Avancé, Statistiques vidéo, « Latence au diffuseur ».
+          </span>
+          <input type="number" min={0} max={120} value={value} onChange={(e) => setValue(e.target.value)} />
+        </label>
+        {saved && !changed && <span className="muted">Enregistré : vaut dès la prochaine ouverture ou résolution.</span>}
+        {error && <span className="adm-alert danger">{error}</span>}
+      </div>
+      <button className="adm-btn primary" onClick={save} disabled={!changed || value === ""}>
+        Enregistrer
+      </button>
+    </div>
+  );
+}
+
 function BettingPanel({ token }: { token: string }) {
   const [betting, setBetting] = useState<BettingStatus>();
   useEffect(() => {
@@ -850,13 +891,14 @@ function BettingPanel({ token }: { token: string }) {
             <p className="muted">
               Les spectateurs parient leurs points de chaîne sur le vainqueur pendant {seconds} s, dès qu'une partie passe à l'antenne
               {betting.onReplays ? ", rediffusions comprises" : " (pas sur les rediffusions)"}. La prédiction s'ouvre et se résout {delay} s
-              après le site, quand la vidéo Twitch montre le début et la fin de la partie (TWITCH_VIDEO_DELAY).
+              après le site, quand la vidéo Twitch montre le début et la fin de la partie.
             </p>
           </div>
           <Pill tone={state === "on" ? "good" : state === "paused" ? "warn" : "muted"}>
             {state === "on" ? "actif" : state === "paused" ? "désactivé" : "non configuré"}
           </Pill>
         </header>
+        <VideoDelay token={token} seconds={delay} onSaved={setBetting} />
         {state === "paused" && <p className="adm-alert">Compte connecté : ajouter TWITCH_BETTING=true dans deploy/.env du serveur pour ouvrir les paris.</p>}
         <TwitchConnect token={token} />
       </section>

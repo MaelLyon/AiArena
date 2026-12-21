@@ -1,5 +1,7 @@
 using AiArena.Core.Games;
 using AiArena.Orchestration.Broadcast;
+using AiArena.Orchestration.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace AiArena.Orchestration.Betting;
@@ -22,9 +24,13 @@ public sealed class BettingSettings
     /// opens and is settled this long after the site shows the match start or end, so viewers
     /// see the prediction when the match appears on their video, and its result when the end
     /// screen does. Read it in the Twitch player: Settings, Advanced, Video stats, "Latency to
-    /// broadcaster", plus a few seconds of capture.
+    /// broadcaster", plus a few seconds of capture. Phones lag more than computers: better
+    /// a little late than early, which shows the result before the video does. The
+    /// administration can change it while the channel runs (kept in the database).
     /// </summary>
-    public TimeSpan VideoDelay { get; set; } = TimeSpan.FromSeconds(15);
+    public TimeSpan VideoDelay { get; set; } = TimeSpan.FromSeconds(30);
+
+    public static readonly TimeSpan MaxVideoDelay = TimeSpan.FromMinutes(2);
 }
 
 /// <summary>A bet open on the platform: its id and the platform's id of each answer.</summary>
@@ -68,9 +74,12 @@ public sealed class BettingService(
     IBettingPlatform platform,
     BettingSettings settings,
     TimeProvider time,
-    ILogger<BettingService> logger) : IChannelObserver
+    ILogger<BettingService> logger,
+    IDbContextFactory<ArenaDbContext>? contexts = null,
+    MatchStore? store = null) : IChannelObserver
 {
     private const int RecentCount = 20;
+    private const string DelayKey = "betting-video-delay";
 
     private readonly Lock _lock = new();
     private readonly List<BetRecord> _recent = [];
@@ -98,6 +107,41 @@ public sealed class BettingService(
         }
     }
 
+    /// <summary>Takes the video delay the administration saved, if any.</summary>
+    public async Task LoadAsync(CancellationToken ct = default)
+    {
+        if (contexts is null || store is null)
+            return;
+        await store.EnsureCreatedAsync(ct);
+        await using var db = await contexts.CreateDbContextAsync(ct);
+        if (await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == DelayKey, ct) is { } saved
+            && TimeSpan.TryParse(saved.Value, System.Globalization.CultureInfo.InvariantCulture, out var delay))
+            lock (_lock)
+                settings.VideoDelay = Clamp(delay);
+    }
+
+    /// <summary>Changes the video delay now, for the next steps, and keeps it across restarts.</summary>
+    public async Task SetVideoDelayAsync(TimeSpan delay, CancellationToken ct = default)
+    {
+        delay = Clamp(delay);
+        lock (_lock)
+            settings.VideoDelay = delay;
+        logger.LogInformation("Bet video delay set to {Delay}.", delay);
+        if (contexts is null || store is null)
+            return;
+        await store.EnsureCreatedAsync(ct);
+        await using var db = await contexts.CreateDbContextAsync(ct);
+        var saved = await db.Settings.FirstOrDefaultAsync(s => s.Key == DelayKey, ct);
+        if (saved is null)
+            db.Settings.Add(saved = new SettingEntity { Key = DelayKey });
+        saved.Value = delay.ToString("c", System.Globalization.CultureInfo.InvariantCulture);
+        saved.UpdatedAt = time.GetUtcNow().UtcDateTime;
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static TimeSpan Clamp(TimeSpan delay) =>
+        delay < TimeSpan.Zero ? TimeSpan.Zero : delay > BettingSettings.MaxVideoDelay ? BettingSettings.MaxVideoDelay : delay;
+
     public Task OnAirAsync(MatchOnAir match, CancellationToken ct) => Defer(c => OpenAsync(match, c), ct);
 
     public Task OffAirAsync(MatchOnAir match, string? outcome, CancellationToken ct) => Defer(c => SettleAsync(match, outcome, c), ct);
@@ -108,11 +152,13 @@ public sealed class BettingService(
     /// </summary>
     private Task Defer(Func<CancellationToken, Task> step, CancellationToken ct)
     {
-        var delay = settings.VideoDelay;
-        var due = time.GetUtcNow() + delay;
+        TimeSpan delay;
         Task next;
         lock (_lock)
-            _tail = next = RunAsync(_tail, due, step, ct);
+        {
+            delay = settings.VideoDelay;
+            _tail = next = RunAsync(_tail, time.GetUtcNow() + delay, step, ct);
+        }
         return delay > TimeSpan.Zero ? Task.CompletedTask : next;
     }
 

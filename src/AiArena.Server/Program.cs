@@ -99,6 +99,8 @@ if (hostOrchestrator)
     RosterValidator.Validate(settings, pricing, app.Services.GetRequiredService<ChatModelFactory>());
     // The broadcaster's Twitch grant, saved by "Connect Twitch" in the administration.
     await app.Services.GetRequiredService<AiArena.Orchestration.Betting.TwitchConnection>().LoadAsync();
+    // The video delay of the bets, as last set in the administration.
+    await app.Services.GetRequiredService<AiArena.Orchestration.Betting.BettingService>().LoadAsync();
 }
 
 // Behind the App Service front end: rate limits use the visitor's address. Only the last

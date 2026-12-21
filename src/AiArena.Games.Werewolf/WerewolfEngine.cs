@@ -397,14 +397,11 @@ public sealed class WerewolfEngine : IGameEngine
         _clockMs += NightActionsMs;
         var wolves = AliveWolves();
         var wolfVotes = Submitted(WerewolfActions.Kill);
-        foreach (var vote in wolfVotes)
-            Emit(WerewolfEvents.WolfVote, EventVisibility.Restricted, wolves, actor: vote.Actor, target: vote.Target);
-
         var leaders = Leaders(wolfVotes);
         var victim = leaders.Count == 1 ? leaders[0] : _random.Pick(leaders);
-        Emit(WerewolfEvents.WolvesChoseVictim, EventVisibility.Restricted, wolves, target: victim,
-            data: new() { ["tieBroken"] = (leaders.Count > 1).ToString() });
 
+        // The choices were made together; they are told in the order a game master calls the
+        // roles: the Seer and the Fox look, the Doctor guards, then the werewolves strike.
         foreach (var inspection in Submitted(WerewolfActions.Inspect))
         {
             var target = inspection.Target!.Value;
@@ -412,14 +409,6 @@ public sealed class WerewolfEngine : IGameEngine
             _inspections.Add((target, team));
             Emit(WerewolfEvents.SeerResult, EventVisibility.Restricted, [inspection.Actor], actor: inspection.Actor,
                 target: target, data: new() { ["team"] = team });
-        }
-
-        int? protectedPlayer = null;
-        foreach (var protection in Submitted(WerewolfActions.Protect))
-        {
-            protectedPlayer = protection.Target;
-            Emit(WerewolfEvents.DoctorProtected, EventVisibility.Restricted, [protection.Actor],
-                actor: protection.Actor, target: protection.Target);
         }
 
         foreach (var mark in Submitted(WerewolfActions.Mark))
@@ -434,6 +423,19 @@ public sealed class WerewolfEngine : IGameEngine
             Emit(WerewolfEvents.FoxResult, EventVisibility.Restricted, [sniff.Actor], actor: sniff.Actor, target: sniff.Target,
                 data: new() { ["found"] = found.ToString(), ["players"] = string.Join(',', group) });
         }
+
+        int? protectedPlayer = null;
+        foreach (var protection in Submitted(WerewolfActions.Protect))
+        {
+            protectedPlayer = protection.Target;
+            Emit(WerewolfEvents.DoctorProtected, EventVisibility.Restricted, [protection.Actor],
+                actor: protection.Actor, target: protection.Target);
+        }
+
+        foreach (var vote in wolfVotes)
+            Emit(WerewolfEvents.WolfVote, EventVisibility.Restricted, wolves, actor: vote.Actor, target: vote.Target);
+        Emit(WerewolfEvents.WolvesChoseVictim, EventVisibility.Restricted, wolves, target: victim,
+            data: new() { ["tieBroken"] = (leaders.Count > 1).ToString() });
 
         var witch = AlivePlayers().Where(p => _roles[p] == WerewolfRole.Witch).ToList();
         if (witch.Count == 1 && (_lifePotion || _deathPotion) && !_powersLost)
