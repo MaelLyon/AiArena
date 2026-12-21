@@ -1,6 +1,7 @@
 # Deploys AI Arena to the VPS, like scripts/deploy-vps.ps1: tests, then sends the source code
-# over SSH, builds the Docker image on the VPS and restarts the services. Started by hand
-# (Actions > Deploy to the VPS > Run workflow) or through the API.
+# over SSH, builds the Docker images on the VPS and restarts the services. Started by hand
+# (Actions > Deploy to the VPS > Run workflow) or through the API. The restart waits until no
+# match is on air (the pause between two matches), unless "force" is set.
 #
 # Repository secrets (Settings > Secrets and variables > Actions):
 #   VPS_HOST         user@address of the VPS, e.g. root@203.0.113.10
@@ -13,6 +14,15 @@ name: Deploy to the VPS
 
 on:
   workflow_dispatch:
+    inputs:
+      force:
+        description: Restart now, even in the middle of a match on air
+        type: boolean
+        default: false
+      max_wait_minutes:
+        description: Longest wait for the end of the match on air; past it, nothing is restarted
+        type: number
+        default: 120
 
 # One deployment at a time; a second one waits instead of cutting the first.
 concurrency:
@@ -48,9 +58,11 @@ jobs:
   deploy:
     needs: test
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 180
     env:
       APP_DIR: /opt/ai-arena
+      FORCE: ${{ inputs.force && 'true' || 'false' }}
+      MAX_WAIT_MINUTES: ${{ inputs.max_wait_minutes || 120 }}
       VPS_HOST: ${{ secrets.VPS_HOST }}
     steps:
       - uses: actions/checkout@v4
@@ -109,7 +121,7 @@ jobs:
         run: |
           # Same steps as scripts/deploy-vps.ps1. Old source folders are replaced so that deleted
           # files do not linger; deploy/.env, backups/ and the Docker volumes are not touched.
-          ssh "$VPS_HOST" "APP_DIR='$APP_DIR' bash -s" <<'EOF'
+          ssh "$VPS_HOST" "APP_DIR='$APP_DIR' FORCE='$FORCE' MAX_WAIT_MINUTES='$MAX_WAIT_MINUTES' bash -s" <<'EOF'
           set -euo pipefail
           mkdir -p "$APP_DIR"
           cd "$APP_DIR"
@@ -121,7 +133,28 @@ jobs:
             exit 2
           fi
           chmod 600 deploy/.env
-          docker compose -f deploy/docker-compose.prod.yml up -d --build --remove-orphans
+          # Built while the channel still runs: only the restart below interrupts it.
+          docker compose -f deploy/docker-compose.prod.yml build
+          if [ "$FORCE" != true ]; then
+            # Waits for the pause between two matches (or an idle channel): no match is cut.
+            # A server that does not answer is not on air.
+            # /api/channel starts with the channel's state: {"now":{"status":"Live"|"Intermission"|"Idle",...
+            on_air() {
+              local body; body=$(curl -fsS --max-time 10 http://127.0.0.1:8080/api/channel 2>/dev/null || true)
+              case "$body" in *'"now":{"status":"Live"'*) return 0 ;; *) return 1 ;; esac
+            }
+            deadline=$(( $(date +%s) + MAX_WAIT_MINUTES * 60 )); last=0
+            while on_air; do
+              if [ "$(date +%s)" -ge "$deadline" ]; then
+                echo "A match was still on air after $MAX_WAIT_MINUTES minutes: nothing restarted. Run again, or with force." >&2
+                exit 3
+              fi
+              if [ $(( $(date +%s) - last )) -ge 60 ]; then echo "A match is on air: waiting for its end..."; last=$(date +%s); fi
+              sleep 3
+            done
+            echo "No match on air: restarting."
+          fi
+          docker compose -f deploy/docker-compose.prod.yml up -d --remove-orphans
           docker image prune -f > /dev/null
           for i in $(seq 1 30); do
             if curl -fsS --max-time 10 http://127.0.0.1:8080/health && curl -fsS --max-time 10 http://127.0.0.1:8082/health; then
