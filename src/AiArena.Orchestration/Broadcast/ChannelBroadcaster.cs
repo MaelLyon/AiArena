@@ -165,6 +165,9 @@ public sealed class ChannelBroadcaster(
     /// <summary>Pause after a skipped match: its end screen stays briefly, then the next one airs.</summary>
     public static readonly TimeSpan PauseAfterSkip = TimeSpan.FromSeconds(5);
 
+    /// <summary>Failed reads in a row of a match being played before its broadcast gives up.</summary>
+    private const int MaxReadFailures = 5;
+
     private readonly Lock _skipLock = new();
     // Matches ended normally since the bettors' leaderboard was last shown.
     private int _sinceBettors;
@@ -269,6 +272,7 @@ public sealed class ChannelBroadcaster(
         var clock = 0L;
         var position = 0;
         var nextCheck = time.GetUtcNow() + settings.RerunCheckInterval;
+        var readFailures = 0;
         while (true)
         {
             // A rerun gives way as soon as a new match can air.
@@ -292,7 +296,18 @@ public sealed class ChannelBroadcaster(
                     skipped = true;
                     break;
                 }
-                var latest = await TimelineOfAsync(match.Id, definition, ct);
+                (MatchTimeline Timeline, MatchStatus Status)? latest;
+                try
+                {
+                    latest = await TimelineOfAsync(match.Id, definition, ct);
+                    readFailures = 0;
+                }
+                catch (Exception ex) when (!ct.IsCancellationRequested && ++readFailures < MaxReadFailures)
+                {
+                    // A passing database error (a lock, a lost connection): read again at the next poll.
+                    logger.LogWarning(ex, "Match #{Number} could not be read again; retrying.", match.Number);
+                    continue;
+                }
                 if (latest is null)
                     break;
                 timeline = latest.Value.Timeline;
