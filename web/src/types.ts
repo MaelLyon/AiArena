@@ -85,6 +85,15 @@ export interface BettorStats {
   net: number;
 }
 
+/** A spectator's winning bet. */
+export interface RecentWin {
+  name: string;
+  matchNumber: number;
+  pointsUsed: number;
+  pointsWon: number;
+  settledAt: string;
+}
+
 export interface BettorsResponse {
   bettors: BettorStats[];
   /** Settled predictions with known bettors in the period. */

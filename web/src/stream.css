@@ -322,6 +322,9 @@
 .s-ticker-label { font-weight: 800; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
 .s-ticker-item { color: #c5c8dc; }
 .s-ticker-item b { color: var(--text); }
+/* Latest wins: one at a time, changed every few seconds with a single fade (no scrolling: see below). */
+.s-ticker-wins { margin-left: auto; }
+.s-ticker-win { color: #7fd98c; font-weight: 700; animation: fade 0.5s ease; }
 .s-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: 1px; }
 
 @keyframes cue { 0% { opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }

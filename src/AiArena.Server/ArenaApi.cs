@@ -125,6 +125,10 @@ public static class ArenaApi
             return await board.LeaderboardAsync(since, order, Math.Clamp(limit ?? 50, 1, 200), ct);
         });
 
+        // The latest winning bets, for the stream's ticker.
+        api.MapGet("/bettors/recent", async (AiArena.Orchestration.Betting.BettorBoard board, int? limit, CancellationToken ct) =>
+            await board.RecentWinsAsync(Math.Clamp(limit ?? 10, 1, 50), ct));
+
         // The decisions behind a behaviour indicator, to read them or open the replay right there.
         // occurred: true (the behaviour happened), false (it did not), absent (both).
         api.MapGet("/behavior/{key}", async (string key, MatchStore store, bool? ranked, string? model, string? language, string? memory,

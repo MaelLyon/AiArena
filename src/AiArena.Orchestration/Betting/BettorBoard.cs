@@ -15,6 +15,9 @@ public sealed record BettorStats(string Login, string Name, int Bets, int Wins, 
 /// <param name="Predictions">Settled bets with known bettors, in the period.</param>
 public sealed record BettorsResponse(IReadOnlyList<BettorStats> Bettors, int Predictions, long PointsUsed);
 
+/// <summary>A spectator's winning bet, for the stream's ticker.</summary>
+public sealed record RecentWin(string Name, long MatchNumber, long PointsUsed, long PointsWon, DateTime SettledAt);
+
 public enum BettorSort { Net, Won, Used, Bets, Wins }
 
 /// <summary>
@@ -88,6 +91,16 @@ public sealed class BettorBoard(IDbContextFactory<ArenaDbContext> contexts, Matc
         var bettors = top.Select(r => new BettorStats(names[r.UserId].Login, names[r.UserId].Name, r.Bets, r.Wins, r.Used, r.Won, r.Won - r.Used))
             .ToList();
         return new BettorsResponse(bettors, predictions, rows.Sum(r => r.Used));
+    }
+
+    /// <summary>The latest winning bets, biggest first within a settled bet.</summary>
+    public async Task<IReadOnlyList<RecentWin>> RecentWinsAsync(int limit, CancellationToken ct = default)
+    {
+        await store.EnsureCreatedAsync(ct);
+        await using var db = await contexts.CreateDbContextAsync(ct);
+        return await db.BettorResults.AsNoTracking().Where(r => r.Won && r.PointsWon > r.PointsUsed)
+            .OrderByDescending(r => r.SettledAt).ThenByDescending(r => r.PointsWon).Take(limit)
+            .Select(r => new RecentWin(r.Name, r.MatchNumber, r.PointsUsed, r.PointsWon, r.SettledAt)).ToListAsync(ct);
     }
 
     private static string Cut(string text) => text.Length <= 64 ? text : text[..64];

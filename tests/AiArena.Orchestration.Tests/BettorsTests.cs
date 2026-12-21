@@ -128,6 +128,11 @@ public class BettorsTests
         var used = await board.LeaderboardAsync(null, BettorSort.Used, 1);
         Assert.Equal("bob", Assert.Single(used.Bettors).Login);
         Assert.Empty((await board.LeaderboardAsync(DateTime.UtcNow.AddMinutes(1), BettorSort.Net, 10)).Bettors);
+
+        // The ticker: winning bets only, newest first.
+        var wins = await board.RecentWinsAsync(10);
+        Assert.Equal([("Bob", 7L), ("Alice", 7L)], wins.Select(w => (w.Name, w.MatchNumber)));
+        Assert.Equal(900, wins[0].PointsWon);
     }
 
     [Fact]
