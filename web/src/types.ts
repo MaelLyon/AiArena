@@ -85,6 +85,13 @@ export interface BettorStats {
   net: number;
 }
 
+/** The channel's followers: how many, the goal, the newest. */
+export interface FollowersInfo {
+  total?: number | null;
+  goal: number;
+  recent: { name: string; at: string }[];
+}
+
 /** A clip of the stream at a highlight of a match. */
 export interface ClipInfo {
   id: string;

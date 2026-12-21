@@ -4,7 +4,7 @@ import { modelColor, modelIcon, seatColor, seatLabels, shortModel } from "../are
 import { ModelChip } from "../components/Common";
 import { gameModule, type GameModule } from "../games";
 import type { BaseView } from "../games/types";
-import type { BettorStats, MatchSummary, ModelStats, RecentWin, TimelineSeat } from "../types";
+import type { BettorStats, FollowersInfo, MatchSummary, ModelStats, RecentWin, TimelineSeat } from "../types";
 import { forceLang, t, useLang } from "../i18n";
 import "../stream.css";
 // Broadcast view for Twitch: a fixed 1920x1080 scene, scaled to the window, to capture
@@ -44,6 +44,8 @@ export function useStream(channel: LiveChannel, showHidden: boolean, lang?: stri
   // Read again at each match start and end: a bet is settled when a match ends.
   const bettors = useResource(() => api.bettors({ limit: "8" }), [channel.version], 600000);
   const wins = useResource(() => api.recentWins(10), [channel.version], 300000);
+  // New followers are thanked within a minute.
+  const followers = useResource(api.followers, [], 60000);
   // Applied before the texts below are written.
   forceLang(lang ?? channel.match?.seats[0]?.language ?? channel.result?.seats[0]?.language ?? info.data?.language);
   const current = useLang();
@@ -57,7 +59,7 @@ export function useStream(channel: LiveChannel, showHidden: boolean, lang?: stri
     [channel.match, channel.items, showHidden, current, game],
   );
   const view = useTickingView(folded, channel.status === "Live");
-  return { info, stats, bettors, wins, game, view };
+  return { info, stats, bettors, wins, followers, game, view };
 }
 
 /** How long the end screen stays before the bettors' leaderboard takes the rest of the intermission (20 s by default). */
@@ -84,7 +86,7 @@ export function StreamFrame({ channel, stream, showHidden, scale, vertical = fal
   vertical?: boolean;
   className?: string;
 }) {
-  const { info, stats, bettors, wins, game, view } = stream;
+  const { info, stats, bettors, wins, followers, game, view } = stream;
   const live = channel.status === "Live" && view && game;
   const size = sceneSize(vertical);
   // Some intermissions (Broadcast:BettorsEvery) end on the bettors' leaderboard, when there is one.
@@ -93,7 +95,7 @@ export function StreamFrame({ channel, stream, showHidden, scale, vertical = fal
   const showBettors = useAfter(channel.version, BettorsAfterMs, wantsBettors) && wantsBettors;
   return (
     <div className={`stream ${vertical ? "vertical" : ""} ${className}`} style={{ ...size, transform: `scale(${scale})` }}>
-      <TopBar channel={channel} view={view} game={game} />
+      <TopBar channel={channel} view={view} game={game} followers={followers.data} />
       {live ? (
         <game.StreamScene view={view} showHidden={showHidden} matchId={channel.match?.matchId} vertical={vertical} />
       ) : showBettors ? (
@@ -109,7 +111,7 @@ export function StreamFrame({ channel, stream, showHidden, scale, vertical = fal
       ) : (
         <IdleScreen next={info.data?.upcoming[0]} />
       )}
-      <Ticker upcoming={info.data?.upcoming ?? []} models={stats.data?.models ?? []} wins={wins.data ?? []} />
+      <Ticker upcoming={info.data?.upcoming ?? []} models={stats.data?.models ?? []} wins={wins.data ?? []} followers={followers.data} />
     </div>
   );
 }
@@ -127,7 +129,23 @@ function useScale(vertical: boolean) {
   return scale;
 }
 
-function TopBar({ channel, view, game }: { channel: LiveChannel; view?: BaseView; game?: GameModule }) {
+/** The followers goal, in the top bar: how many of how many, and a bar. */
+function FollowGoal({ followers }: { followers?: FollowersInfo }) {
+  if (followers?.total == null) return null;
+  return (
+    <div className="s-goal" title={t().stream.followGoal}>
+      <span className="s-goal-label">{t().stream.followGoal}</span>
+      <span className="s-goal-bar">
+        <span style={{ width: `${Math.min(100, (100 * followers.total) / Math.max(1, followers.goal))}%` }} />
+      </span>
+      <span>
+        <b>{followers.total}</b>/{followers.goal}
+      </span>
+    </div>
+  );
+}
+
+function TopBar({ channel, view, game, followers }: { channel: LiveChannel; view?: BaseView; game?: GameModule; followers?: FollowersInfo }) {
   const match = channel.match;
   const live = channel.status === "Live";
   return (
@@ -144,6 +162,7 @@ function TopBar({ channel, view, game }: { channel: LiveChannel; view?: BaseView
         </div>
       )}
       <span className="spacer" />
+      <FollowGoal followers={followers} />
       {live && view && game && <game.StreamStatus view={view} />}
     </header>
   );
@@ -253,14 +272,35 @@ function useRotation(count: number, ms: number) {
   return count ? index % count : 0;
 }
 
-function Ticker({ upcoming, models, wins }: { upcoming: MatchSummary[]; models: ModelStats[]; wins: RecentWin[] }) {
-  const top = [...models].filter((m) => m.games > 0).sort((a, b) => b.winRate - a.winRate).slice(0, wins.length ? 3 : 4);
-  const win = wins[useRotation(wins.length, 6000)];
+/** New followers are thanked for this long. */
+const ThankMs = 30 * 60 * 1000;
+
+function Ticker({ upcoming, models, wins, followers }: {
+  upcoming: MatchSummary[];
+  models: ModelStats[];
+  wins: RecentWin[];
+  followers?: FollowersInfo;
+}) {
+  const s = t().stream;
+  // One message at a time: thanks to the newest followers first, then the latest wins.
+  const messages = [
+    ...(followers?.recent ?? [])
+      .filter((f) => Date.now() - Date.parse(f.at) < ThankMs)
+      .map((f) => ({ key: `f-${f.name}-${f.at}`, label: s.thanks, text: s.newFollower(f.name), kind: "follow" })),
+    ...wins.map((w) => ({
+      key: `w-${w.name}-${w.settledAt}`,
+      label: s.recentWins,
+      text: s.recentWin(w.name, (w.pointsWon - w.pointsUsed).toLocaleString(t().locale), w.matchNumber),
+      kind: "win",
+    })),
+  ];
+  const message = messages[useRotation(messages.length, 6000)];
+  const top = [...models].filter((m) => m.games > 0).sort((a, b) => b.winRate - a.winRate).slice(0, message ? 3 : 4);
   return (
     <footer className="s-ticker">
       <div className="s-ticker-block">
         <span className="s-ticker-label">{t().stream.upNext}</span>
-        {upcoming.slice(0, 3).map((m) => (
+        {upcoming.slice(0, message ? 2 : 3).map((m) => (
           <span key={m.id} className="s-ticker-item">
             #{m.number} · {t().players(m.players)} · {[...new Set(m.models)].map(shortModel).join(", ")}
           </span>
@@ -276,15 +316,16 @@ function Ticker({ upcoming, models, wins }: { upcoming: MatchSummary[]; models: 
         ))}
         {top.length === 0 && <span className="s-ticker-item">{t().stream.noRanked}</span>}
       </div>
-      {win && (
+      {message && (
         <div className="s-ticker-block s-ticker-wins">
-          <span className="s-ticker-label">{t().stream.recentWins}</span>
+          <span className="s-ticker-label">{message.label}</span>
           {/* The key replays the fade-in at each step only. */}
-          <span key={`${win.name}-${win.settledAt}`} className="s-ticker-item s-ticker-win">
-            {t().stream.recentWin(win.name, (win.pointsWon - win.pointsUsed).toLocaleString(t().locale), win.matchNumber)}
+          <span key={message.key} className={`s-ticker-item s-ticker-win ${message.kind}`}>
+            {message.text}
           </span>
         </div>
       )}
+
     </footer>
   );
 }

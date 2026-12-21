@@ -105,6 +105,9 @@ services:
       Twitch__Rewards: ${TWITCH_REWARDS:-true}
       # Clips of the highlights (deaths, end of the match), given in the chat and on the site.
       Twitch__Clips: ${TWITCH_CLIPS:-true}
+      # The stream thanks new followers and shows a goal (0: the next round number).
+      Twitch__Followers: ${TWITCH_FOLLOWERS:-true}
+      Twitch__FollowGoal: ${TWITCH_FOLLOW_GOAL:-0}
       # A Discord channel hears when a new match goes on air (at most once every 45 minutes).
       Alerts__DiscordWebhookUrl: ${DISCORD_WEBHOOK_URL:-}
       Twitch__RewardModelCost: ${TWITCH_REWARD_MODEL_COST:-1500}

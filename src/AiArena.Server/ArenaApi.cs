@@ -143,6 +143,9 @@ public static class ArenaApi
                 $"{origin}/og/card.png", $"{origin}/r/{id}", $"/#/replay/{id}", fr ? "fr" : "en"), "text/html; charset=utf-8");
         }).RequireRateLimiting("api");
 
+        // The channel's followers: how many, the goal, the newest (thanked on the stream).
+        api.MapGet("/followers", (AiArena.Orchestration.Twitch.TwitchFollowers followers) => followers.Info());
+
         // Clips of the stream's highlights, newest first.
         api.MapGet("/clips", async (AiArena.Orchestration.Twitch.TwitchClips clips, int? limit, CancellationToken ct) =>
             await clips.RecentAsync(Math.Clamp(limit ?? 12, 1, 100), ct));
