@@ -1,0 +1,1488 @@
+{
+  "nodes": [
+    {
+      "id": "ext:ai",
+      "label": "Fournisseurs d'IA",
+      "kind": "external",
+      "domain": "ia",
+      "description": "Anthropic, OpenAI, Google, Mistral, xAI… appelés par HTTP avec les clés de l'environnement.",
+      "files": []
+    },
+    {
+      "id": "ext:twitch",
+      "label": "Twitch",
+      "kind": "external",
+      "domain": "paris",
+      "description": "La chaîne Twitch : vidéo (RTMP, envoyée par le streamer) et prédictions (API Helix).",
+      "files": []
+    },
+    {
+      "id": "game:werewolf",
+      "label": "werewolf",
+      "kind": "game",
+      "domain": "jeux",
+      "description": "WerewolfModule : WerewolfEngine (règles), WerewolfPrompter (prompt), WerewolfBehavior (indicateurs), WerewolfScenarios (suggestions). Web : web/src/games/werewolf/.",
+      "files": [
+        "src/AiArena.Games.Werewolf/WerewolfBehavior.cs",
+        "src/AiArena.Games.Werewolf/WerewolfEngine.cs",
+        "src/AiArena.Games.Werewolf/WerewolfModule.cs",
+        "src/AiArena.Games.Werewolf/WerewolfPrompter.cs",
+        "src/AiArena.Games.Werewolf/WerewolfRules.cs",
+        "src/AiArena.Games.Werewolf/WerewolfScenarios.cs"
+      ]
+    },
+    {
+      "id": "page:Admin.tsx",
+      "label": "Admin.tsx",
+      "kind": "page",
+      "domain": "socle",
+      "description": "Administration : direct, modèles, budget, évaluations, rapports, paris.",
+      "files": [
+        "web/src/pages/Admin.tsx"
+      ]
+    },
+    {
+      "id": "page:AdminEvals.tsx",
+      "label": "AdminEvals.tsx",
+      "kind": "page",
+      "domain": "evaluations",
+      "description": "Scénarios et exécutions.",
+      "files": [
+        "web/src/pages/AdminEvals.tsx"
+      ]
+    },
+    {
+      "id": "page:AdminMap.tsx",
+      "label": "AdminMap.tsx",
+      "kind": "page",
+      "domain": "socle",
+      "description": "Cette carte, explorable : blocs, liens, rôle et code de chacun.",
+      "files": [
+        "web/src/pages/AdminMap.tsx"
+      ]
+    },
+    {
+      "id": "page:AdminReports.tsx",
+      "label": "AdminReports.tsx",
+      "kind": "page",
+      "domain": "rapports",
+      "description": "Rapports et leur infographie.",
+      "files": [
+        "web/src/pages/AdminReports.tsx"
+      ]
+    },
+    {
+      "id": "page:Lists.tsx",
+      "label": "Lists.tsx",
+      "kind": "page",
+      "domain": "parties",
+      "description": "Programmation, replays, classement, décisions derrière un indicateur.",
+      "files": [
+        "web/src/pages/Lists.tsx"
+      ]
+    },
+    {
+      "id": "page:Live.tsx",
+      "label": "Live.tsx",
+      "kind": "page",
+      "domain": "diffusion",
+      "description": "Le direct.",
+      "files": [
+        "web/src/pages/Live.tsx"
+      ]
+    },
+    {
+      "id": "page:Replay.tsx",
+      "label": "Replay.tsx",
+      "kind": "page",
+      "domain": "parties",
+      "description": "Un replay, éventuellement ouvert à une décision.",
+      "files": [
+        "web/src/pages/Replay.tsx"
+      ]
+    },
+    {
+      "id": "page:Stream.tsx",
+      "label": "Stream.tsx",
+      "kind": "page",
+      "domain": "diffusion",
+      "description": "La scène 16:9 filmée par le streamer.",
+      "files": [
+        "web/src/pages/Stream.tsx"
+      ]
+    },
+    {
+      "id": "page:extension",
+      "label": "Extension Twitch",
+      "kind": "page",
+      "domain": "paris",
+      "description": "Vignettes des joueurs et conversation par-dessus la vidéo (voir docs/twitch-extension.md).",
+      "files": [
+        "web/src/extension/companion-main.tsx",
+        "web/src/extension/companion.css",
+        "web/src/extension/Companion.tsx",
+        "web/src/extension/extension.css",
+        "web/src/extension/Extension.tsx",
+        "web/src/extension/main.tsx",
+        "web/src/extension/twitch.ts"
+      ]
+    },
+    {
+      "id": "route:/api/admin/betting",
+      "label": "/api/admin/betting",
+      "kind": "route",
+      "domain": "paris",
+      "description": "État des paris et délai de la vidéo.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/admin/budget",
+      "label": "/api/admin/budget",
+      "kind": "route",
+      "domain": "parties",
+      "description": "Plafonds de dépense.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/admin/evals",
+      "label": "/api/admin/evals",
+      "kind": "route",
+      "domain": "evaluations",
+      "description": "Exécutions de la batterie, résultats, réglages.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/admin/map",
+      "label": "/api/admin/map",
+      "kind": "route",
+      "domain": "socle",
+      "description": "La carte explorable (onglet « Carte »), générée depuis le code.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/admin/matches",
+      "label": "/api/admin/matches",
+      "kind": "route",
+      "domain": "parties",
+      "description": "Demander, retirer, arrêter, reprendre une partie.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/admin/models",
+      "label": "/api/admin/models",
+      "kind": "route",
+      "domain": "ia",
+      "description": "Modèles proposés par un fournisseur, pour compléter le roster.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/admin/reports",
+      "label": "/api/admin/reports",
+      "kind": "route",
+      "domain": "rapports",
+      "description": "Rapports : liste, génération, réglages.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/admin/roster",
+      "label": "/api/admin/roster",
+      "kind": "route",
+      "domain": "parties",
+      "description": "Modèles en jeu et leurs poids.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/admin/scenarios",
+      "label": "/api/admin/scenarios",
+      "kind": "route",
+      "domain": "evaluations",
+      "description": "Scénarios figés : création, supervision, prompt exact.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/admin/setup",
+      "label": "/api/admin/setup",
+      "kind": "route",
+      "domain": "jeux",
+      "description": "Ce qu'on peut régler pour une nouvelle partie (joueurs, rôles, profils).",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/admin/skip",
+      "label": "/api/admin/skip",
+      "kind": "route",
+      "domain": "diffusion",
+      "description": "Passer la partie à l'antenne.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/admin/status",
+      "label": "/api/admin/status",
+      "kind": "route",
+      "domain": "socle",
+      "description": "Tableau de bord : budget, partie à l'antenne, file, parties arrêtées.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/admin/twitch",
+      "label": "/api/admin/twitch",
+      "kind": "route",
+      "domain": "paris",
+      "description": "Connexion du compte Twitch de la chaîne.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/behavior",
+      "label": "/api/behavior",
+      "kind": "route",
+      "domain": "parties",
+      "description": "Les décisions derrière un indicateur.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/channel",
+      "label": "/api/channel",
+      "kind": "route",
+      "domain": "diffusion",
+      "description": "Ce que montre la chaîne.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/matches",
+      "label": "/api/matches",
+      "kind": "route",
+      "domain": "parties",
+      "description": "Parties récentes, et leur chronologie pour les replays.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/stats",
+      "label": "/api/stats",
+      "kind": "route",
+      "domain": "parties",
+      "description": "Classement, victoires par rôle, indicateurs.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/health",
+      "label": "/health",
+      "kind": "route",
+      "domain": "socle",
+      "description": "État du serveur, du générateur et de la chaîne.",
+      "files": [
+        "src/AiArena.Server/Program.cs"
+      ]
+    },
+    {
+      "id": "route:/hubs/channel",
+      "label": "/hubs/channel",
+      "kind": "route",
+      "domain": "diffusion",
+      "description": "La chaîne en temps réel (SignalR).",
+      "files": [
+        "src/AiArena.Server/Program.cs"
+      ]
+    },
+    {
+      "id": "route:/twitch/callback",
+      "label": "/twitch/callback",
+      "kind": "route",
+      "domain": "paris",
+      "description": "Retour de Twitch après connexion du compte.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "svc:AgentFactory",
+      "label": "AgentFactory",
+      "kind": "service",
+      "domain": "ia",
+      "description": "Un agent par place : LlmAgent ou RandomAgent (« random »).",
+      "files": [
+        "src/AiArena.Orchestration/AgentFactory.cs"
+      ]
+    },
+    {
+      "id": "svc:ArenaDbContext",
+      "label": "ArenaDbContext",
+      "kind": "service",
+      "domain": "socle",
+      "description": "Accès à la base (EF Core) : SQLite en local, PostgreSQL en production.",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    },
+    {
+      "id": "svc:ArenaHealthCheck",
+      "label": "ArenaHealthCheck",
+      "kind": "service",
+      "domain": "socle",
+      "description": "Répond à /health : base, générateur et chaîne en vie.",
+      "files": [
+        "src/AiArena.Server/ArenaHealthCheck.cs"
+      ]
+    },
+    {
+      "id": "svc:ArenaMetrics",
+      "label": "ArenaMetrics",
+      "kind": "service",
+      "domain": "socle",
+      "description": "Compteurs de supervision et signes de vie pour /health.",
+      "files": [
+        "src/AiArena.Orchestration/ArenaMetrics.cs"
+      ]
+    },
+    {
+      "id": "svc:ArenaOrchestrator",
+      "label": "ArenaOrchestrator",
+      "kind": "service",
+      "domain": "parties",
+      "description": "Planifie, joue, reprend et enregistre les parties ; recalcule les indicateurs.",
+      "files": [
+        "src/AiArena.Orchestration/ArenaOrchestrator.cs"
+      ]
+    },
+    {
+      "id": "svc:BettingService",
+      "label": "BettingService",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Paris : ouvre une prédiction quand une partie passe à l'antenne et la règle à la fin, avec le délai de la vidéo.",
+      "files": [
+        "src/AiArena.Orchestration/Betting/BettingService.cs"
+      ]
+    },
+    {
+      "id": "svc:BudgetGuard",
+      "label": "BudgetGuard",
+      "kind": "service",
+      "domain": "parties",
+      "description": "Dépense du jour et du mois, calculée depuis la base : dit si une partie ou une exécution peut partir.",
+      "files": [
+        "src/AiArena.Orchestration/BudgetGuard.cs"
+      ]
+    },
+    {
+      "id": "svc:BudgetLimitsService",
+      "label": "BudgetLimitsService",
+      "kind": "service",
+      "domain": "parties",
+      "description": "Plafonds du mois, du jour et par partie, réglables depuis l'administration.",
+      "files": [
+        "src/AiArena.Orchestration/BudgetLimitsService.cs"
+      ]
+    },
+    {
+      "id": "svc:ChannelBroadcaster",
+      "label": "ChannelBroadcaster",
+      "kind": "service",
+      "domain": "diffusion",
+      "description": "Met les parties à l'antenne une à une, au rythme de lecture (TimelinePacer, MatchTimeline).",
+      "files": [
+        "src/AiArena.Orchestration/Broadcast/ChannelBroadcaster.cs"
+      ]
+    },
+    {
+      "id": "svc:ChannelHub",
+      "label": "ChannelHub",
+      "kind": "service",
+      "domain": "diffusion",
+      "description": "Le point de connexion temps réel (/hubs/channel) : donne à un nouveau spectateur ce qu'il a manqué.",
+      "files": [
+        "src/AiArena.Server/Program.cs"
+      ]
+    },
+    {
+      "id": "svc:ChannelState",
+      "label": "ChannelState",
+      "kind": "service",
+      "domain": "diffusion",
+      "description": "Où en est la chaîne : la partie à l'antenne et ce qui a déjà été montré.",
+      "files": [
+        "src/AiArena.Orchestration/Broadcast/ChannelBroadcaster.cs"
+      ]
+    },
+    {
+      "id": "svc:ChatModelFactory",
+      "label": "ChatModelFactory",
+      "kind": "service",
+      "domain": "ia",
+      "description": "Un client par fournisseur (anthropic:, openai:, google:…), clés depuis l'environnement.",
+      "files": [
+        "src/AiArena.Providers/ChatModelFactory.cs"
+      ]
+    },
+    {
+      "id": "svc:EvalScheduler",
+      "label": "EvalScheduler",
+      "kind": "service",
+      "domain": "evaluations",
+      "description": "Lance l'exécution hebdomadaire des scénarios, si elle est activée.",
+      "files": [
+        "src/AiArena.Orchestration/Evals/EvalScheduler.cs"
+      ]
+    },
+    {
+      "id": "svc:EvalService",
+      "label": "EvalService",
+      "kind": "service",
+      "domain": "evaluations",
+      "description": "Scénarios figés : création, supervision, exécutions plafonnées et notation par le code.",
+      "files": [
+        "src/AiArena.Orchestration/Evals/EvalService.cs"
+      ]
+    },
+    {
+      "id": "svc:ExtensionCors",
+      "label": "ExtensionCors",
+      "kind": "service",
+      "domain": "diffusion",
+      "description": "Autorise l'extension Twitch (autre domaine) à lire l'API.",
+      "files": [
+        "src/AiArena.Server/Program.cs"
+      ]
+    },
+    {
+      "id": "svc:GameModuleCatalog",
+      "label": "GameModuleCatalog",
+      "kind": "service",
+      "domain": "jeux",
+      "description": "Les jeux disponibles et ce que chacun apporte : prompt, indicateurs, paris, scénarios.",
+      "files": [
+        "src/AiArena.Core/Games/IGameModule.cs"
+      ]
+    },
+    {
+      "id": "svc:GameRegistry",
+      "label": "GameRegistry",
+      "kind": "service",
+      "domain": "jeux",
+      "description": "Crée le moteur d'un jeu à partir de son nom, pour jouer ou rejouer une partie.",
+      "files": [
+        "src/AiArena.Core/Games/IGameEngine.cs"
+      ]
+    },
+    {
+      "id": "svc:LineupGenerator",
+      "label": "LineupGenerator",
+      "kind": "service",
+      "domain": "parties",
+      "description": "Tire joueurs, modèles, personnalités et mémoire de chaque partie.",
+      "files": [
+        "src/AiArena.Orchestration/LineupGenerator.cs"
+      ]
+    },
+    {
+      "id": "svc:MatchStore",
+      "label": "MatchStore",
+      "kind": "service",
+      "domain": "parties",
+      "description": "Lecture et écriture des parties, statistiques du classement.",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/MatchStore.cs"
+      ]
+    },
+    {
+      "id": "svc:ModelLister",
+      "label": "ModelLister",
+      "kind": "service",
+      "domain": "ia",
+      "description": "Liste les modèles proposés par un fournisseur (admin).",
+      "files": [
+        "src/AiArena.Providers/ModelLister.cs"
+      ]
+    },
+    {
+      "id": "svc:ModelProbe",
+      "label": "ModelProbe",
+      "kind": "service",
+      "domain": "ia",
+      "description": "Vérifie qu'un modèle répond avant de lui confier une place.",
+      "files": [
+        "src/AiArena.Orchestration/ModelProbe.cs"
+      ]
+    },
+    {
+      "id": "svc:ReportScheduler",
+      "label": "ReportScheduler",
+      "kind": "service",
+      "domain": "rapports",
+      "description": "Crée les rapports hebdomadaires et mensuels une heure après la fin de leur période.",
+      "files": [
+        "src/AiArena.Orchestration/Reports/ReportService.cs"
+      ]
+    },
+    {
+      "id": "svc:ReportService",
+      "label": "ReportService",
+      "kind": "service",
+      "domain": "rapports",
+      "description": "Calcule et garde les rapports : chiffres, tendances, versions, points clés.",
+      "files": [
+        "src/AiArena.Orchestration/Reports/ReportService.cs"
+      ]
+    },
+    {
+      "id": "svc:RosterService",
+      "label": "RosterService",
+      "kind": "service",
+      "domain": "parties",
+      "description": "Modèles en jeu et leurs poids, réglables.",
+      "files": [
+        "src/AiArena.Orchestration/RosterService.cs"
+      ]
+    },
+    {
+      "id": "svc:SignalRChannelPublisher",
+      "label": "SignalRChannelPublisher",
+      "kind": "service",
+      "domain": "diffusion",
+      "description": "Pousse chaque moment de la partie aux navigateurs connectés.",
+      "files": [
+        "src/AiArena.Server/Program.cs"
+      ]
+    },
+    {
+      "id": "svc:TwitchBettingPlatform",
+      "label": "TwitchBettingPlatform",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Crée, verrouille et règle les prédictions par l'API de Twitch.",
+      "files": [
+        "src/AiArena.Orchestration/Betting/TwitchBettingPlatform.cs"
+      ]
+    },
+    {
+      "id": "svc:TwitchConnection",
+      "label": "TwitchConnection",
+      "kind": "service",
+      "domain": "paris",
+      "description": "Le compte Twitch de la chaîne : connexion depuis l'administration, jeton gardé en base.",
+      "files": [
+        "src/AiArena.Orchestration/Betting/TwitchConnection.cs"
+      ]
+    },
+    {
+      "id": "svc:ArenaSettings",
+      "label": "ArenaSettings",
+      "kind": "setting",
+      "domain": "socle",
+      "description": "Réglages de l'arène (fichier, variables d'environnement).",
+      "files": [
+        "src/AiArena.Orchestration/ArenaSettings.cs"
+      ]
+    },
+    {
+      "id": "svc:ArenaVersion",
+      "label": "ArenaVersion",
+      "kind": "setting",
+      "domain": "rapports",
+      "description": "Le commit en production, lu dans version.json, gardé par partie et par exécution.",
+      "files": [
+        "src/AiArena.Orchestration/ArenaVersion.cs"
+      ]
+    },
+    {
+      "id": "svc:BettingSettings",
+      "label": "BettingSettings",
+      "kind": "setting",
+      "domain": "paris",
+      "description": "Réglages des paris et identifiants de l'application Twitch.",
+      "files": [
+        "src/AiArena.Orchestration/Betting/BettingService.cs"
+      ]
+    },
+    {
+      "id": "svc:BroadcastSettings",
+      "label": "BroadcastSettings",
+      "kind": "setting",
+      "domain": "diffusion",
+      "description": "Réglages de la chaîne : rythme de lecture, pauses entre parties.",
+      "files": [
+        "src/AiArena.Orchestration/Broadcast/ChannelBroadcaster.cs"
+      ]
+    },
+    {
+      "id": "svc:PricingCatalog",
+      "label": "PricingCatalog",
+      "kind": "setting",
+      "domain": "ia",
+      "description": "Prix par million de tokens de chaque modèle.",
+      "files": [
+        "src/AiArena.Providers/PricingCatalog.cs"
+      ]
+    },
+    {
+      "id": "svc:TwitchSettings",
+      "label": "TwitchSettings",
+      "kind": "setting",
+      "domain": "paris",
+      "description": "Réglages des paris et identifiants de l'application Twitch.",
+      "files": [
+        "src/AiArena.Orchestration/Betting/TwitchBettingPlatform.cs"
+      ]
+    },
+    {
+      "id": "table:Actions",
+      "label": "Actions",
+      "kind": "table",
+      "domain": "parties",
+      "description": "Chaque décision : coup, pensée, erreurs, tokens, durée.",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    },
+    {
+      "id": "table:EvalRuns",
+      "label": "EvalRuns",
+      "kind": "table",
+      "domain": "evaluations",
+      "description": "Exécutions de la batterie : modèles, essais, coût, version du code.",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    },
+    {
+      "id": "table:EvalTrials",
+      "label": "EvalTrials",
+      "kind": "table",
+      "domain": "evaluations",
+      "description": "Chaque réponse d'un modèle à un scénario, et sa note.",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    },
+    {
+      "id": "table:Events",
+      "label": "Events",
+      "kind": "table",
+      "domain": "parties",
+      "description": "Chaque événement du moteur.",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    },
+    {
+      "id": "table:Matches",
+      "label": "Matches",
+      "kind": "table",
+      "domain": "parties",
+      "description": "Une partie : configuration, statut, résultat, coût, version du code.",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    },
+    {
+      "id": "table:Reports",
+      "label": "Reports",
+      "kind": "table",
+      "domain": "rapports",
+      "description": "Les rapports, figés.",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    },
+    {
+      "id": "table:Scenarios",
+      "label": "Scenarios",
+      "kind": "table",
+      "domain": "evaluations",
+      "description": "Décisions figées et leur réponse attendue.",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    },
+    {
+      "id": "table:Seats",
+      "label": "Seats",
+      "kind": "table",
+      "domain": "parties",
+      "description": "Une place : modèle, profil, rôle, victoire, coût, indicateurs (BehaviorJson).",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    },
+    {
+      "id": "table:Settings",
+      "label": "Settings",
+      "kind": "table",
+      "domain": "socle",
+      "description": "Réglages modifiés depuis l'administration (roster, budget, Twitch, évaluations, rapports).",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    },
+    {
+      "id": "table:Versions",
+      "label": "Versions",
+      "kind": "table",
+      "domain": "rapports",
+      "description": "Les commits vus en production.",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "page:Admin.tsx",
+      "to": "route:/api/admin/betting",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Admin.tsx",
+      "to": "route:/api/admin/budget",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Admin.tsx",
+      "to": "route:/api/admin/matches",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Admin.tsx",
+      "to": "route:/api/admin/models",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Admin.tsx",
+      "to": "route:/api/admin/roster",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Admin.tsx",
+      "to": "route:/api/admin/setup",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Admin.tsx",
+      "to": "route:/api/admin/skip",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Admin.tsx",
+      "to": "route:/api/admin/status",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Admin.tsx",
+      "to": "route:/api/admin/twitch",
+      "kind": "calls"
+    },
+    {
+      "from": "page:AdminEvals.tsx",
+      "to": "route:/api/admin/evals",
+      "kind": "calls"
+    },
+    {
+      "from": "page:AdminEvals.tsx",
+      "to": "route:/api/admin/scenarios",
+      "kind": "calls"
+    },
+    {
+      "from": "page:AdminMap.tsx",
+      "to": "route:/api/admin/map",
+      "kind": "calls"
+    },
+    {
+      "from": "page:AdminReports.tsx",
+      "to": "route:/api/admin/reports",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Lists.tsx",
+      "to": "route:/api/behavior",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Lists.tsx",
+      "to": "route:/api/matches",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Lists.tsx",
+      "to": "route:/api/stats",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Live.tsx",
+      "to": "route:/hubs/channel",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Replay.tsx",
+      "to": "route:/api/matches",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Stream.tsx",
+      "to": "ext:twitch",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Stream.tsx",
+      "to": "route:/api/stats",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Stream.tsx",
+      "to": "route:/hubs/channel",
+      "kind": "calls"
+    },
+    {
+      "from": "page:extension",
+      "to": "ext:twitch",
+      "kind": "calls"
+    },
+    {
+      "from": "page:extension",
+      "to": "route:/hubs/channel",
+      "kind": "calls"
+    },
+    {
+      "from": "page:extension",
+      "to": "svc:ExtensionCors",
+      "kind": "calls"
+    },
+    {
+      "from": "route:/api/admin/betting",
+      "to": "svc:BettingService",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/budget",
+      "to": "svc:BudgetLimitsService",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/evals",
+      "to": "svc:EvalService",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/matches",
+      "to": "svc:ArenaOrchestrator",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/matches",
+      "to": "svc:MatchStore",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/models",
+      "to": "svc:ModelLister",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/reports",
+      "to": "svc:ReportService",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/roster",
+      "to": "svc:RosterService",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/scenarios",
+      "to": "svc:EvalService",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/setup",
+      "to": "svc:GameModuleCatalog",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/skip",
+      "to": "svc:ChannelBroadcaster",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/status",
+      "to": "svc:ArenaOrchestrator",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/status",
+      "to": "svc:BudgetGuard",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/status",
+      "to": "svc:ChannelState",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/status",
+      "to": "svc:MatchStore",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/admin/twitch",
+      "to": "svc:TwitchConnection",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/behavior",
+      "to": "svc:MatchStore",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/channel",
+      "to": "svc:ArenaSettings",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/channel",
+      "to": "svc:BudgetGuard",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/channel",
+      "to": "svc:ChannelState",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/channel",
+      "to": "svc:MatchStore",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/matches",
+      "to": "svc:GameModuleCatalog",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/matches",
+      "to": "svc:GameRegistry",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/matches",
+      "to": "svc:MatchStore",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/stats",
+      "to": "svc:MatchStore",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/health",
+      "to": "svc:ArenaHealthCheck",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/hubs/channel",
+      "to": "svc:ChannelHub",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/twitch/callback",
+      "to": "svc:TwitchConnection",
+      "kind": "serves"
+    },
+    {
+      "from": "svc:AgentFactory",
+      "to": "svc:ChatModelFactory",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaDbContext",
+      "to": "table:Actions",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ArenaDbContext",
+      "to": "table:EvalRuns",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ArenaDbContext",
+      "to": "table:EvalTrials",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ArenaDbContext",
+      "to": "table:Events",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ArenaDbContext",
+      "to": "table:Matches",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ArenaDbContext",
+      "to": "table:Reports",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ArenaDbContext",
+      "to": "table:Scenarios",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ArenaDbContext",
+      "to": "table:Seats",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ArenaDbContext",
+      "to": "table:Settings",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ArenaDbContext",
+      "to": "table:Versions",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ArenaHealthCheck",
+      "to": "svc:ArenaMetrics",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaHealthCheck",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaOrchestrator",
+      "to": "svc:AgentFactory",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaOrchestrator",
+      "to": "svc:ArenaMetrics",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaOrchestrator",
+      "to": "svc:ArenaSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaOrchestrator",
+      "to": "svc:BudgetGuard",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaOrchestrator",
+      "to": "svc:BudgetLimitsService",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaOrchestrator",
+      "to": "svc:GameModuleCatalog",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaOrchestrator",
+      "to": "svc:GameRegistry",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaOrchestrator",
+      "to": "svc:LineupGenerator",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaOrchestrator",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaOrchestrator",
+      "to": "svc:ModelProbe",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaOrchestrator",
+      "to": "svc:RosterService",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ArenaVersion",
+      "to": "table:Versions",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:BettingService",
+      "to": "svc:BettingSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:BettingService",
+      "to": "svc:GameModuleCatalog",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:BettingService",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:BettingService",
+      "to": "svc:TwitchBettingPlatform",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:BettingService",
+      "to": "table:Settings",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:BudgetGuard",
+      "to": "svc:ArenaSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:BudgetGuard",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:BudgetLimitsService",
+      "to": "svc:ArenaSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:BudgetLimitsService",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:BudgetLimitsService",
+      "to": "table:Settings",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ChannelBroadcaster",
+      "to": "svc:ArenaMetrics",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChannelBroadcaster",
+      "to": "svc:ArenaSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChannelBroadcaster",
+      "to": "svc:BettingService",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChannelBroadcaster",
+      "to": "svc:BroadcastSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChannelBroadcaster",
+      "to": "svc:ChannelState",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChannelBroadcaster",
+      "to": "svc:GameModuleCatalog",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChannelBroadcaster",
+      "to": "svc:GameRegistry",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChannelBroadcaster",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChannelBroadcaster",
+      "to": "svc:SignalRChannelPublisher",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChannelHub",
+      "to": "svc:ChannelState",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ChatModelFactory",
+      "to": "ext:ai",
+      "kind": "calls"
+    },
+    {
+      "from": "svc:ChatModelFactory",
+      "to": "svc:PricingCatalog",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:EvalScheduler",
+      "to": "svc:EvalService",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:EvalScheduler",
+      "to": "table:EvalRuns",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:EvalService",
+      "to": "svc:AgentFactory",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:EvalService",
+      "to": "svc:ArenaSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:EvalService",
+      "to": "svc:ArenaVersion",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:EvalService",
+      "to": "svc:BudgetGuard",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:EvalService",
+      "to": "svc:GameModuleCatalog",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:EvalService",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:EvalService",
+      "to": "table:EvalRuns",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:EvalService",
+      "to": "table:EvalTrials",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:EvalService",
+      "to": "table:Scenarios",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:EvalService",
+      "to": "table:Settings",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:GameModuleCatalog",
+      "to": "game:werewolf",
+      "kind": "plays"
+    },
+    {
+      "from": "svc:LineupGenerator",
+      "to": "svc:ArenaSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:LineupGenerator",
+      "to": "svc:GameRegistry",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:MatchStore",
+      "to": "svc:ArenaVersion",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:MatchStore",
+      "to": "table:Actions",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:MatchStore",
+      "to": "table:EvalRuns",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:MatchStore",
+      "to": "table:Events",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:MatchStore",
+      "to": "table:Matches",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:MatchStore",
+      "to": "table:Seats",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ModelLister",
+      "to": "ext:ai",
+      "kind": "calls"
+    },
+    {
+      "from": "svc:ModelLister",
+      "to": "svc:PricingCatalog",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ModelProbe",
+      "to": "svc:ChatModelFactory",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ReportScheduler",
+      "to": "svc:ReportService",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ReportService",
+      "to": "svc:GameModuleCatalog",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ReportService",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:ReportService",
+      "to": "table:EvalRuns",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ReportService",
+      "to": "table:EvalTrials",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ReportService",
+      "to": "table:Matches",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ReportService",
+      "to": "table:Reports",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ReportService",
+      "to": "table:Seats",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ReportService",
+      "to": "table:Settings",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ReportService",
+      "to": "table:Versions",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:RosterService",
+      "to": "svc:ArenaSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:RosterService",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:RosterService",
+      "to": "svc:PricingCatalog",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:RosterService",
+      "to": "table:Settings",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:SignalRChannelPublisher",
+      "to": "svc:ChannelHub",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchBettingPlatform",
+      "to": "ext:twitch",
+      "kind": "calls"
+    },
+    {
+      "from": "svc:TwitchBettingPlatform",
+      "to": "svc:TwitchConnection",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchBettingPlatform",
+      "to": "svc:TwitchSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchConnection",
+      "to": "ext:twitch",
+      "kind": "calls"
+    },
+    {
+      "from": "svc:TwitchConnection",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchConnection",
+      "to": "svc:TwitchSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:TwitchConnection",
+      "to": "table:Settings",
+      "kind": "stores"
+    }
+  ]
+}

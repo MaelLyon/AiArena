@@ -1,10 +1,7 @@
 using System.Text.RegularExpressions;
 using AiArena.Games;
-using AiArena.Orchestration.Broadcast;
 using AiArena.Orchestration.Persistence;
-using AiArena.Providers;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace AiArena.Orchestration.Tests;
 
@@ -14,16 +11,8 @@ namespace AiArena.Orchestration.Tests;
 /// </summary>
 public partial class ArchitectureDocTests
 {
-    private static readonly string Root = FindRoot();
+    private static readonly string Root = ArchitectureMap.Root;
     private static readonly string Doc = File.ReadAllText(Path.Combine(Root, "docs", "architecture.md"));
-
-    private static string FindRoot()
-    {
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-            if (File.Exists(Path.Combine(dir.FullName, "AiArena.sln")))
-                return dir.FullName;
-        throw new InvalidOperationException("AiArena.sln not found above the test folder.");
-    }
 
     private static void AllNamed(IEnumerable<string> names, string what, Func<string, string> asWritten)
     {
@@ -31,20 +20,10 @@ public partial class ArchitectureDocTests
         Assert.True(missing.Count == 0, $"docs/architecture.md does not name these {what}: {string.Join(", ", missing.Select(asWritten))}");
     }
 
-    private sealed class NoPublisher : IChannelPublisher
-    {
-        public Task MatchStartedAsync(MatchTimeline header, bool isReplay, CancellationToken ct) => Task.CompletedTask;
-        public Task ItemsAsync(IReadOnlyList<TimelineItem> items, CancellationToken ct) => Task.CompletedTask;
-        public Task MatchEndedAsync(MatchTimeline result, CancellationToken ct) => Task.CompletedTask;
-    }
-
     [Fact]
     public void Every_registered_service_is_on_the_map()
     {
-        var services = new ServiceCollection()
-            .AddArena(TestArena.Defaults(), "sqlite", "Data Source=:memory:", PricingCatalog.CreateDefault())
-            .AddChannel<NoPublisher>(new BroadcastSettings())
-            .AddBetting(new Betting.BettingSettings(), new Betting.TwitchSettings());
+        var services = ArchitectureMap.Services();
         var test = typeof(ArchitectureDocTests).Assembly;
         var names = services
             .Select(d => d.ImplementationType is { } type && type.Assembly != test ? type : d.ServiceType)
@@ -103,6 +82,31 @@ public partial class ArchitectureDocTests
     [Fact]
     public void Every_game_is_on_the_map() =>
         AllNamed(GameCatalog.Modules.All.SelectMany(m => new[] { m.Definition.GameType, m.GetType().Name }), "games", n => $"`{n}`");
+
+    /// <summary>
+    /// The explorable map (admin, "Carte" tab) is generated from the code. When it is out of date
+    /// this test writes the new one and fails once: commit src/AiArena.Server/architecture-map.json.
+    /// </summary>
+    [Fact]
+    public void The_explorable_map_matches_the_code()
+    {
+        var json = ArchitectureMap.Json(ArchitectureMap.Build());
+        var saved = File.Exists(ArchitectureMap.MapPath) ? File.ReadAllText(ArchitectureMap.MapPath).ReplaceLineEndings("\n") : "";
+        if (saved == json)
+            return;
+        File.WriteAllText(ArchitectureMap.MapPath, json);
+        Assert.Fail($"The map was out of date: {ArchitectureMap.FileName} was written again, commit it.");
+    }
+
+    [Fact]
+    public void Every_block_of_the_map_is_described()
+    {
+        var map = ArchitectureMap.Build();
+        var bare = map.Nodes.Where(n => n.Description.Length == 0).Select(n => n.Label).ToList();
+        Assert.True(bare.Count == 0, $"No description in docs/architecture.md for: {string.Join(", ", bare)}");
+        var lonely = map.Nodes.Where(n => !map.Edges.Any(e => e.From == n.Id || e.To == n.Id)).Select(n => n.Id).ToList();
+        Assert.True(lonely.Count == 0, $"Not linked to anything on the map: {string.Join(", ", lonely)}");
+    }
 
     [GeneratedRegex(@"^(?:public |internal )?(?:sealed |static )*(?:partial )?class (\w+)", RegexOptions.Multiline)]
     private static partial Regex ServerClass();

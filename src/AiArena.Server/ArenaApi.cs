@@ -307,6 +307,13 @@ public static class ArenaApi
             return Results.Ok(await reports.GetSettingsAsync(ct));
         });
 
+        // The explorable map of the arena, generated from the code by the tests (docs/architecture.md).
+        admin.MapGet("/map", () =>
+        {
+            var file = Path.Combine(AppContext.BaseDirectory, "architecture-map.json");
+            return File.Exists(file) ? Results.File(file, "application/json") : Results.NotFound();
+        });
+
         // The models a provider offers, asked to the provider (cached an hour).
         admin.MapGet("/models/{provider}", async (string provider, AiArena.Providers.ModelLister lister, ILoggerFactory logs, CancellationToken ct) =>
         {

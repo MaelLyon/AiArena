@@ -14,6 +14,7 @@
     <!-- Built by `npm run build` in web/. -->
     <Content Update="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
     <!-- The commit deployed, written by the deployment scripts (not in git). -->
+    <None Include="architecture-map.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="version.json" Condition="Exists('version.json')" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

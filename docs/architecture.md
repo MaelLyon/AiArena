@@ -2,10 +2,18 @@
 
 Ce que fait l'arène et où c'est dans le code. Les schémas s'affichent sur GitHub (Mermaid).
 
+**Version explorable** : l'onglet « Carte » de l'administration montre le même contenu en graphe
+interactif (cliquer un bloc pour voir son rôle, ce qu'il utilise, ce qui l'utilise et son code).
+Ce graphe est lu dans le code : services et paramètres de leurs constructeurs, tables utilisées,
+services appelés par chaque route, routes appelées par chaque page. Les descriptions viennent du
+catalogue ci-dessous.
+
 **Tenue à jour** : `tests/AiArena.Orchestration.Tests/ArchitectureDocTests.cs` échoue si un
 service enregistré, une table, une route d'API, une page du site ou un jeu n'est pas cité ici
-(entre accents graves, par exemple `EvalService`). Un nouvel élément s'ajoute dans le catalogue
-en bas, et dans un schéma s'il change le parcours.
+(entre accents graves, par exemple `EvalService`), ou si un bloc du graphe n'a pas de description.
+Si le graphe a changé, le test réécrit `src/AiArena.Server/architecture-map.json` et échoue une
+fois : il suffit de committer ce fichier. Un nouvel élément s'ajoute dans le catalogue en bas, et
+dans un schéma s'il change le parcours.
 
 ## 1. Vue d'ensemble
 
@@ -122,22 +130,35 @@ flowchart LR
 | `ArenaSettings` | Réglages de l'arène (fichier, variables d'environnement). |
 | `ArenaVersion` | Le commit en production, lu dans `version.json`, gardé par partie et par exécution. |
 | `PricingCatalog` | Prix par million de tokens de chaque modèle. |
-| `GameModuleCatalog`, `GameRegistry` | Les jeux disponibles. |
+| `GameModuleCatalog` | Les jeux disponibles et ce que chacun apporte : prompt, indicateurs, paris, scénarios. |
+| `GameRegistry` | Crée le moteur d'un jeu à partir de son nom, pour jouer ou rejouer une partie. |
 | `ChatModelFactory` | Un client par fournisseur (`anthropic:`, `openai:`, `google:`…), clés depuis l'environnement. |
 | `AgentFactory` | Un agent par place : `LlmAgent` ou `RandomAgent` (« random »). |
 | `LineupGenerator` | Tire joueurs, modèles, personnalités et mémoire de chaque partie. |
 | `MatchStore` | Lecture et écriture des parties, statistiques du classement. |
-| `BudgetGuard`, `BudgetLimitsService` | Dépense du jour et du mois, plafonds réglables. |
+| `BudgetGuard` | Dépense du jour et du mois, calculée depuis la base : dit si une partie ou une exécution peut partir. |
+| `BudgetLimitsService` | Plafonds du mois, du jour et par partie, réglables depuis l'administration. |
 | `RosterService` | Modèles en jeu et leurs poids, réglables. |
 | `ModelProbe` | Vérifie qu'un modèle répond avant de lui confier une place. |
 | `ModelLister` | Liste les modèles proposés par un fournisseur (admin). |
+| `ArenaDbContext` | Accès à la base (EF Core) : SQLite en local, PostgreSQL en production. |
+| `ArenaHealthCheck` | Répond à `/health` : base, générateur et chaîne en vie. |
+| `ExtensionCors` | Autorise l'extension Twitch (autre domaine) à lire l'API. |
 | `ArenaMetrics` | Compteurs de supervision et signes de vie pour `/health`. |
 | `ArenaOrchestrator` | Planifie, joue, reprend et enregistre les parties ; recalcule les indicateurs. |
-| `EvalService`, `EvalScheduler` | Scénarios figés : création, supervision, exécutions manuelles ou hebdomadaires. |
-| `ReportService`, `ReportScheduler` | Rapports hebdo, mensuels et à la demande. |
-| `BroadcastSettings`, `ChannelState`, `ChannelBroadcaster` | La chaîne : quelle partie est à l'antenne, au rythme de lecture (`TimelinePacer`, `MatchTimeline`). |
-| `IChannelPublisher`, `SignalRChannelPublisher`, `ChannelHub` | Poussent la chaîne aux navigateurs (`/hubs/channel`). |
-| `BettingSettings`, `TwitchSettings`, `TwitchConnection`, `IBettingPlatform`, `BettingService`, `IChannelObserver` | Paris : prédictions Twitch ouvertes et réglées avec le délai de la vidéo (`TwitchBettingPlatform`). |
+| `EvalService` | Scénarios figés : création, supervision, exécutions plafonnées et notation par le code. |
+| `EvalScheduler` | Lance l'exécution hebdomadaire des scénarios, si elle est activée. |
+| `ReportService` | Calcule et garde les rapports : chiffres, tendances, versions, points clés. |
+| `ReportScheduler` | Crée les rapports hebdomadaires et mensuels une heure après la fin de leur période. |
+| `BroadcastSettings` | Réglages de la chaîne : rythme de lecture, pauses entre parties. |
+| `ChannelState` | Où en est la chaîne : la partie à l'antenne et ce qui a déjà été montré. |
+| `ChannelBroadcaster` | Met les parties à l'antenne une à une, au rythme de lecture (`TimelinePacer`, `MatchTimeline`). |
+| `IChannelPublisher`, `SignalRChannelPublisher` | Pousse chaque moment de la partie aux navigateurs connectés. |
+| `ChannelHub` | Le point de connexion temps réel (`/hubs/channel`) : donne à un nouveau spectateur ce qu'il a manqué. |
+| `BettingService`, `IChannelObserver` | Paris : ouvre une prédiction quand une partie passe à l'antenne et la règle à la fin, avec le délai de la vidéo. |
+| `IBettingPlatform`, `TwitchBettingPlatform` | Crée, verrouille et règle les prédictions par l'API de Twitch. |
+| `TwitchConnection` | Le compte Twitch de la chaîne : connexion depuis l'administration, jeton gardé en base. |
+| `BettingSettings`, `TwitchSettings` | Réglages des paris et identifiants de l'application Twitch. |
 
 ### Données (tables, `ArenaDbContext`)
 
@@ -149,13 +170,14 @@ flowchart LR
 | `Events` | Chaque événement du moteur. |
 | `Settings` | Réglages modifiés depuis l'administration (roster, budget, Twitch, évaluations, rapports). |
 | `Scenarios` | Décisions figées et leur réponse attendue. |
-| `EvalRuns`, `EvalTrials` | Exécutions de la batterie et chaque réponse notée. |
+| `EvalRuns` | Exécutions de la batterie : modèles, essais, coût, version du code. |
+| `EvalTrials` | Chaque réponse d'un modèle à un scénario, et sa note. |
 | `Versions` | Les commits vus en production. |
 | `Reports` | Les rapports, figés. |
 
 ### API
 
-Déclarée dans `ArenaApi` (et `Program.cs` du serveur). `ArenaHealthCheck` répond à `/health` ; `ExtensionCors` autorise l'extension Twitch à lire l'API.
+Déclarée dans `ArenaApi` (et `Program.cs` du serveur).
 
 Publique (lecture seule, limitée en débit) :
 
@@ -173,15 +195,19 @@ Administration (en-tête `X-Admin-Token`) :
 
 | Route | Rôle |
 |---|---|
-| `/api/admin/status`, `/api/admin/setup` | Tableau de bord, réglages d'une nouvelle partie. |
+| `/api/admin/status` | Tableau de bord : budget, partie à l'antenne, file, parties arrêtées. |
+| `/api/admin/setup` | Ce qu'on peut régler pour une nouvelle partie (joueurs, rôles, profils). |
 | `/api/admin/matches` | Demander, retirer, arrêter, reprendre une partie. |
 | `/api/admin/skip` | Passer la partie à l'antenne. |
-| `/api/admin/roster`, `/api/admin/models` | Modèles en jeu, modèles proposés par un fournisseur. |
+| `/api/admin/roster` | Modèles en jeu et leurs poids. |
+| `/api/admin/models` | Modèles proposés par un fournisseur, pour compléter le roster. |
 | `/api/admin/budget` | Plafonds de dépense. |
-| `/api/admin/betting`, `/api/admin/twitch` | Paris et connexion du compte Twitch. |
+| `/api/admin/betting` | État des paris et délai de la vidéo. |
+| `/api/admin/twitch` | Connexion du compte Twitch de la chaîne. |
 | `/api/admin/scenarios` | Scénarios figés : création, supervision, prompt exact. |
 | `/api/admin/evals` | Exécutions de la batterie, résultats, réglages. |
 | `/api/admin/reports` | Rapports : liste, génération, réglages. |
+| `/api/admin/map` | La carte explorable (onglet « Carte »), générée depuis le code. |
 
 ### Site (`web/`)
 
@@ -194,8 +220,8 @@ Administration (en-tête `X-Admin-Token`) :
 | `Admin.tsx` | `#/admin` | Administration : direct, modèles, budget, évaluations, rapports, paris. |
 | `AdminEvals.tsx` | onglet « Évaluations » | Scénarios et exécutions. |
 | `AdminReports.tsx` | onglet « Rapports », `#/report/{id}` | Rapports et leur infographie. |
-
-Extension Twitch : `web/src/extension/` (voir `docs/twitch-extension.md`).
+| `AdminMap.tsx` | onglet « Carte » | Cette carte, explorable : blocs, liens, rôle et code de chacun. |
+| `web/src/extension/` | Extension Twitch | Vignettes des joueurs et conversation par-dessus la vidéo (voir `docs/twitch-extension.md`). |
 
 ### Documentation
 

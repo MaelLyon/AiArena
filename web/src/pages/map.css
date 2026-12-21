@@ -1,0 +1,73 @@
+/* The explorable map of the arena (admin, "Carte" tab). */
+.map { position: relative; }
+.map-toggles { display: inline-flex; gap: 6px; }
+.map-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.map-controls .adm-search { flex: 1; min-width: 220px; margin: 0; }
+
+.map-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.map-chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 99px;
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 0.82rem; cursor: pointer;
+}
+.map-chip i { width: 10px; height: 10px; border-radius: 50%; }
+.map-chip.on { border-color: var(--text); }
+.map-chip.off { opacity: 0.45; }
+.map-chip:hover { border-color: rgba(255, 255, 255, 0.35); }
+.map-shapes { display: inline-flex; flex-wrap: wrap; gap: 12px; margin-left: auto; font-size: 0.78rem; }
+.map-shapes span { display: inline-flex; align-items: center; gap: 4px; }
+.map-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: baseline; }
+
+.map-stage { position: relative; border: 1px solid var(--line); border-radius: 12px; background: #161a2a; overflow: hidden; }
+.map-svg { display: block; width: 100%; height: min(72vh, 860px); cursor: grab; touch-action: none; user-select: none; }
+.map-svg:active { cursor: grabbing; }
+.map-layer { fill: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.map-edge { fill: none; stroke: #8f93ab; stroke-width: 1.2; opacity: 0.35; transition: opacity 0.15s; }
+.map-edge.on { stroke: #ece9f2; opacity: 0.95; stroke-width: 1.8; }
+.map-edge.dim { opacity: 0.06; }
+
+.map-node { cursor: pointer; transition: opacity 0.15s; }
+.map-node text {
+  fill: var(--text); font-size: 11.5px; paint-order: stroke; stroke: #161a2a; stroke-width: 4px; stroke-linejoin: round;
+}
+.map-node.dim { opacity: 0.15; }
+.map-node.on text { font-weight: 700; }
+.map-hit { fill: transparent; }
+.map-ring { fill: none; stroke: var(--text); stroke-width: 2; }
+.map-node:hover text { font-weight: 700; }
+
+.map-tip {
+  position: fixed; z-index: 30; max-width: 320px; padding: 9px 12px; border-radius: 10px; pointer-events: none;
+  background: #0f1220; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  display: flex; flex-direction: column; gap: 2px; font-size: 0.82rem;
+}
+.map-tip p { margin: 4px 0 0; line-height: 1.4; }
+.map-reset { position: absolute; left: 12px; bottom: 12px; }
+
+.map-panel {
+  margin-top: 14px; padding: 16px 18px; border-radius: 12px; background: #0f1220; border: 1px solid var(--line); font-size: 0.88rem;
+  scroll-margin: 16px;
+}
+.map-panel-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.map-panel-body > :first-child p { margin-top: 0; }
+.map-panel header { display: flex; justify-content: space-between; gap: 10px; }
+.map-panel h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--text); text-transform: none; letter-spacing: 0; }
+.map-panel p { line-height: 1.45; }
+.map-tags { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.map-links h4 { margin: 0 0 6px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.map-links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.map-links button {
+  display: flex; align-items: center; gap: 7px; width: 100%; padding: 4px 6px; border-radius: 6px;
+  background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.map-links button:hover { background: var(--panel-2); }
+.map-links a { color: var(--accent); font-size: 0.8rem; word-break: break-all; }
+
+.map-list tbody tr { cursor: pointer; }
+.map-list tbody tr:hover, .map-list tbody tr.on { background: var(--panel-2); }
+.map-list td:nth-child(2), .map-list td:nth-child(3) { white-space: nowrap; }
+.map-list td.num { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) {
+  .map-panel-body { grid-template-columns: minmax(0, 1fr); }
+}
+.map-panel-body > :first-child .map-links { margin-top: 14px; }
