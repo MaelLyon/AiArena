@@ -131,6 +131,34 @@ public sealed class SettingEntity
 }
 
 /// <summary>
+/// What one spectator bet on one settled prediction, as the platform reports it: Twitch only
+/// names the ten who bet the most on each answer, so small bets are missing.
+/// </summary>
+public sealed class BettorResultEntity
+{
+    /// <summary>The platform's id of the prediction.</summary>
+    public string PredictionId { get; set; } = "";
+
+    /// <summary>The platform's id of the spectator: stable when they rename.</summary>
+    public string UserId { get; set; } = "";
+
+    public string Login { get; set; } = "";
+    public string Name { get; set; } = "";
+    public long MatchNumber { get; set; }
+
+    /// <summary>The answer chosen: a BetOutcome id of the game.</summary>
+    public string OutcomeId { get; set; } = "";
+
+    public bool Won { get; set; }
+    public long PointsUsed { get; set; }
+
+    /// <summary>Points paid out to the spectator, stake included; 0 when lost.</summary>
+    public long PointsWon { get; set; }
+
+    public DateTime SettledAt { get; set; }
+}
+
+/// <summary>
 /// Matches, seats, every recorded action and every event. JSON columns are plain text, so
 /// the same model runs on SQLite (local) and PostgreSQL.
 /// </summary>
@@ -141,6 +169,7 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
     public DbSet<ActionEntity> Actions => Set<ActionEntity>();
     public DbSet<EventEntity> Events => Set<EventEntity>();
     public DbSet<SettingEntity> Settings => Set<SettingEntity>();
+    public DbSet<BettorResultEntity> BettorResults => Set<BettorResultEntity>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -148,6 +177,18 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
         {
             setting.HasKey(s => s.Key);
             setting.Property(s => s.Key).HasMaxLength(64);
+        });
+
+        model.Entity<BettorResultEntity>(result =>
+        {
+            result.HasKey(r => new { r.PredictionId, r.UserId });
+            result.HasIndex(r => r.UserId);
+            result.HasIndex(r => r.SettledAt);
+            result.Property(r => r.PredictionId).HasMaxLength(64);
+            result.Property(r => r.UserId).HasMaxLength(64);
+            result.Property(r => r.Login).HasMaxLength(64);
+            result.Property(r => r.Name).HasMaxLength(64);
+            result.Property(r => r.OutcomeId).HasMaxLength(64);
         });
 
         model.Entity<MatchEntity>(match =>

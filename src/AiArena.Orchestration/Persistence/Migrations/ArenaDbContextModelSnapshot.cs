@@ -50,6 +50,55 @@ namespace AiArena.Orchestration.Persistence.Migrations
                     b.ToTable("Actions");
                 });
 
+            modelBuilder.Entity("AiArena.Orchestration.Persistence.BettorResultEntity", b =>
+                {
+                    b.Property<string>("PredictionId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<long>("MatchNumber")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("OutcomeId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<long>("PointsUsed")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PointsWon")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("SettledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Won")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("PredictionId", "UserId");
+
+                    b.HasIndex("SettledAt");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("BettorResults");
+                });
+
             modelBuilder.Entity("AiArena.Orchestration.Persistence.EventEntity", b =>
                 {
                     b.Property<Guid>("MatchId")

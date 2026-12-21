@@ -402,3 +402,7 @@ a.match-line:hover { text-decoration: none; border-color: rgba(244, 193, 101, 0.
 .focus-decision { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--panel-2); }
 .focus-decision q { margin-left: 6px; font-style: italic; }
 .focus-decision p { margin: 6px 0 0; white-space: pre-wrap; }
+
+/* Bettors' leaderboard */
+.stats.bettors td.gain { color: #7fd98c; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stats.bettors td.loss { color: #ff8a8a; font-variant-numeric: tabular-nums; }

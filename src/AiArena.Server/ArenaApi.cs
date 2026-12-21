@@ -114,6 +114,17 @@ public static class ArenaApi
                 await store.BehaviorStatsAsync(filter, DecisionMetrics.Keys, ct));
         });
 
+        // Spectators who bet their channel points: the biggest bettors of each settled prediction.
+        // sort: net (default), won, used, bets, wins.
+        api.MapGet("/bettors", async (AiArena.Orchestration.Betting.BettorBoard board, string? sort, int? days, int? limit,
+            TimeProvider time, CancellationToken ct) =>
+        {
+            DateTime? since = days is > 0 ? time.GetUtcNow().UtcDateTime.AddDays(-days.Value) : null;
+            var order = Enum.TryParse<AiArena.Orchestration.Betting.BettorSort>(sort, ignoreCase: true, out var parsed)
+                ? parsed : AiArena.Orchestration.Betting.BettorSort.Net;
+            return await board.LeaderboardAsync(since, order, Math.Clamp(limit ?? 50, 1, 200), ct);
+        });
+
         // The decisions behind a behaviour indicator, to read them or open the replay right there.
         // occurred: true (the behaviour happened), false (it did not), absent (both).
         api.MapGet("/behavior/{key}", async (string key, MatchStore store, bool? ranked, string? model, string? language, string? memory,

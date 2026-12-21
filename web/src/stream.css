@@ -271,6 +271,33 @@
 }
 .s-next .chip { font-size: 18px; padding: 4px 14px; }
 .s-next-label { font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; font-size: 16px; color: var(--accent); }
+
+/* Bettors' leaderboard, in some intermissions. Animations play once, like the end screen's. */
+.s-bettors .s-end-title { font-size: 80px; }
+.s-bettors-list { list-style: none; margin: 10px 0 0; padding: 0; width: 1100px; display: grid; gap: 10px; }
+.s-bettors-list li {
+  display: grid;
+  grid-template-columns: 70px 1fr 120px 260px;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 28px;
+  border-radius: 18px;
+  background: rgba(22, 26, 42, 0.9);
+  border: 1px solid var(--line);
+  font-size: 30px;
+  animation: rise 0.6s ease backwards;
+}
+.s-bettors-list li:nth-child(2) { animation-delay: 0.08s; }
+.s-bettors-list li:nth-child(3) { animation-delay: 0.16s; }
+.s-bettors-list li:nth-child(n + 4) { animation-delay: 0.24s; }
+.s-bettors-list li.p1 { border-color: var(--accent); box-shadow: 0 0 30px rgba(244, 193, 101, 0.3); }
+.s-bettor-rank { font-family: var(--title); font-weight: 800; color: var(--accent); text-align: center; }
+.s-bettor-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s-bettor-bets { color: var(--muted); font-size: 24px; text-align: right; font-variant-numeric: tabular-nums; }
+.s-bettor-net { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.s-bettor-net.gain { color: #7fd98c; }
+.s-bettor-net.loss { color: #ff8a8a; }
+.s-bettors-site { font-size: 22px; color: #cfd2e6; }
 .s-idle-moon {
   width: 180px;
   height: 180px;
@@ -331,3 +358,6 @@
 .stream.vertical .s-end-reason { text-align: center; }
 .stream.vertical .s-cards { gap: 18px; }
 .stream.vertical .s-next { flex-wrap: wrap; justify-content: center; }
+.stream.vertical .s-bettors .s-end-title { font-size: 64px; text-align: center; }
+.stream.vertical .s-bettors-list { width: 100%; }
+.stream.vertical .s-bettors-list li { grid-template-columns: 50px 1fr 90px 200px; font-size: 26px; padding: 10px 18px; }

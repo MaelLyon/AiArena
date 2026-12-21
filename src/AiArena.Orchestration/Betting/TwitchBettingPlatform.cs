@@ -85,6 +85,42 @@ public sealed class TwitchBettingPlatform(
 
     public Task CancelAsync(OpenBet bet, CancellationToken ct) => EndAsync(bet.Id, "CANCELED", null, ct);
 
+    /// <summary>
+    /// Get Predictions names, for each answer, the ten spectators who bet the most on it
+    /// (top_predictors), with the points they used and won: the rest stay unknown without
+    /// their own sign-in. Needs no scope beyond channel:manage:predictions.
+    /// </summary>
+    public async Task<IReadOnlyList<BetPredictor>> PredictorsAsync(OpenBet bet, CancellationToken ct)
+    {
+        var broadcaster = await BroadcasterIdAsync(ct);
+        var json = await SendAsync(HttpMethod.Get, $"/predictions?broadcaster_id={broadcaster}&id={Uri.EscapeDataString(bet.Id)}", null, ct);
+        return Predictors(json, bet);
+    }
+
+    /// <summary>The bettors in a Get Predictions answer, with the game's answer ids.</summary>
+    public static IReadOnlyList<BetPredictor> Predictors(JsonNode json, OpenBet bet)
+    {
+        var ours = bet.OutcomeIds.ToDictionary(p => p.Value, p => p.Key);
+        if (json["data"]?.AsArray().FirstOrDefault(p => p?["id"]?.GetValue<string>() == bet.Id) is not JsonObject prediction)
+            return [];
+        var predictors = new List<BetPredictor>();
+        foreach (var outcome in prediction["outcomes"]?.AsArray() ?? [])
+        {
+            if (outcome?["id"]?.GetValue<string>() is not { } twitchId || !ours.TryGetValue(twitchId, out var outcomeId))
+                continue;
+            foreach (var p in outcome["top_predictors"]?.AsArray() ?? [])
+            {
+                if (p?["user_id"]?.GetValue<string>() is not { Length: > 0 } userId)
+                    continue;
+                predictors.Add(new BetPredictor(userId, p["user_login"]?.GetValue<string>() ?? "", p["user_name"]?.GetValue<string>() ?? "",
+                    outcomeId, Points(p["channel_points_used"]), Points(p["channel_points_won"])));
+            }
+        }
+        return predictors;
+    }
+
+    private static long Points(JsonNode? node) => node is JsonValue value && value.TryGetValue<long>(out var points) ? points : 0;
+
     private async Task EndAsync(string predictionId, string status, string? winningOutcomeId, CancellationToken ct)
     {
         var body = new JsonObject

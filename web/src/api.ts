@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as signalR from "@microsoft/signalr";
-import type { BehaviorCases, ChannelInfo, ChannelSnapshot, MatchSummary, MatchTimeline, StatsResponse, TimelineItem } from "./types";
+import type { BehaviorCases, BettorsResponse, ChannelInfo, ChannelSnapshot, MatchSummary, MatchTimeline, StatsResponse, TimelineItem } from "./types";
 import type { BaseView } from "./games/types";
 
 /** Where the server is: the page's own origin on the site, the arena's address in the Twitch extension. */
@@ -18,6 +18,8 @@ export const api = {
   timeline: (id: string) => get<MatchTimeline>(`/api/matches/${id}/timeline`),
   stats: (query: Record<string, string>) =>
     get<StatsResponse>(`/api/stats?${new URLSearchParams(Object.entries(query).filter(([, v]) => v !== ""))}`),
+  bettors: (query: Record<string, string>) =>
+    get<BettorsResponse>(`/api/bettors?${new URLSearchParams(Object.entries(query).filter(([, v]) => v !== ""))}`),
   behaviorCases: (key: string, query: Record<string, string>) =>
     get<BehaviorCases>(`/api/behavior/${encodeURIComponent(key)}?${new URLSearchParams(Object.entries(query).filter(([, v]) => v !== ""))}`),
 };

@@ -70,6 +70,26 @@ export interface ChannelSnapshot {
   match?: MatchTimeline;
   isReplay: boolean;
   items: TimelineItem[];
+  /** This intermission also shows the bettors' leaderboard. */
+  bettors?: boolean;
+}
+
+/** A spectator who bet channel points: net = points paid out minus points bet. */
+export interface BettorStats {
+  login: string;
+  name: string;
+  bets: number;
+  wins: number;
+  pointsUsed: number;
+  pointsWon: number;
+  net: number;
+}
+
+export interface BettorsResponse {
+  bettors: BettorStats[];
+  /** Settled predictions with known bettors in the period. */
+  predictions: number;
+  pointsUsed: number;
 }
 
 export interface MatchSummary {

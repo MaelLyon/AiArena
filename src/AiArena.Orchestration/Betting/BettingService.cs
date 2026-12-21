@@ -20,6 +20,18 @@ public sealed class BettingSettings
     public bool OnReplays { get; set; }
 
     /// <summary>
+    /// The window never exceeds this share of a match whose length is known (a rerun, a match
+    /// played before it aired), so a short match is still being watched when bets close.
+    /// </summary>
+    public double MaxWindowShare { get; set; } = 1.0 / 3;
+
+    /// <summary>Shortest window the platform accepts (Twitch: 30 s).</summary>
+    public static readonly TimeSpan MinWindow = TimeSpan.FromSeconds(30);
+
+    /// <summary>Wait after a bet is settled before its bettors are read: the platform pays out first.</summary>
+    public TimeSpan ResultsDelay { get; set; } = TimeSpan.FromSeconds(5);
+
+    /// <summary>
     /// How far the Twitch video runs behind the site (capture, encoding, Twitch's player). A bet
     /// opens and is settled this long after the site shows the match start or end, so viewers
     /// see the prediction when the match appears on their video, and its result when the end
@@ -51,6 +63,9 @@ public interface IBettingPlatform
 
     /// <summary>Refunds every bet.</summary>
     Task CancelAsync(OpenBet bet, CancellationToken ct);
+
+    /// <summary>Who bet what on a settled bet, as far as the platform tells (Twitch: the ten biggest bettors of each answer).</summary>
+    Task<IReadOnlyList<BetPredictor>> PredictorsAsync(OpenBet bet, CancellationToken ct) => Task.FromResult<IReadOnlyList<BetPredictor>>([]);
 }
 
 public enum BetState { Open, Resolved, Refunded, Failed }
@@ -76,7 +91,8 @@ public sealed class BettingService(
     TimeProvider time,
     ILogger<BettingService> logger,
     IDbContextFactory<ArenaDbContext>? contexts = null,
-    MatchStore? store = null) : IChannelObserver
+    MatchStore? store = null,
+    BettorBoard? board = null) : IChannelObserver
 {
     private const int RecentCount = 20;
     private const string DelayKey = "betting-video-delay";
@@ -84,6 +100,8 @@ public sealed class BettingService(
     private readonly Lock _lock = new();
     private readonly List<BetRecord> _recent = [];
     private (Guid MatchId, OpenBet Bet, long RecordId)? _open;
+    // Matches that went off air without a result: a bet not opened yet for them is not opened at all.
+    private readonly HashSet<Guid> _endedWithoutResult = [];
     private long _nextId;
     // The last deferred step: each one waits for the one before it, so a bet is never settled before it opens.
     private Task _tail = Task.CompletedTask;
@@ -144,7 +162,13 @@ public sealed class BettingService(
 
     public Task OnAirAsync(MatchOnAir match, CancellationToken ct) => Defer(c => OpenAsync(match, c), ct);
 
-    public Task OffAirAsync(MatchOnAir match, string? outcome, CancellationToken ct) => Defer(c => SettleAsync(match, outcome, c), ct);
+    public Task OffAirAsync(MatchOnAir match, string? outcome, CancellationToken ct)
+    {
+        if (outcome is null)
+            lock (_lock)
+                _endedWithoutResult.Add(match.MatchId);
+        return Defer(c => SettleAsync(match, outcome, c), ct);
+    }
 
     /// <summary>
     /// Runs a step once the video shows what the site shows now, after the steps before it.
@@ -183,6 +207,12 @@ public sealed class BettingService(
 
     private async Task OpenAsync(MatchOnAir match, CancellationToken ct)
     {
+        lock (_lock)
+        {
+            // Cut (a rerun giving way, a skip) before the video even showed it: nothing to bet on.
+            if (_endedWithoutResult.Remove(match.MatchId))
+                return;
+        }
         if (!Active || (match.IsReplay && !settings.OnReplays))
             return;
         if (games.Get(match.GameType).Bet(match.Configuration, match.Language) is not { } proposal)
@@ -196,7 +226,7 @@ public sealed class BettingService(
             BetState.Open, null, null, time.GetUtcNow().UtcDateTime, null);
         try
         {
-            var bet = await platform.OpenAsync(proposal, settings.Window, ct);
+            var bet = await platform.OpenAsync(proposal, Window(match), ct);
             lock (_lock)
             {
                 Add(record);
@@ -217,6 +247,7 @@ public sealed class BettingService(
         (Guid MatchId, OpenBet Bet, long RecordId) open;
         lock (_lock)
         {
+            _endedWithoutResult.Remove(match.MatchId);
             if (_open is not { } current || current.MatchId != match.MatchId)
                 return;
             open = current;
@@ -231,6 +262,7 @@ public sealed class BettingService(
                 await platform.ResolveAsync(open.Bet, winner, ct);
                 Update(open.RecordId, r => r with { State = BetState.Resolved, Winner = winner });
                 logger.LogInformation("Bet of match #{Number} resolved: {Winner}.", match.Number, winner);
+                await KeepBettorsAsync(open.Bet, match, winner, ct);
             }
             else
             {
@@ -243,6 +275,36 @@ public sealed class BettingService(
         {
             Update(open.RecordId, r => r with { State = BetState.Failed, Error = ex.Message });
             logger.LogError(ex, "Bet of match #{Number} could not be settled.", match.Number);
+        }
+    }
+
+    /// <summary>
+    /// The window of a match: the configured one, shortened for a match known to be short so
+    /// bets close while it is still being watched; never under what the platform accepts.
+    /// </summary>
+    public TimeSpan Window(MatchOnAir match)
+    {
+        var window = settings.Window;
+        if (match.Duration is { } length && length * settings.MaxWindowShare < window)
+            window = length * settings.MaxWindowShare;
+        return window < BettingSettings.MinWindow ? BettingSettings.MinWindow : window;
+    }
+
+    /// <summary>Reads who won what, for the leaderboard. A failure loses the leaderboard's line, never the bet.</summary>
+    private async Task KeepBettorsAsync(OpenBet bet, MatchOnAir match, string winner, CancellationToken ct)
+    {
+        if (board is null)
+            return;
+        try
+        {
+            if (settings.ResultsDelay > TimeSpan.Zero)
+                await Task.Delay(settings.ResultsDelay, time, ct);
+            var predictors = await platform.PredictorsAsync(bet, ct);
+            await board.SaveAsync(bet.Id, match.Number, winner, predictors, time.GetUtcNow().UtcDateTime, ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "Bettors of match #{Number} could not be read.", match.Number);
         }
     }
 

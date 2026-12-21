@@ -355,3 +355,77 @@ function Bar({ value }: { value: number }) {
     </span>
   );
 }
+
+/** Spectators who bet their Twitch channel points on the matches, best first. */
+export function Bettors() {
+  useLang();
+  const b = t().bettors;
+  const [filter, setFilter] = useState({ sort: "net", days: "" });
+  const { data, error } = useResource(() => api.bettors({ ...filter, limit: "100" }), [JSON.stringify(filter)], 60000);
+  const set = (key: keyof typeof filter) => (e: React.ChangeEvent<HTMLSelectElement>) => setFilter({ ...filter, [key]: e.target.value });
+  const points = (n: number) => n.toLocaleString(t().locale);
+  return (
+    <div className="page">
+      <h1>{b.title}</h1>
+      <p>{b.explain}</p>
+      <div className="filters">
+        <select value={filter.sort} onChange={set("sort")} aria-label={b.sort}>
+          {b.sorts.map(([v, label]) => (
+            <option key={v} value={v}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <select value={filter.days} onChange={set("days")} aria-label={t().lists.period}>
+          {t().lists.periods.map(([v, label]) => (
+            <option key={v} value={v}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p className="muted">{b.partial}</p>
+      {error && <p className="warn">{error}</p>}
+      {data && data.bettors.length === 0 && <p className="muted">{b.none}</p>}
+      {data && data.bettors.length > 0 && (
+        <>
+          <p className="muted">{b.summary(data.predictions, points(data.pointsUsed))}</p>
+          <table className="stats bettors">
+            <thead>
+              <tr>
+                <th>{b.rank}</th>
+                <th>{b.bettor}</th>
+                <th>{b.net}</th>
+                <th>{b.won}</th>
+                <th>{b.used}</th>
+                <th>{b.bets}</th>
+                <th>{b.wins}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.bettors.map((x, i) => (
+                <tr key={x.login}>
+                  <td>{i + 1}</td>
+                  <td>
+                    <b>{x.name}</b>
+                    {x.name.toLowerCase() !== x.login && <span className="muted"> @{x.login}</span>}
+                  </td>
+                  <td className={x.net >= 0 ? "gain" : "loss"}>
+                    {x.net > 0 ? "+" : ""}
+                    {points(x.net)}
+                  </td>
+                  <td>{points(x.pointsWon)}</td>
+                  <td>{points(x.pointsUsed)}</td>
+                  <td>{x.bets}</td>
+                  <td>
+                    <Bar value={x.bets ? x.wins / x.bets : 0} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </div>
+  );
+}

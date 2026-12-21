@@ -4,7 +4,7 @@ import { modelColor, modelIcon, seatColor, seatLabels, shortModel } from "../are
 import { ModelChip } from "../components/Common";
 import { gameModule, type GameModule } from "../games";
 import type { BaseView } from "../games/types";
-import type { MatchSummary, ModelStats, TimelineSeat } from "../types";
+import type { BettorStats, MatchSummary, ModelStats, TimelineSeat } from "../types";
 import { forceLang, t, useLang } from "../i18n";
 import "../stream.css";
 // Broadcast view for Twitch: a fixed 1920x1080 scene, scaled to the window, to capture
@@ -41,6 +41,8 @@ export type StreamState = ReturnType<typeof useStream>;
 export function useStream(channel: LiveChannel, showHidden: boolean, lang?: string | null) {
   const info = useResource(api.channel, [channel.version], 30000);
   const stats = useResource(() => api.stats({ ranked: "true" }), [channel.version], 120000);
+  // Read again at each match start and end: a bet is settled when a match ends.
+  const bettors = useResource(() => api.bettors({ limit: "8" }), [channel.version], 600000);
   // Applied before the texts below are written.
   forceLang(lang ?? channel.match?.seats[0]?.language ?? channel.result?.seats[0]?.language ?? info.data?.language);
   const current = useLang();
@@ -54,7 +56,22 @@ export function useStream(channel: LiveChannel, showHidden: boolean, lang?: stri
     [channel.match, channel.items, showHidden, current, game],
   );
   const view = useTickingView(folded, channel.status === "Live");
-  return { info, stats, game, view };
+  return { info, stats, bettors, game, view };
+}
+
+/** How long the end screen stays before the bettors' leaderboard takes the rest of the intermission (20 s by default). */
+const BettorsAfterMs = 8000;
+
+/** True once `ms` have passed since `key` last changed: one timer, nothing runs in a loop. */
+function useAfter(key: unknown, ms: number, active: boolean) {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    setDone(false);
+    if (!active) return;
+    const timer = setTimeout(() => setDone(true), ms);
+    return () => clearTimeout(timer);
+  }, [key, active, ms]);
+  return done;
 }
 
 /** The scene (1920x1080, or 1080x1920 when vertical), scaled. */
@@ -66,14 +83,20 @@ export function StreamFrame({ channel, stream, showHidden, scale, vertical = fal
   vertical?: boolean;
   className?: string;
 }) {
-  const { info, stats, game, view } = stream;
+  const { info, stats, bettors, game, view } = stream;
   const live = channel.status === "Live" && view && game;
   const size = sceneSize(vertical);
+  // Some intermissions (Broadcast:BettorsEvery) end on the bettors' leaderboard, when there is one.
+  const topBettors = bettors.data?.bettors ?? [];
+  const wantsBettors = channel.status === "Intermission" && !!info.data?.now.bettors && topBettors.length > 0;
+  const showBettors = useAfter(channel.version, BettorsAfterMs, wantsBettors) && wantsBettors;
   return (
     <div className={`stream ${vertical ? "vertical" : ""} ${className}`} style={{ ...size, transform: `scale(${scale})` }}>
       <TopBar channel={channel} view={view} game={game} />
       {live ? (
         <game.StreamScene view={view} showHidden={showHidden} matchId={channel.match?.matchId} vertical={vertical} />
+      ) : showBettors ? (
+        <BettorsScreen bettors={topBettors} next={info.data?.upcoming[0]} />
       ) : channel.status === "Intermission" && channel.result ? (
         <EndScreen
           game={game}
@@ -158,6 +181,34 @@ function EndScreen({ game, seats, outcome, reason, next }: {
           </div>
         ))}
       </div>
+      {next && <NextUp match={next} />}
+    </div>
+  );
+}
+
+function BettorsScreen({ bettors, next }: { bettors: BettorStats[]; next?: MatchSummary }) {
+  const s = t().stream;
+  const points = (n: number) => s.points(n.toLocaleString(t().locale));
+  return (
+    <div className="s-screen s-bettors">
+      <div className="s-end-title">{s.bettorsTitle}</div>
+      <div className="s-end-reason">{s.bettorsHint}</div>
+      <ol className="s-bettors-list">
+        {bettors.slice(0, 8).map((b, i) => (
+          <li key={b.login} className={i < 3 ? `podium p${i + 1}` : ""}>
+            <span className="s-bettor-rank">{i + 1}</span>
+            <span className="s-bettor-name">{b.name}</span>
+            <span className="s-bettor-bets">
+              {b.wins}/{b.bets}
+            </span>
+            <span className={`s-bettor-net ${b.net >= 0 ? "gain" : "loss"}`}>
+              {b.net > 0 ? "+" : ""}
+              {points(b.net)}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="s-bettors-site">{s.bettorsSite}</div>
       {next && <NextUp match={next} />}
     </div>
   );
