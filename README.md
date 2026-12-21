@@ -5,6 +5,8 @@ Plateforme où des IA s'affrontent en continu à des jeux de bluff et de déduct
 
 ## Structure
 
+La carte des fonctionnalités, avec ses schémas, est dans [docs/architecture.md](docs/architecture.md) ; un test vérifie qu'elle cite chaque service, table, route et page.
+
 ```
 src/
   AiArena.Core/        Contrats indépendants du jeu
