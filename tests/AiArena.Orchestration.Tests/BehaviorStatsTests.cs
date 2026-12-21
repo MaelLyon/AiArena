@@ -50,4 +50,48 @@ public class BehaviorStatsTests
         Assert.Equal(before, await arena.Store.BehaviorStatsAsync(new StatsFilter(), DecisionMetrics.Keys));
         Assert.Equal(0, await arena.Store.BackfillBehaviorAsync(_ => []));
     }
+
+    [Fact]
+    public async Task The_decisions_behind_an_indicator_can_be_listed_and_opened()
+    {
+        using var arena = new TestArena();
+        var orchestrator = arena.Orchestrator();
+        Assert.Equal(CycleOutcome.Completed, await orchestrator.RunCycleAsync());
+        Assert.Equal(CycleOutcome.Completed, await orchestrator.RunCycleAsync());
+        var key = WerewolfBehavior.DoctorSelfProtect;
+        var stat = (await arena.Store.BehaviorStatsAsync()).Single(s => s.Key == key);
+
+        var all = await arena.Store.BehaviorCasesAsync(key, null, null, 500, AiArena.Games.GameCatalog.SeatName);
+        Assert.Equal(stat.Opportunities, all.Total);
+        Assert.Equal(0, all.SeatsWithoutReferences);
+        Assert.All(all.Cases, c => Assert.Equal("protect", c.Kind));
+        Assert.All(all.Cases, c => Assert.Equal(c.Occurred, c.Target == c.Seat));
+        Assert.All(all.Cases, c => Assert.Equal("Doctor", c.Role));
+        // Newest match first.
+        Assert.Equal(all.Cases.Select(c => c.Number).OrderByDescending(n => n), all.Cases.Select(c => c.Number));
+
+        var occurred = await arena.Store.BehaviorCasesAsync(key, null, true, 500, AiArena.Games.GameCatalog.SeatName);
+        var notOccurred = await arena.Store.BehaviorCasesAsync(key, null, false, 500, AiArena.Games.GameCatalog.SeatName);
+        Assert.Equal(stat.Value, occurred.Total);
+        Assert.Equal(all.Total, occurred.Total + notOccurred.Total);
+        Assert.Single((await arena.Store.BehaviorCasesAsync(key, null, null, 1, AiArena.Games.GameCatalog.SeatName)).Cases);
+
+        // The case is the recorded decision, so the replay can open at it.
+        var first = all.Cases[0];
+        var record = await arena.Store.LoadRecordAsync(first.MatchId);
+        Assert.Equal(first.Target, record!.Actions[first.Action].Action.Target);
+    }
+
+    [Fact]
+    public async Task Seats_computed_before_references_are_counted_but_not_listed()
+    {
+        using var arena = new TestArena();
+        Assert.Equal(CycleOutcome.Completed, await arena.Orchestrator().RunCycleAsync());
+        await using (var db = await arena.Contexts.CreateDbContextAsync())
+            await db.Seats.ExecuteUpdateAsync(s => s.SetProperty(x => x.BehaviorJson, x => x.BehaviorJson!.Replace("\"occasions\"", "\"old\"")));
+
+        var cases = await arena.Store.BehaviorCasesAsync(DecisionMetrics.Fallback, null, null, 100, AiArena.Games.GameCatalog.SeatName);
+        Assert.Equal(0, cases.Total);
+        Assert.True(cases.SeatsWithoutReferences > 0);
+    }
 }

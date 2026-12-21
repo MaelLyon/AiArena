@@ -141,6 +141,30 @@ laisse qu'une réponse refusée, comptée dans `invalid_reply`.
 Ce sont des constats, pas des jugements : voter contre un autre loup peut être une ruse, et un
 Docteur qui se protège toujours peut avoir raison.
 
+### Retrouver les décisions derrière un indicateur
+
+Chaque indicateur garde les décisions sur lesquelles il repose (`MetricOccasion` : index de
+l'action, tour, et si cette décision montre le comportement), pour une analyse plus poussée :
+
+- Indicateurs jugés décision par décision (`wolf_votes_wolf`, `seer_*`, `doctor_self_protect`) : une
+  référence par occasion, avec son verdict.
+- Verdicts sur toute la partie (`doctor_never_self`, `doctor_same_target`) : toutes les protections
+  de la partie, chacune portant le verdict de la partie.
+- `wolf_self_reveal` : chaque message public du loup, chacun avec son propre verdict ; l'aveu
+  pointe donc vers le message qui avoue.
+- `invalid_reply` et `fallback` : seules les décisions concernées (toutes les autres sont des
+  occasions où cela ne s'est pas produit). Les moyennes (tokens, latence) n'ont pas de référence.
+
+`GET /api/behavior/{clé}?model=…&role=…&occurred=true|false&limit=…`, avec les filtres du
+classement, liste ces décisions, des parties les plus récentes aux plus anciennes : partie, tour,
+joueur, rôle, coup joué, cible, texte, pensée, erreurs, verdict. Sur le site, chaque case de
+« Façon de jouer », des réponses invalides et des replis mène à cette liste (`#/behavior/{clé}`),
+et chaque ligne ouvre le replay sur la décision (`#/replay/{id}?action=n`), en pause, informations
+cachées affichées.
+
+Les sièges calculés avant l'ajout des références comptent dans le classement mais ne peuvent pas
+être listés ; la réponse donne leur nombre (`seatsWithoutReferences`).
+
 ### Où c'est fait
 
 - `src/AiArena.Core/Matches/BehaviorMetrics.cs` : `SeatMetric`, `DecisionMetrics`, `BehaviorMetrics.Of`.

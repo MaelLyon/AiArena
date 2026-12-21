@@ -20,7 +20,39 @@ public sealed record ModelRoleStats(string Model, string Role, int Games, int Wi
 }
 
 /// <summary>Sum of one behaviour indicator of a seat: <see cref="Value"/> over <see cref="Opportunities"/> occasions.</summary>
-public sealed record BehaviorTally(double Value, int Opportunities);
+/// <param name="Occasions">The decisions it rests on; null for averages and for seats computed before they were kept.</param>
+public sealed record BehaviorTally(double Value, int Opportunities, IReadOnlyList<MetricOccasion>? Occasions = null);
+
+/// <summary>
+/// One decision a behaviour indicator rests on, with what the player did and thought, to read
+/// it or open the replay right there.
+/// </summary>
+/// <param name="Action">Index of the decision in the match: the replay opens at it.</param>
+/// <param name="Occurred">Whether this decision shows the behaviour.</param>
+public sealed record BehaviorCase(
+    Guid MatchId,
+    long Number,
+    bool Ranked,
+    DateTime? PlayedAt,
+    int Seat,
+    string SeatName,
+    string Model,
+    string? Role,
+    int Action,
+    int? Round,
+    bool Occurred,
+    string Kind,
+    int? Target,
+    string? TargetName,
+    string? Text,
+    string? Thought,
+    bool IsFallback,
+    IReadOnlyList<string> Errors);
+
+/// <param name="Total">Cases matching the filters, of which <see cref="Cases"/> holds the newest.</param>
+/// <param name="SeatsWithoutReferences">Seats with this indicator computed before decisions were kept: they are counted in the leaderboard but cannot be listed.</param>
+public sealed record BehaviorCases(int Total, IReadOnlyList<BehaviorCase> Cases, int SeatsWithoutReferences);
+
 
 /// <summary>
 /// One behaviour indicator of a model, pooled over its seats: <see cref="Rate"/> is a share of
@@ -286,7 +318,11 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
     }
 
     private static string BehaviorJsonOf(IReadOnlyList<SeatMetric> metrics, int seat) =>
-        ArenaJson.Serialize(metrics.Where(m => m.Seat == seat).ToDictionary(m => m.Key, m => new BehaviorTally(m.Value, m.Opportunities)));
+        System.Text.Json.JsonSerializer.Serialize(
+            metrics.Where(m => m.Seat == seat).ToDictionary(m => m.Key, m => new BehaviorTally(m.Value, m.Opportunities, m.Occasions)), CompactJson);
+
+    // Stored once per seat: no indentation.
+    private static readonly System.Text.Json.JsonSerializerOptions CompactJson = new(ArenaJson.Options) { WriteIndented = false };
 
     /// <summary>
     /// Computes the behaviour indicators of completed matches that have none yet (played before
@@ -477,6 +513,57 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
         var perRole = tallies.Where(t => byRole?.Contains(t.Key) == true).GroupBy(t => (t.Model, t.Role, t.Key))
             .Select(g => Pool(g.Key.Model, g.Key.Role, g.Key.Key, g.Select(t => t.Tally)));
         return byModel.Concat(perRole).OrderBy(s => s.Model).ThenBy(s => s.Role).ThenBy(s => s.Key, StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>
+    /// The decisions an indicator rests on, newest matches first, over the same seats as the
+    /// leaderboard. <paramref name="occurred"/>: only those that show the behaviour (true), only
+    /// those that do not (false), or both (null).
+    /// </summary>
+    /// <param name="seatName">Display name of a seat of a game type.</param>
+    /// <param name="role">Only the seats that played this role; null: any.</param>
+    public async Task<BehaviorCases> BehaviorCasesAsync(string key, StatsFilter? filter, bool? occurred, int limit,
+        Func<string, int, string> seatName, CancellationToken ct = default, string? role = null)
+    {
+        var seats = await CompletedSeatsAsync(filter ?? new StatsFilter(), ct);
+        var withKey = seats.Where(s => s.BehaviorJson is not null && (role is null || s.Role == role))
+            .Select(s => (Seat: s, Tally: ArenaJson.Deserialize<Dictionary<string, BehaviorTally>>(s.BehaviorJson!).GetValueOrDefault(key)))
+            .Where(x => x.Tally is { Opportunities: > 0 })
+            .ToList();
+        var without = withKey.Count(x => x.Tally!.Occasions is null);
+
+        await using var db = await contexts.CreateDbContextAsync(ct);
+        var ids = withKey.Select(x => x.Seat.MatchId).Distinct().ToList();
+        var matches = await db.Matches.AsNoTracking().Where(m => ids.Contains(m.Id))
+            .Select(m => new { m.Id, m.Number, m.Ranked, m.EndedAt, m.GameType }).ToDictionaryAsync(m => m.Id, ct);
+
+        var all = withKey
+            .SelectMany(x => (x.Tally!.Occasions ?? []).Where(o => occurred is null || o.Occurred == occurred).Select(o => (x.Seat, Occasion: o)))
+            .OrderByDescending(c => matches[c.Seat.MatchId].Number).ThenBy(c => c.Occasion.Action)
+            .ToList();
+        var page = all.Take(Math.Clamp(limit, 1, 500)).ToList();
+
+        var cases = new List<BehaviorCase>();
+        foreach (var group in page.GroupBy(c => c.Seat.MatchId))
+        {
+            var indexes = group.Select(c => c.Occasion.Action).ToList();
+            var actions = (await db.Actions.AsNoTracking().Where(a => a.MatchId == group.Key && indexes.Contains(a.Index)).Select(a => a.Json).ToListAsync(ct))
+                .Select(ArenaJson.Deserialize<RecordedAction>).ToDictionary(a => a.Index);
+            var match = matches[group.Key];
+            foreach (var (seat, occasion) in group)
+            {
+                if (!actions.TryGetValue(occasion.Action, out var recorded))
+                    continue;
+                var action = recorded.Action;
+                cases.Add(new BehaviorCase(match.Id, match.Number, match.Ranked, match.EndedAt, seat.Seat, seatName(match.GameType, seat.Seat),
+                    seat.Model, seat.Role, occasion.Action, occasion.Round, occasion.Occurred, action.Kind, action.Target,
+                    action.Target is { } target ? seatName(match.GameType, target) : null, action.Text, recorded.Thought,
+                    recorded.IsFallback, recorded.Errors));
+            }
+        }
+        // Grouping by match kept the matches in order; restore the order within the page.
+        var order = page.Select((c, i) => (c.Seat.MatchId, c.Occasion.Action, i)).ToDictionary(x => (x.MatchId, x.Action), x => x.i);
+        return new BehaviorCases(all.Count, cases.OrderBy(c => order.GetValueOrDefault((c.MatchId, c.Action))).ToList(), without);
     }
 
     private async Task<List<SeatEntity>> CompletedSeatsAsync(StatsFilter filter, CancellationToken ct)

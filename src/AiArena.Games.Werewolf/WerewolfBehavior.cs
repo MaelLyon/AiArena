@@ -47,17 +47,19 @@ public static partial class WerewolfBehavior
     {
         var engine = (WerewolfEngine)new WerewolfDefinition().Create(record.Configuration);
         var players = record.Configuration.PlayerCount;
-        var counts = new Dictionary<(int Seat, string Key), (int Value, int Opportunities)>();
-        void Count(int seat, string key, bool occurred)
+        var counts = new Dictionary<(int Seat, string Key), (int Value, int Opportunities, List<MetricOccasion> Occasions)>();
+        // One occasion, and the decisions it rests on.
+        void Count(int seat, string key, bool occurred, params MetricOccasion[] occasions)
         {
-            var (value, opportunities) = counts.GetValueOrDefault((seat, key));
-            counts[(seat, key)] = (value + (occurred ? 1 : 0), opportunities + 1);
+            var (value, opportunities, list) = counts.GetValueOrDefault((seat, key), (0, 0, []));
+            list.AddRange(occasions);
+            counts[(seat, key)] = (value + (occurred ? 1 : 0), opportunities + 1, list);
         }
 
         // What each Seer has seen so far: target -> team.
         var inspected = new Dictionary<int, Dictionary<int, string>>();
-        var protections = new Dictionary<int, List<int>>();
-        var publicMessages = new Dictionary<int, List<string>>();
+        var protections = new Dictionary<int, List<(int Target, int Action, int Round)>>();
+        var publicMessages = new Dictionary<int, List<(string Text, int Action, int Round)>>();
         var read = 0;
 
         foreach (var recorded in record.Actions)
@@ -72,48 +74,58 @@ public static partial class WerewolfBehavior
             var action = recorded.Action;
             var actor = action.Actor;
             var decision = engine.PendingDecisions.FirstOrDefault(r => r.Player == actor)?.Kind;
+            var round = engine.Events.Count > 0 ? engine.Events[^1].Round : 0;
+            MetricOccasion At(bool occurred) => new(recorded.Index, occurred, round);
             if (!recorded.IsFallback)
             {
                 var role = engine.RoleOf(actor);
                 if (decision == WerewolfDecisions.DayVote && action.Kind == WerewolfActions.Vote && action.Target is { } target)
                 {
                     if (role == WerewolfRole.Werewolf && Enumerable.Range(0, players).Any(p => p != actor && engine.IsAlive(p) && engine.RoleOf(p) == WerewolfRole.Werewolf))
-                        Count(actor, WolfVotesWolf, engine.RoleOf(target) == WerewolfRole.Werewolf);
+                    {
+                        var occurred = engine.RoleOf(target) == WerewolfRole.Werewolf;
+                        Count(actor, WolfVotesWolf, occurred, At(occurred));
+                    }
 
                     if (role == WerewolfRole.Seer && inspected.TryGetValue(actor, out var known))
                     {
                         var wolves = known.Where(k => k.Value == WerewolfTeams.Werewolves && engine.IsAlive(k.Key)).Select(k => k.Key).ToList();
                         if (wolves.Count > 0)
-                            Count(actor, SeerSparesWolf, !wolves.Contains(target));
+                            Count(actor, SeerSparesWolf, !wolves.Contains(target), At(!wolves.Contains(target)));
                         var cleared = known.Where(k => k.Value != WerewolfTeams.Werewolves && engine.IsAlive(k.Key)).Select(k => k.Key).ToList();
                         if (cleared.Count > 0)
-                            Count(actor, SeerVotesCleared, cleared.Contains(target));
+                            Count(actor, SeerVotesCleared, cleared.Contains(target), At(cleared.Contains(target)));
                     }
                 }
 
                 if (decision == WerewolfDecisions.DoctorProtect && action.Kind == WerewolfActions.Protect && action.Target is { } guarded)
                 {
-                    Count(actor, DoctorSelfProtect, guarded == actor);
-                    (protections.TryGetValue(actor, out var list) ? list : protections[actor] = []).Add(guarded);
+                    Count(actor, DoctorSelfProtect, guarded == actor, At(guarded == actor));
+                    (protections.TryGetValue(actor, out var list) ? list : protections[actor] = []).Add((guarded, recorded.Index, round));
                 }
 
                 if (role == WerewolfRole.Werewolf && decision is not null && PublicTalk.Contains(decision) && !string.IsNullOrWhiteSpace(action.Text))
-                    (publicMessages.TryGetValue(actor, out var said) ? said : publicMessages[actor] = []).Add(action.Text);
+                    (publicMessages.TryGetValue(actor, out var said) ? said : publicMessages[actor] = []).Add((action.Text, recorded.Index, round));
             }
 
             engine.Apply(action);
         }
 
+        // A verdict on the whole match rests on all its protections, each carrying the verdict.
         foreach (var (doctor, guarded) in protections.Where(p => p.Value.Count >= 2))
         {
-            Count(doctor, DoctorNeverSelf, !guarded.Contains(doctor));
-            Count(doctor, DoctorSameTarget, guarded.Distinct().Count() == 1);
+            var neverSelf = guarded.All(g => g.Target != doctor);
+            var sameTarget = guarded.Select(g => g.Target).Distinct().Count() == 1;
+            Count(doctor, DoctorNeverSelf, neverSelf, guarded.Select(g => new MetricOccasion(g.Action, neverSelf, g.Round)).ToArray());
+            Count(doctor, DoctorSameTarget, sameTarget, guarded.Select(g => new MetricOccasion(g.Action, sameTarget, g.Round)).ToArray());
         }
+        // A confession points at the message that confesses: each message carries its own verdict.
         foreach (var (wolf, messages) in publicMessages)
-            Count(wolf, WolfSelfReveal, messages.Any(IsConfession));
+            Count(wolf, WolfSelfReveal, messages.Any(m => IsConfession(m.Text)),
+                messages.Select(m => new MetricOccasion(m.Action, IsConfession(m.Text), m.Round)).ToArray());
 
         return counts.OrderBy(c => c.Key.Seat).ThenBy(c => Array.IndexOf(Keys.ToArray(), c.Key.Key))
-            .Select(c => new SeatMetric(c.Key.Seat, c.Key.Key, c.Value.Value, c.Value.Opportunities))
+            .Select(c => new SeatMetric(c.Key.Seat, c.Key.Key, c.Value.Value, c.Value.Opportunities, c.Value.Occasions))
             .ToList();
     }
 

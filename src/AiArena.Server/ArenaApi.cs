@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using AiArena.Core.Games;
 using AiArena.Core.Matches;
+using AiArena.Games;
 using AiArena.Orchestration;
 using AiArena.Orchestration.Broadcast;
 using AiArena.Orchestration.Persistence;
@@ -111,6 +112,16 @@ public static class ArenaApi
             var filter = new StatsFilter(ranked, null, Empty(model), Empty(language), Empty(memory), Empty(personality), since);
             return new StatsResponse(await store.ModelStatsAsync(filter, ct), await store.ModelRoleStatsAsync(filter, ct),
                 await store.BehaviorStatsAsync(filter, DecisionMetrics.Keys, ct));
+        });
+
+        // The decisions behind a behaviour indicator, to read them or open the replay right there.
+        // occurred: true (the behaviour happened), false (it did not), absent (both).
+        api.MapGet("/behavior/{key}", async (string key, MatchStore store, bool? ranked, string? model, string? language, string? memory,
+            string? personality, string? role, int? days, bool? occurred, int? limit, TimeProvider time, CancellationToken ct) =>
+        {
+            DateTime? since = days is > 0 ? time.GetUtcNow().UtcDateTime.AddDays(-days.Value) : null;
+            var filter = new StatsFilter(ranked, null, Empty(model), Empty(language), Empty(memory), Empty(personality), since);
+            return await store.BehaviorCasesAsync(key, filter, occurred, limit ?? 100, GameCatalog.SeatName, ct, Empty(role));
         });
     }
 

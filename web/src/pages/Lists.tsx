@@ -64,6 +64,11 @@ export function Ranking() {
   // The game's own indicators: every key the decisions do not share, in the server's order.
   const gameKeys = [...new Set(behavior.filter((b) => b.role == null && !DECISION_KEYS.includes(b.key)).map((b) => b.key))];
   const behaviorModels = [...new Set(behavior.filter((b) => gameKeys.includes(b.key)).map((b) => b.model))];
+  // The decisions behind a cell, with the leaderboard's filters.
+  const cases = (key: string, model: string, role?: string) =>
+    `#/behavior/${encodeURIComponent(key)}?${new URLSearchParams(
+      Object.entries({ ...filter, model, role: role ?? "", occurred: "true" }).filter(([, v]) => v !== ""),
+    )}`;
 
   return (
     <div className="page">
@@ -114,10 +119,10 @@ export function Ranking() {
               </td>
               <td>{s.costUsd.toFixed(4)} $</td>
               <td>
-                <Share stat={find(s.model, "invalid_reply")} />
+                <Share stat={find(s.model, "invalid_reply")} href={cases("invalid_reply", s.model)} />
               </td>
               <td>
-                <Share stat={find(s.model, "fallback")} />
+                <Share stat={find(s.model, "fallback")} href={cases("fallback", s.model)} />
               </td>
               <td>
                 <Tokens input={find(s.model, "input_tokens")} output={find(s.model, "output_tokens")} />
@@ -153,7 +158,7 @@ export function Ranking() {
                 <Bar value={s.winRate} />
               </td>
               <td>
-                <Share stat={find(s.model, "invalid_reply", s.role)} />
+                <Share stat={find(s.model, "invalid_reply", s.role)} href={cases("invalid_reply", s.model, s.role)} />
               </td>
               <td>
                 <Latency stat={find(s.model, "latency_ms", s.role)} />
@@ -188,7 +193,7 @@ export function Ranking() {
                   </td>
                   {gameKeys.map((key) => (
                     <td key={key}>
-                      <Share stat={find(model, key)} count />
+                      <Share stat={find(model, key)} count href={cases(key, model)} />
                     </td>
                   ))}
                 </tr>
@@ -204,13 +209,127 @@ export function Ranking() {
 /** Indicators every game shares, computed from the decisions (server: DecisionMetrics). */
 const DECISION_KEYS = ["invalid_reply", "fallback", "input_tokens", "output_tokens", "latency_ms"];
 
-/** A share of occasions, with their number when `count`; a dash when there was no occasion. */
-function Share({ stat, count }: { stat?: BehaviorStats; count?: boolean }) {
+/**
+ * A share of occasions, with their number when `count`; a dash when there was no occasion.
+ * With `href`, a link to the decisions behind it.
+ */
+function Share({ stat, count, href }: { stat?: BehaviorStats; count?: boolean; href?: string }) {
   if (!stat || stat.opportunities === 0) return <span className="muted">–</span>;
-  return (
-    <span title={t().lists.occasions(stat.opportunities)}>
+  const l = t().lists;
+  const content = (
+    <>
       {(stat.rate * 100).toFixed(1)} %{count && <span className="muted"> ({stat.opportunities})</span>}
-    </span>
+    </>
+  );
+  return href ? (
+    <a href={href} title={`${l.occasions(stat.opportunities)} · ${l.seeCases}`}>
+      {content}
+    </a>
+  ) : (
+    <span title={l.occasions(stat.opportunities)}>{content}</span>
+  );
+}
+
+/** Label and explanation of an indicator, the game's or the decisions'. */
+function indicatorLabel(key: string): [string, string] {
+  const l = t().lists;
+  if (key === "invalid_reply") return [l.invalid, l.invalidTitle];
+  if (key === "fallback") return [l.fallback, l.fallbackTitle];
+  return anyBehaviorLabel(key) ?? [key, key];
+}
+
+/** The decisions behind a behaviour indicator, each opening the replay right there. */
+export function BehaviorCasesPage({ indicator, query }: { indicator: string; query: URLSearchParams }) {
+  useLang();
+  const c = t().cases;
+  const [occurred, setOccurred] = useState(query.get("occurred") ?? "true");
+  const filters = Object.fromEntries(
+    ["ranked", "model", "role", "language", "memory", "personality", "days"].map((k) => [k, query.get(k) ?? ""]),
+  );
+  const { data, error } = useResource(
+    () => api.behaviorCases(indicator, { ...filters, occurred, limit: "200" }),
+    [indicator, query.toString(), occurred],
+  );
+  const [label, help] = indicatorLabel(indicator);
+  const shown = data?.cases ?? [];
+  const role = filters.role;
+
+  return (
+    <div className="page">
+      <p>
+        <a href="#/ranking">{c.back}</a>
+      </p>
+      <h1>{label}</h1>
+      <p className="muted">{help}</p>
+      <div className="filters">
+        {filters.model && <ModelChip model={filters.model} />}
+        {role && <span>{anyRoleLabel(role)}</span>}
+        <select value={occurred} onChange={(e) => setOccurred(e.target.value)} aria-label={c.show}>
+          <option value="true">{c.occurred}</option>
+          <option value="false">{c.notOccurred}</option>
+          <option value="">{c.both}</option>
+        </select>
+      </div>
+      {error && <p className="warn">{error}</p>}
+      {data && <p className="muted">{data.cases.length ? c.total(data.cases.length, data.total) : c.none}</p>}
+      {data && data.seatsWithoutReferences > 0 && <p className="muted">{c.withoutReferences(data.seatsWithoutReferences)}</p>}
+      {shown.length > 0 && (
+        <table className="stats cases">
+          <thead>
+            <tr>
+              <th>{c.match}</th>
+              <th>{c.round}</th>
+              <th>{c.player}</th>
+              <th>{c.decision}</th>
+              <th>{c.thought}</th>
+              <th>{c.verdict}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((x) => (
+              <tr key={`${x.matchId}-${x.action}`}>
+                <td>
+                  <a href={`#/replay/${x.matchId}?action=${x.action}`} title={c.open}>
+                    {t().match(x.number)}
+                  </a>
+                </td>
+                <td>{x.round ?? "–"}</td>
+                <td>
+                  {x.seatName}
+                  {x.role && <span className="muted"> · {anyRoleLabel(x.role)}</span>}
+                  {!filters.model && (
+                    <>
+                      {" "}
+                      <ModelChip model={x.model} />
+                    </>
+                  )}
+                </td>
+                <td>
+                  <code>{x.kind}</code>
+                  {x.targetName && <> → {x.targetName}</>}
+                  {x.text && <q>{x.text}</q>}
+                  {x.isFallback && <span className="warn"> ({c.fallback})</span>}
+                  {x.errors.length > 0 && (
+                    <details>
+                      <summary className="muted">
+                        {c.errors} ({x.errors.length})
+                      </summary>
+                      <ul>
+                        {x.errors.map((e, i) => (
+                          <li key={i}>{e}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </td>
+                <td className="thought">{x.thought ?? "–"}</td>
+                <td>{x.occurred ? c.yes : c.no}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
   );
 }
 

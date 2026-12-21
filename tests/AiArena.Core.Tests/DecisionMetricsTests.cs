@@ -11,7 +11,7 @@ public class DecisionMetricsTests
             Enumerable.Repeat("invalid", fallback ? attempts : attempts - 1).ToList(), TimeSpan.FromMilliseconds(latencyMs), Usage: usage);
 
     private static MatchRecord Match(params RecordedAction[] actions) => new(
-        Guid.NewGuid(), new GameConfiguration("test", 2, 1), [], actions, [], new GameResult("x", [], "x"),
+        Guid.NewGuid(), new GameConfiguration("test", 2, 1), [], actions.Select((a, i) => a with { Index = i }).ToList(), [], new GameResult("x", [], "x"),
         DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch);
 
     [Fact]
@@ -24,10 +24,13 @@ public class DecisionMetricsTests
             Decision(1)));
         SeatMetric Get(int seat, string key) => metrics.Single(m => m.Seat == seat && m.Key == key);
 
-        Assert.Equal(new SeatMetric(0, DecisionMetrics.InvalidReply, 2, 3), Get(0, DecisionMetrics.InvalidReply));
-        Assert.Equal(new SeatMetric(0, DecisionMetrics.Fallback, 1, 3), Get(0, DecisionMetrics.Fallback));
-        Assert.Equal(new SeatMetric(1, DecisionMetrics.InvalidReply, 0, 1), Get(1, DecisionMetrics.InvalidReply));
-        Assert.Equal(new SeatMetric(1, DecisionMetrics.Fallback, 0, 1), Get(1, DecisionMetrics.Fallback));
+        static string Sum(SeatMetric m) => $"{m.Value}/{m.Opportunities} [{string.Join(',', m.Occasions!.Select(o => o.Action))}]";
+        Assert.Equal("2/3 [1,2]", Sum(Get(0, DecisionMetrics.InvalidReply)));
+        Assert.Equal("1/3 [2]", Sum(Get(0, DecisionMetrics.Fallback)));
+        Assert.Equal("0/1 []", Sum(Get(1, DecisionMetrics.InvalidReply)));
+        Assert.Equal("0/1 []", Sum(Get(1, DecisionMetrics.Fallback)));
+        // Only the decisions that show the behaviour are pointed at: every other one is an occasion where it did not.
+        Assert.All(metrics.Where(m => m.Occasions is not null).SelectMany(m => m.Occasions!), o => Assert.True(o.Occurred));
     }
 
     [Fact]

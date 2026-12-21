@@ -10,23 +10,26 @@ import type { MatchTimeline } from "../types";
 const MaxGapMs = 6000;
 const TickMs = 100;
 
-export function Replay({ id }: { id: string }) {
+/** `action`: index of a decision to open at, paused, with the hidden information shown. */
+export function Replay({ id, action }: { id: string; action?: string }) {
   useLang();
   const { data: timeline, error } = useResource(() => api.timeline(id), [id]);
   if (error) return <div className="page empty">{t().replay.notFound(error)}</div>;
   if (!timeline) return <div className="page empty">{t().replay.loading}</div>;
   const game = gameModule(timeline.gameType);
   if (!game) return <div className="page empty">{t().unknownGame(timeline.gameType)}</div>;
-  return <Player timeline={timeline} game={game} />;
+  return <Player key={action} timeline={timeline} game={game} action={action === undefined ? undefined : Number(action)} />;
 }
 
-function Player({ timeline, game }: { timeline: MatchTimeline; game: GameModule }) {
+function Player({ timeline, game, action }: { timeline: MatchTimeline; game: GameModule; action?: number }) {
   const lang = useLang();
   const r = t().replay;
-  const [cursor, setCursor] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  // A decision to look at: the replay stops right after it, thoughts shown.
+  const target = action === undefined ? undefined : timeline.items.find((i) => i.decision?.index === action);
+  const [cursor, setCursor] = useState(target?.timeMs ?? 0);
+  const [playing, setPlaying] = useState(!target);
   const [speed, setSpeed] = useState(1);
-  const [showHidden, setShowHidden] = useState(false);
+  const [showHidden, setShowHidden] = useState(!!target);
   const items = timeline.items;
   const end = timeline.durationMs;
 
@@ -98,6 +101,18 @@ function Player({ timeline, game }: { timeline: MatchTimeline; game: GameModule 
         ))}
         <button onClick={() => (setCursor(end), setPlaying(false))}>{r.result}</button>
       </div>
+
+      {target?.decision && (
+        <div className="focus-decision">
+          <strong>
+            {r.decision(target.decision.index)} · {timeline.seats[target.decision.actor]?.name}
+          </strong>{" "}
+          <code>{target.decision.kind}</code>
+          {target.decision.target != null && <> → {timeline.seats[target.decision.target]?.name}</>}
+          {target.decision.text && <q>{target.decision.text}</q>}
+          {target.decision.thought && <p className="muted">{target.decision.thought}</p>}
+        </div>
+      )}
 
       <game.Stage view={view} showHidden={showHidden} />
 

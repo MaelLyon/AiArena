@@ -4,13 +4,13 @@ import { createRoot } from "react-dom/client";
 import "./styles.css";
 import { Live } from "./pages/Live";
 import { Replay } from "./pages/Replay";
-import { Ranking, Replays, Schedule } from "./pages/Lists";
+import { BehaviorCasesPage, Ranking, Replays, Schedule } from "./pages/Lists";
 import { Stream } from "./pages/Stream";
 import { Admin, AdminSignInEvent, TokenKey } from "./pages/Admin";
 import { api, useResource } from "./api";
 import { chooseLang, languages, setDefaultLang, t, useLang } from "./i18n";
 
-// Hash routes: #/ (live), #/replays, #/replay/{id}, #/schedule, #/ranking, and #/stream
+// Hash routes: #/ (live), #/replays, #/replay/{id}[?action=n], #/schedule, #/ranking, #/behavior/{key}?model=…, and #/stream
 // (1920x1080 broadcast scene for OBS, options after "?"), #/admin (operator, not linked).
 function useRoute() {
   const [hash, setHash] = useState(location.hash);
@@ -27,7 +27,7 @@ function App() {
   const { parts, query } = useRoute();
   const [page, id] = parts;
   if (page === "stream") return <Stream query={query} />;
-  return <Site page={page} id={id} />;
+  return <Site page={page} id={id} query={query} />;
 }
 
 /** Signed in to the administration in this browser tab. */
@@ -41,7 +41,7 @@ function useAdminSignedIn() {
   return signedIn;
 }
 
-function Site({ page, id }: { page: string; id?: string }) {
+function Site({ page, id, query }: { page: string; id?: string; query: URLSearchParams }) {
   const lang = useLang();
   const channel = useResource(api.channel, [], 300000);
   useEffect(() => setDefaultLang(channel.data?.language), [channel.data?.language]);
@@ -61,7 +61,7 @@ function Site({ page, id }: { page: string; id?: string }) {
         </a>
         <nav>
           {links.map(([path, label]) => (
-            <a key={path} href={`#/${path}`} className={page === path || (page === "replay" && path === "replays") ? "active" : ""}>
+            <a key={path} href={`#/${path}`} className={page === path || (page === "replay" && path === "replays") || (page === "behavior" && path === "ranking") ? "active" : ""}>
               {label}
             </a>
           ))}
@@ -87,8 +87,9 @@ function Site({ page, id }: { page: string; id?: string }) {
         {page === "" && <Live />}
         {page === "schedule" && <Schedule />}
         {page === "replays" && <Replays />}
-        {page === "replay" && id && <Replay id={id} />}
+        {page === "replay" && id && <Replay id={id} action={query.get("action") ?? undefined} />}
         {page === "ranking" && <Ranking />}
+        {page === "behavior" && id && <BehaviorCasesPage indicator={decodeURIComponent(id)} query={query} />}
         {page === "admin" && <Admin />}
       </main>
       <footer className="site-footer">

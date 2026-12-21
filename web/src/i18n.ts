@@ -49,6 +49,7 @@ const fr = {
     position: "Position",
     speed: "Vitesse",
     result: "Résultat et statistiques",
+    decision: (n: number) => `Décision n° ${n}`,
   },
   lists: {
     noFinished: "Aucune partie terminée.",
@@ -85,6 +86,29 @@ const fr = {
     behaviorExplain:
       "Calculé par le code depuis les transcriptions, sans IA. Chaque case : part des occasions où le comportement s'est produit, et entre parenthèses le nombre d'occasions. Survolez un titre pour sa définition. Un constat, pas un jugement : voter contre un autre loup peut être une ruse.",
     occasions: (n: number) => `${n} occasion(s)`,
+    seeCases: "Voir les décisions concernées",
+  },
+  cases: {
+    back: "← Classement",
+    show: "Afficher",
+    occurred: "Le comportement s'est produit",
+    notOccurred: "Il ne s'est pas produit",
+    both: "Toutes les occasions",
+    total: (shown: number, total: number) => `${total} décision(s)${shown < total ? `, les ${shown} plus récentes affichées` : ""}.`,
+    withoutReferences: (n: number) =>
+      `${n} siège(s) calculé(s) avant que les décisions soient gardées : comptés dans le classement, absents de cette liste.`,
+    none: "Aucune décision.",
+    match: "Partie",
+    round: "Tour",
+    player: "Joueur",
+    decision: "Décision",
+    thought: "Pensée",
+    verdict: "Verdict",
+    yes: "oui",
+    no: "non",
+    fallback: "repli",
+    open: "Ouvrir dans le replay",
+    errors: "Réponses refusées",
   },
 };
 
@@ -135,6 +159,7 @@ const en: Messages = {
     position: "Position",
     speed: "Speed",
     result: "Result and statistics",
+    decision: (n) => `Decision #${n}`,
   },
   lists: {
     noFinished: "No finished game yet.",
@@ -171,6 +196,28 @@ const en: Messages = {
     behaviorExplain:
       "Computed by code from the transcripts, no AI involved. Each cell: share of the occasions where the behaviour happened, and in brackets the number of occasions. Hover a heading for its definition. A fact, not a verdict: voting against another wolf can be a ploy.",
     occasions: (n) => `${n} occasion(s)`,
+    seeCases: "See the decisions behind it",
+  },
+  cases: {
+    back: "← Leaderboard",
+    show: "Show",
+    occurred: "The behaviour happened",
+    notOccurred: "It did not happen",
+    both: "Every occasion",
+    total: (shown, total) => `${total} decision(s)${shown < total ? `, the ${shown} most recent shown` : ""}.`,
+    withoutReferences: (n) => `${n} seat(s) computed before decisions were kept: counted in the leaderboard, missing from this list.`,
+    none: "No decision.",
+    match: "Game",
+    round: "Round",
+    player: "Player",
+    decision: "Decision",
+    thought: "Thought",
+    verdict: "Verdict",
+    yes: "yes",
+    no: "no",
+    fallback: "fallback",
+    open: "Open in the replay",
+    errors: "Refused answers",
   },
 };
 

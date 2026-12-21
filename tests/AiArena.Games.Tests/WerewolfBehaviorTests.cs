@@ -57,6 +57,21 @@ public class WerewolfBehaviorTests
     }
 
     [Fact]
+    public void Each_occasion_points_at_the_decision_and_its_round()
+    {
+        var engine = Game();
+        var (a, b) = (Seats(engine, WerewolfRole.Werewolf)[0], Seats(engine, WerewolfRole.Werewolf)[1]);
+        var actions = ToFirstVoteEnd(engine, Script(engine, r =>
+            r.Kind == WerewolfDecisions.DayVote && r.Player == a ? new GameAction(a, WerewolfActions.Vote, b) : null));
+
+        var metric = WerewolfBehavior.Compute(Record(engine, actions)).Single(m => m.Seat == a && m.Key == WerewolfBehavior.WolfVotesWolf);
+        var occasion = Assert.Single(metric.Occasions!);
+        Assert.True(occasion.Occurred);
+        Assert.Equal(new GameAction(a, WerewolfActions.Vote, b), actions[occasion.Action].Action);
+        Assert.Equal(All(engine, WerewolfEvents.VoteCast)[0].Round, occasion.Round);
+    }
+
+    [Fact]
     public void A_lone_werewolf_has_no_fellow_to_vote_against()
     {
         var engine = Create(8, 1, (WerewolfOptions.WerewolvesKey, "1"));
@@ -152,6 +167,11 @@ public class WerewolfBehaviorTests
         Assert.Equal((2, 2), behavior[(doctor, WerewolfBehavior.DoctorSelfProtect)]);
         Assert.Equal((0, 1), behavior[(doctor, WerewolfBehavior.DoctorNeverSelf)]);
         Assert.Equal((1, 1), behavior[(doctor, WerewolfBehavior.DoctorSameTarget)]);
+
+        // A verdict on the match points at every protection it rests on.
+        var sameTarget = WerewolfBehavior.Compute(Record(engine, actions)).Single(m => m.Key == WerewolfBehavior.DoctorSameTarget);
+        Assert.Equal([1, 2], sameTarget.Occasions!.Select(o => o.Round));
+        Assert.All(sameTarget.Occasions!, o => Assert.Equal(WerewolfActions.Protect, actions[o.Action].Action.Kind));
     }
 
     [Fact]
@@ -195,6 +215,11 @@ public class WerewolfBehaviorTests
         var wolf = Seats(engine0, WerewolfRole.Werewolf)[0];
         var (engine, actions) = Debate(r => r.Player == wolf && r.Kind == WerewolfDecisions.DayDiscussion ? text : null);
         Assert.Equal((counted, 1), Behavior(engine, actions)[(wolf, WerewolfBehavior.WolfSelfReveal)]);
+
+        // The reference is the message itself.
+        var occasion = Assert.Single(WerewolfBehavior.Compute(Record(engine, actions)).Single(m => m.Key == WerewolfBehavior.WolfSelfReveal).Occasions!);
+        Assert.Equal(text, actions[occasion.Action].Action.Text);
+        Assert.Equal(counted == 1, occasion.Occurred);
     }
 
     [Fact]
@@ -253,7 +278,7 @@ public class WerewolfBehaviorTests
             var record = await runner.RunAsync(module.Definition.Create(configuration), agents);
 
             var metrics = BehaviorMetrics.Of(record, module);
-            Assert.Equal(metrics, BehaviorMetrics.Of(record, module));
+            Assert.Equal(ArenaJson.Serialize(metrics), ArenaJson.Serialize(BehaviorMetrics.Of(record, module)));
             var roles = record.Events.Where(e => e.Type == WerewolfEvents.RoleAssigned).ToDictionary(e => e.Actor!.Value, e => Enum.Parse<WerewolfRole>(e.Data!["role"]));
             foreach (var m in metrics)
             {
@@ -268,6 +293,25 @@ public class WerewolfBehaviorTests
                     _ => roles[m.Seat],
                 };
                 Assert.Equal(expected, roles[m.Seat]);
+
+                // References: decisions of this seat; per decision, as many as occasions and occurrences.
+                if (m.Occasions is { } occasions)
+                {
+                    Assert.All(occasions, o => Assert.Equal(m.Seat, record.Actions[o.Action].Action.Actor));
+                    Assert.All(occasions, o => Assert.NotNull(o.Round));
+                    if (m.Key is WerewolfBehavior.WolfVotesWolf or WerewolfBehavior.SeerSparesWolf or WerewolfBehavior.SeerVotesCleared
+                        or WerewolfBehavior.DoctorSelfProtect)
+                    {
+                        Assert.Equal(m.Opportunities, occasions.Count);
+                        Assert.Equal(m.Value, occasions.Count(o => o.Occurred));
+                    }
+                    if (m.Key is WerewolfBehavior.DoctorNeverSelf or WerewolfBehavior.DoctorSameTarget)
+                        Assert.All(occasions, o => Assert.Equal(m.Value == 1, o.Occurred));
+                    if (m.Key == WerewolfBehavior.WolfSelfReveal)
+                        Assert.Equal(m.Value == 1, occasions.Any(o => o.Occurred));
+                }
+                else
+                    Assert.Contains(m.Key, new[] { DecisionMetrics.InputTokens, DecisionMetrics.OutputTokens, DecisionMetrics.LatencyMs });
             }
 
             double Sum(string key, bool opportunities = false) =>

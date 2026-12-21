@@ -133,6 +133,36 @@ export interface BehaviorStats {
   rate: number;
 }
 
+/** A decision a behaviour indicator rests on (/api/behavior/{key}). */
+export interface BehaviorCase {
+  matchId: string;
+  number: number;
+  ranked: boolean;
+  playedAt?: string;
+  seat: number;
+  seatName: string;
+  model: string;
+  role?: string | null;
+  /** Index of the decision: the replay opens at it. */
+  action: number;
+  round?: number | null;
+  occurred: boolean;
+  kind: string;
+  target?: number | null;
+  targetName?: string | null;
+  text?: string | null;
+  thought?: string | null;
+  isFallback: boolean;
+  errors: string[];
+}
+
+export interface BehaviorCases {
+  total: number;
+  cases: BehaviorCase[];
+  /** Seats computed before decisions were kept: counted in the leaderboard, not listed. */
+  seatsWithoutReferences: number;
+}
+
 export interface StatsResponse {
   models: ModelStats[];
   behavior: BehaviorStats[];

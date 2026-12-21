@@ -8,7 +8,17 @@ namespace AiArena.Core.Matches;
 /// occasion), an average otherwise (tokens, milliseconds). Summing Value and Opportunities over
 /// seats and matches, then dividing, gives the pooled rate or average of a model.
 /// </summary>
-public sealed record SeatMetric(int Seat, string Key, double Value, int Opportunities);
+/// <param name="Occasions">
+/// The decisions the indicator rests on, to find them again in the match. Null when there is
+/// nothing to point at (an average over every decision).
+/// </param>
+public sealed record SeatMetric(int Seat, string Key, double Value, int Opportunities, IReadOnlyList<MetricOccasion>? Occasions = null);
+
+/// <summary>A decision an indicator rests on.</summary>
+/// <param name="Action">Index of the recorded action (<see cref="RecordedAction.Index"/>).</param>
+/// <param name="Occurred">Whether this decision shows the behaviour.</param>
+/// <param name="Round">Round of the game when the decision was taken, when the game was replayed.</param>
+public sealed record MetricOccasion(int Action, bool Occurred, int? Round = null);
 
 /// <summary>
 /// Indicators every game has, read from the recorded decisions only. Each decision of a seat
@@ -33,20 +43,52 @@ public static class DecisionMetrics
 
     public static IReadOnlyList<string> Keys { get; } = [InvalidReply, Fallback, InputTokens, OutputTokens, LatencyMs];
 
-    public static IReadOnlyList<SeatMetric> Of(MatchRecord record)
+    /// <param name="rounds">Round of each action by index, when known.</param>
+    public static IReadOnlyList<SeatMetric> Of(MatchRecord record, IReadOnlyList<int>? rounds = null)
     {
+        int? RoundOf(RecordedAction a) => rounds is not null && a.Index < rounds.Count ? rounds[a.Index] : null;
+
+        // Every decision is an occasion: only the ones that show the behaviour are pointed at.
+        List<MetricOccasion> Where(IEnumerable<RecordedAction> actions, Func<RecordedAction, bool> occurred) =>
+            actions.Where(occurred).Select(a => new MetricOccasion(a.Index, true, RoundOf(a))).ToList();
+
         var metrics = new List<SeatMetric>();
         foreach (var seat in record.Actions.GroupBy(a => a.Action.Actor).OrderBy(g => g.Key))
         {
             var decisions = seat.Count();
-            metrics.Add(new(seat.Key, InvalidReply, seat.Count(a => a.Errors.Count > 0 || a.IsFallback), decisions));
-            metrics.Add(new(seat.Key, Fallback, seat.Count(a => a.IsFallback), decisions));
+            var invalid = Where(seat, a => a.Errors.Count > 0 || a.IsFallback);
+            var fallbacks = Where(seat, a => a.IsFallback);
+            metrics.Add(new(seat.Key, InvalidReply, invalid.Count, decisions, invalid));
+            metrics.Add(new(seat.Key, Fallback, fallbacks.Count, decisions, fallbacks));
             metrics.Add(new(seat.Key, InputTokens,
                 seat.Sum(a => (double)((a.Usage?.InputTokens ?? 0) + (a.Usage?.CacheReadTokens ?? 0) + (a.Usage?.CacheWriteTokens ?? 0))), decisions));
             metrics.Add(new(seat.Key, OutputTokens, seat.Sum(a => (double)(a.Usage?.OutputTokens ?? 0)), decisions));
             metrics.Add(new(seat.Key, LatencyMs, seat.Sum(a => a.Duration.TotalMilliseconds), decisions));
         }
         return metrics;
+    }
+
+    /// <summary>
+    /// The round each action was taken in, by replaying the match: the round of the last event
+    /// before it. Null when the record no longer replays.
+    /// </summary>
+    public static IReadOnlyList<int>? Rounds(MatchRecord record, IGameDefinition definition)
+    {
+        try
+        {
+            var engine = definition.Create(record.Configuration);
+            var rounds = new List<int>(record.Actions.Count);
+            foreach (var recorded in record.Actions)
+            {
+                rounds.Add(engine.Events.Count > 0 ? engine.Events[^1].Round : 0);
+                engine.Apply(recorded.Action);
+            }
+            return rounds;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            return null;
+        }
     }
 }
 
@@ -59,17 +101,12 @@ public static class BehaviorMetrics
 {
     public static IReadOnlyList<SeatMetric> Of(MatchRecord record, IGameModule? module)
     {
-        var metrics = DecisionMetrics.Of(record).ToList();
-        if (module is null)
-            return metrics;
-        try
-        {
-            metrics.AddRange(module.Behavior(record));
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
-        {
+        var rounds = module is null ? null : DecisionMetrics.Rounds(record, module.Definition);
+        var metrics = DecisionMetrics.Of(record, rounds).ToList();
+        if (module is null || rounds is null)
             // A record the rules no longer replay (flagged by MatchReplayer.Verify): only the decisions' indicators.
-        }
+            return metrics;
+        metrics.AddRange(module.Behavior(record));
         return metrics;
     }
 }
