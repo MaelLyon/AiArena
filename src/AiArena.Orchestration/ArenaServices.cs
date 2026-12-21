@@ -75,6 +75,8 @@ public static class ArenaServices
         services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Twitch.StreamTitle>());
         services.AddSingleton<Twitch.ChatCommands>();
         services.AddSingleton<Twitch.ITwitchEventHandler>(sp => sp.GetRequiredService<Twitch.ChatCommands>());
+        services.AddSingleton<Twitch.DiscordAlerts>();
+        services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Twitch.DiscordAlerts>());
         services.AddSingleton<Twitch.TwitchClips>();
         services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Twitch.TwitchClips>());
         services.AddSingleton<Twitch.TwitchRewards>();

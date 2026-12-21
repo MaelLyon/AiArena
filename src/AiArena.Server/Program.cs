@@ -37,6 +37,8 @@ builder.Services.AddChannel<SignalRChannelPublisher>(broadcast);
 builder.Services.AddBetting(
     builder.Configuration.GetSection(AiArena.Orchestration.Betting.BettingSettings.Section).Get<AiArena.Orchestration.Betting.BettingSettings>() ?? new(),
     builder.Configuration.GetSection(AiArena.Orchestration.Betting.TwitchSettings.Section).Get<AiArena.Orchestration.Betting.TwitchSettings>() ?? new());
+builder.Services.AddSingleton(
+    builder.Configuration.GetSection(AiArena.Orchestration.Twitch.AlertSettings.Section).Get<AiArena.Orchestration.Twitch.AlertSettings>() ?? new());
 
 // Application Insights, when its connection string is set (Azure sets it on the web app).
 if (!string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
