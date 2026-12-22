@@ -1,6 +1,7 @@
 # Copies the latest matches already aired, as the site's public API serves them (costs left
 # out), to the branch "shorts-data": the material of the vertical shorts, made off the VPS.
-# Reads only: GET requests through an SSH tunnel, with the deployment's secrets. Started by hand.
+# Reads only: GET requests to the public site (repository variable SITE_URL, when set), no
+# secret. Started by hand.
 name: Matches for the shorts
 
 on:
@@ -22,58 +23,22 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Tunnel to prd
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
-        run: |
-          if [ -z "$VPS_HOST" ] || [ -z "$SSH_KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
-            echo "Set the secrets VPS_HOST, VPS_SSH_KEY and VPS_KNOWN_HOSTS first (the deployment's)." >&2
-            exit 1
-          fi
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_vps
-          chmod 600 ~/.ssh/id_vps
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          cat > ~/.ssh/config <<'EOF'
-          Host *
-            IdentityFile ~/.ssh/id_vps
-            IdentitiesOnly yes
-            StrictHostKeyChecking yes
-            BatchMode yes
-            ServerAliveInterval 20
-            ServerAliveCountMax 6
-          EOF
-          # The VPS's SSH port sometimes does not answer for a few minutes: try again.
-          for attempt in 1 2 3 4 5; do
-            if ssh -f -N -o ExitOnForwardFailure=yes -L 18080:127.0.0.1:8080 "$VPS_HOST"; then break; fi
-            [ "$attempt" = 5 ] && exit 1
-            sleep $(( attempt * 30 ))
-          done
-          curl -fsS --retry 10 --retry-delay 3 --retry-all-errors --max-time 10 http://127.0.0.1:18080/health > /dev/null
-
       - name: Read the matches
         env:
           COUNT: ${{ inputs.count }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://191-45-5-129.sslip.io' }}
           CHANNEL: ${{ vars.TWITCH_CHANNEL }}
         run: |
           mkdir -p out/matches
-          curl -fsS --max-time 60 'http://127.0.0.1:18080/api/matches?limit=500' \
+          curl -fsS --max-time 60 --retry 5 --retry-delay 10 "$SITE_URL/api/matches?limit=500" \
             | jq --argjson n "$COUNT" '[.[] | select(.broadcastCount > 0) | del(.costUsd)] | .[:$n]' > out/matches.json
           jq -n --arg channel "$CHANNEL" '{channel: $channel}' > out/meta.json
           for id in $(jq -r '.[].id' out/matches.json); do
-            curl -fsS --max-time 60 --retry 5 --retry-delay 10 "http://127.0.0.1:18080/api/matches/$id/timeline" \
+            curl -fsS --max-time 60 --retry 5 --retry-delay 10 "$SITE_URL/api/matches/$id/timeline" \
               | jq -c 'del(.costUsd) | del(.items[].decision?.costUsd)' > "out/matches/$id.json"
             sleep 1
           done
           du -sh out
-
-      - name: Remove the key
-        if: always()
-        run: rm -f ~/.ssh/id_vps
 
       - name: Replace the branch
         run: |
