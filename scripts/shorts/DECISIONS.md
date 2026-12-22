@@ -42,7 +42,8 @@
 
 ## Fabrication et publication
 
-- **Vérification manuelle** (22/12) : une proposition par jour, lisible en une minute, qu'il valide ou modifie. Il publie lui-même.
+- **Vérification manuelle** (22/12) : une proposition par jour, lisible en une minute, qu'il valide ou modifie.
+- **Claude envoie les vidéos sur la chaîne YouTube « AiArena »** (22/12), à la demande du propriétaire, avec `shorts-publish.yml`. En public seulement après son « publie » pour cette vidéo-là.
 - **Tout passe par son abonnement Claude**, pas par une API payée au token (22/12).
 - **Pour un nouveau style, montrer d'abord des images fixes**, pas une vidéo (22/12). Ne pas tout générer tant que le style n'est pas choisi.
 - **Chaîne à afficher : `twitch.tv/ai_arena_`** (22/12), **en bas et en petit**, jamais en haut de l'image. La 19 l'a en haut : accepté pour celle-là seulement.
