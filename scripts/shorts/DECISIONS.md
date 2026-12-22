@@ -1,0 +1,41 @@
+# Décisions du propriétaire sur les shorts
+
+À lire **avant** de proposer une histoire et avant de fabriquer ou retoucher un short. Ces règles sont acquises : ne pas les redemander, ne pas les lui faire répéter.
+
+**Tenir ce fichier à jour.** À chaque remarque du propriétaire qui vaut pour les prochains shorts, ajouter ou corriger la règle tout de suite (date, règle, raison), la pousser sur `main` et le lui dire en une phrase. Une remarque qui ne vaut que pour une vidéo n'entre pas ici. Si une nouvelle décision en contredit une ancienne, remplacer l'ancienne. N'écrire que ce qu'il a dit ou validé ; un choix de Claude va dans la dernière partie.
+
+## Histoire
+
+- **Donner le contexte** (22/12). Quelqu'un qui n'a pas vu la partie doit savoir qui joue, ce qui s'est passé avant, et quand. Un premier essai allait trop vite.
+- **Expliquer pourquoi un personnage sait ou fait quelque chose** (22/12). « Mistral figures it out » ne suffisait pas : on ne savait pas comment. Dire l'indice en quelques mots et le montrer. S'il n'y a pas de raison dans la partie, ne pas en laisser supposer une.
+- **Mais pas de longues explications** (22/12). Le premier style avait trop de texte : le contexte passe par une phrase du conteur et par l'image.
+- **Aller jusqu'au bout** (22/12). Montrer la conséquence : si le menteur est éliminé ensuite, on le voit.
+
+## Image
+
+- **Style : cartes à jouer gravées, table en bois, bougie, en 3D** (22/12). Son préféré parmi tous les essais.
+- **Rien qui fasse « AI slop »** (22/12). Refusés : robots, néons et dégradés violets, 3D lisse, montages de texte animé.
+- **Un personnage n'a devant lui que sa vraie carte** (22/12). Un loup avec la carte du Docteur portait à confusion. Rôle inconnu : carte face cachée.
+- **Mouvements fluides** (22/12). La distribution des cartes était saccadée.
+- **L'action doit se suivre** : la lisibilité du jeu était sa réserve sur le style des cartes (22/12).
+
+## Voix et langue
+
+- **Des voix pour les personnages** (22/12), et un jeu théâtral dans l'histoire, pas dans le ton.
+- **Des voix qui sonnent humaines** (22/12) : débit vif (le conteur était trop lent), de l'émotion, un ton qui colle à ce qui est dit, une voix qui ne « part pas trop loin », pas d'accents ratés.
+- **Voix validées** : conteur et DeepSeek « A » du casting, jeu calme, une prise par réplique (22/12).
+- **Anglais seulement pour l'instant**, en gardant la possibilité d'autres langues (22/12).
+
+## Fabrication et publication
+
+- **Vérification manuelle** (22/12) : une proposition par jour, lisible en une minute, qu'il valide ou modifie. Il publie lui-même.
+- **Tout passe par son abonnement Claude**, pas par une API payée au token (22/12).
+- **Pour un nouveau style, montrer d'abord des images fixes**, pas une vidéo (22/12). Ne pas tout générer tant que le style n'est pas choisi.
+- **Chaîne à afficher : `twitch.tv/ai_arena_`** (22/12).
+
+## Choix de Claude, à confirmer ou à changer
+
+- Durée de 35 à 45 secondes ; sous-titres toujours présents, pour une lecture sans le son.
+- Conteur britannique ; une voix fixe par IA (`look/cast.json`).
+- « AI Arena · game #… · real AI lines » en petit en bas de l'image.
+- Pierres noires pour les votes, médaille d'or pour le maire, carte déchirée pour un éliminé.

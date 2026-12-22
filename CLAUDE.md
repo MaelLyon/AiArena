@@ -15,3 +15,5 @@
   puis suivre `gh api repos/MaelLyon/AiArena/actions/runs`. Ne pas couper une partie : l'option
   `-f 'inputs[force]=true'` seulement si le propriétaire le demande.
 - Le VPS est limité en processeur : rien de coûteux en continu sur la page `#/stream`.
+- Shorts YouTube : lire `scripts/shorts/DECISIONS.md` (décisions du propriétaire) avant d'y toucher, et y noter
+  toute nouvelle remarque qui vaut pour la suite.
