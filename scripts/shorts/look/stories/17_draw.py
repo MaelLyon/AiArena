@@ -18,12 +18,11 @@ def matin():
         h=abs(math.sin(t*4.4))*.13*ease(t/.3);at(c,0,.05,.06+h,-.02+.03*math.sin(t*5.5),-.45*h);at(n,0,0,0)
     return draw
 def vivant():
-    # the "dead" one: whole, there, and it knocks twice
-    c=group(card('back',.014));n=name('deepseek')
+    # the "dead" one, whole and well lit, at the same table as Mistral
+    c=group(card('back',.014));n=name('deepseek');m=group(card('back',.014));z=seal('mistral')
     def draw(i,t,k):
-        u=out(t/.4);lit(i,1.8,3.9,430,'#ffc88a',1.25);look(mix((.2,-6.9,8.7),(.1,-6.5,8.2),k),(.05,-1.15,0),53)
-        z=sum(.75*math.sin(math.pi*min(1,max(0,(t-plan.KNOCK-m*.34)/.17))) for m in(0,1))*.6
-        at(c,(1-u)*7,.05,.06+.5*z,.03,-.38*z);at(n,(1-u)*7,0,0)
+        u=out(t/.45);lit(i,-2.0,4.6,470,'#ffd09a',1.3);look(mix((-.5,-7.7,7.9),(-.35,-6.9,7.0),k),mix((-.1,-1.7,0),(-.1,-1.7,0),k),44)
+        at(c,-.3,-.7-7*(1-u),.05,-.03);at(n,-.3,-.75-7*(1-u),0);at(m,1.35,3.75,.05,-.09);at(z,.62,1.75,.06)
     return draw
 def autre():
     d=group(card('back',.014));n=put(card('name_deepseek_2',.006,2.5,.64,.03),.12,-2.42,.05,.015);s=seal('deepseek');s.location=(-1.12,-2.42,.06);n=group(n,s);m=group(card('back',.014));z=seal('mistral')

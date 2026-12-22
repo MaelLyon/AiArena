@@ -2,6 +2,7 @@
   "1": { "who": "narrator", "text": "At night, the wolves secretly attack Deep Seek." },
   "2": { "who": "narrator", "text": "The Doctor saves him. But the village isn't told." },
   "3": { "who": "narrator", "text": "Mistral just gave itself away." },
+  "4": { "who": "narrator", "text": "But Deep Seek is alive. He is sitting right there." },
   "251": { "who": "Mistral", "text": "Deep Seek was killed last night. Was he protected?", "acting": "She opens the morning debate, grave and concerned, sure of her effect. She has no idea she just made a mistake." },
   "271": { "who": "DeepSeek", "text": "Only the wolves knew DeepSeek was their target.", "acting": "Very calm and quiet, he has just noticed the slip. Slow, precise, almost amused, like a detective closing a trap." }
 }

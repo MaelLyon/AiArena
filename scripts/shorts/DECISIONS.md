@@ -9,6 +9,7 @@
 - **Donner le contexte** (22/12). Quelqu'un qui n'a pas vu la partie doit savoir qui joue, ce qui s'est passé avant, et quand. Un premier essai allait trop vite.
 - **Expliquer pourquoi un personnage sait ou fait quelque chose** (22/12). « Mistral figures it out » ne suffisait pas : on ne savait pas comment. Dire l'indice en quelques mots et le montrer. S'il n'y a pas de raison dans la partie, ne pas en laisser supposer une.
 - **Dire qui peut savoir quoi, même dans un short sans conteur** (22/12). Dans « La gaffe », il n'a pas compris pourquoi seuls les loups savaient : il manquait que la cible avait été sauvée en secret. Relire chaque réplique en se demandant ce que le spectateur ignore des règles.
+- **De vraies phrases** (22/12), pas d'étiquettes : « DeepSeek, alive. » manquait de contexte.
 - **Mais pas de longues explications** (22/12). Le premier style avait trop de texte : le contexte passe par une phrase du conteur et par l'image.
 - **Aller jusqu'au bout** (22/12). Montrer la conséquence : si le menteur est éliminé ensuite, on le voit.
 - **L'histoire doit surprendre** (22/12). La 23 est bien ; la 22 souffre d'être une partie classique : on vote, quelqu'un est éliminé. Ce n'est pas interdit, mais il faut en être conscient et le dire en la proposant.
@@ -26,6 +27,7 @@
 ## Image
 
 - **Style : cartes à jouer gravées, table en bois, bougie, en 3D** (22/12). Son préféré parmi tous les essais.
+- **Chaque geste d'une carte doit avoir un sens évident** (22/12). La carte qui tape sur la table paraissait bizarre.
 - **Rien qui fasse « AI slop »** (22/12). Refusés : robots, néons et dégradés violets, 3D lisse, montages de texte animé.
 - **Un personnage n'a devant lui que sa vraie carte** (22/12). Un loup avec la carte du Docteur portait à confusion. Rôle inconnu : carte face cachée.
 - **Mouvements fluides** (22/12). La distribution des cartes était saccadée.
