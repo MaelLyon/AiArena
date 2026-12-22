@@ -1,7 +1,8 @@
 # Copies the latest matches already aired, as the site's public API serves them (costs left
 # out), to the branch "shorts-data": the material of the vertical shorts, made off the VPS.
 # Reads only: GET requests to the public site (repository variable SITE_URL, when set), no
-# secret. Started by hand.
+# secret. Started by hand. Some GitHub machines cannot reach the VPS (about one in five):
+# another one then takes over.
 name: Matches for the shorts
 
 on:
@@ -22,11 +23,26 @@ jobs:
   copy:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    steps:
+    outputs: &outputs
+      reached: ${{ steps.reach.outputs.reached }}
+    steps: &steps
+      - name: Can this machine reach the site?
+        id: reach
+        env:
+          SITE_URL: &site ${{ vars.SITE_URL || 'https://191-45-5-129.sslip.io' }}
+        run: |
+          for _ in 1 2 3; do
+            if curl -fsS --max-time 15 -o /dev/null "$SITE_URL/health"; then echo "reached=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 5
+          done
+          echo "This machine cannot reach the site."
+          echo "reached=false" >> "$GITHUB_OUTPUT"
+
       - name: Read the matches
+        if: steps.reach.outputs.reached == 'true'
         env:
           COUNT: ${{ inputs.count }}
-          SITE_URL: ${{ vars.SITE_URL || 'https://191-45-5-129.sslip.io' }}
+          SITE_URL: *site
           CHANNEL: ${{ vars.TWITCH_CHANNEL }}
         run: |
           mkdir -p out/matches
@@ -41,6 +57,7 @@ jobs:
           du -sh out
 
       - name: Replace the branch
+        if: steps.reach.outputs.reached == 'true'
         run: |
           # One commit without history: the branch never grows, main is not touched.
           cd out
@@ -51,3 +68,42 @@ jobs:
           git commit -qm "Aired matches for the shorts"
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)" \
             push -qf "https://github.com/${{ github.repository }}.git" shorts-data
+
+  copy-2:
+    needs: copy
+    if: needs.copy.outputs.reached == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs: *outputs
+    steps: *steps
+
+  copy-3:
+    needs: copy-2
+    if: needs.copy-2.outputs.reached == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs: *outputs
+    steps: *steps
+
+  copy-4:
+    needs: copy-3
+    if: needs.copy-3.outputs.reached == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs: *outputs
+    steps: *steps
+
+  copy-5:
+    needs: copy-4
+    if: needs.copy-4.outputs.reached == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs: *outputs
+    steps: *steps
+
+  unreachable:
+    needs: copy-5
+    if: needs.copy-5.outputs.reached == 'false'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "::error::No machine could reach the site." && exit 1

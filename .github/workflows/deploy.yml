@@ -52,13 +52,14 @@ jobs:
   deploy:
     needs: test
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 10
     permissions:
       contents: write
+    outputs:
+      request: ${{ steps.ask.outputs.request }}
     env:
       FORCE: ${{ inputs.force && 'true' || 'false' }}
       MAX_WAIT_MINUTES: ${{ inputs.max_wait_minutes || 120 }}
-      SITE_URL: ${{ vars.SITE_URL || 'https://191-45-5-129.sslip.io' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -75,26 +76,87 @@ jobs:
           git push -f origin "$request:refs/heads/deploy"
           echo "request=$request" >> "$GITHUB_OUTPUT"
 
+  # Some GitHub machines cannot reach the VPS: the next one, a new machine, then takes over
+  # (scripts/ci/follow-deploy.sh). Skipped when the one before did the job.
+  follow-1:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    outputs:
+      reached: ${{ steps.follow.outputs.reached }}
+    env:
+      REQUEST: ${{ needs.deploy.outputs.request }}
+      MAX_WAIT_MINUTES: ${{ inputs.max_wait_minutes || 120 }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://191-45-5-129.sslip.io' }}
+    steps:
+      - uses: actions/checkout@v4
       - name: Follow the deployment on the VPS
-        env:
-          REQUEST: ${{ steps.ask.outputs.request }}
-        run: |
-          # The site may not answer for a moment: only the time limits end the wait.
-          start=$(date +%s); shown=; seen=false
-          limit=$(( MAX_WAIT_MINUTES * 60 + 45 * 60 ))
-          while [ $(( $(date +%s) - start )) -lt "$limit" ]; do
-            status=$(curl -fsS --max-time 15 "$SITE_URL/deploy-status.json" 2> /dev/null || true)
-            if [ "$(jq -r '.request? // empty' <<< "$status" 2> /dev/null)" = "$REQUEST" ]; then
-              seen=true
-              state=$(jq -r .state <<< "$status"); message=$(jq -r .message <<< "$status")
-              if [ "$message" != "$shown" ]; then echo "$(date -u +%T) $state: $message"; shown=$message; fi
-              case "$state" in
-                deployed) exit 0 ;;
-                failed) jq -r '.log[]?' <<< "$status"; exit 1 ;;
-              esac
-            fi
-            sleep 15
-          done
-          if [ "$seen" = true ]; then echo "The deployment did not end in time." >&2
-          else echo "The VPS never said it took the request: on the VPS, journalctl -u ai-arena-deploy" >&2; fi
-          exit 1
+        id: follow
+        run: bash scripts/ci/follow-deploy.sh
+
+  follow-2:
+    needs: [deploy, follow-1]
+    if: needs.follow-1.outputs.reached == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    outputs:
+      reached: ${{ steps.follow.outputs.reached }}
+    env:
+      REQUEST: ${{ needs.deploy.outputs.request }}
+      MAX_WAIT_MINUTES: ${{ inputs.max_wait_minutes || 120 }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://191-45-5-129.sslip.io' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Follow the deployment on the VPS
+        id: follow
+        run: bash scripts/ci/follow-deploy.sh
+
+  follow-3:
+    needs: [deploy, follow-2]
+    if: needs.follow-2.outputs.reached == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    outputs:
+      reached: ${{ steps.follow.outputs.reached }}
+    env:
+      REQUEST: ${{ needs.deploy.outputs.request }}
+      MAX_WAIT_MINUTES: ${{ inputs.max_wait_minutes || 120 }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://191-45-5-129.sslip.io' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Follow the deployment on the VPS
+        id: follow
+        run: bash scripts/ci/follow-deploy.sh
+
+  follow-4:
+    needs: [deploy, follow-3]
+    if: needs.follow-3.outputs.reached == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    outputs:
+      reached: ${{ steps.follow.outputs.reached }}
+    env:
+      REQUEST: ${{ needs.deploy.outputs.request }}
+      MAX_WAIT_MINUTES: ${{ inputs.max_wait_minutes || 120 }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://191-45-5-129.sslip.io' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Follow the deployment on the VPS
+        id: follow
+        run: bash scripts/ci/follow-deploy.sh
+
+  follow-5:
+    needs: [deploy, follow-4]
+    if: needs.follow-4.outputs.reached == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      REQUEST: ${{ needs.deploy.outputs.request }}
+      MAX_WAIT_MINUTES: ${{ inputs.max_wait_minutes || 120 }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://191-45-5-129.sslip.io' }}
+      LAST: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Follow the deployment on the VPS
+        id: follow
+        run: bash scripts/ci/follow-deploy.sh
