@@ -1,0 +1,12 @@
+const {chromium}=require('playwright'),fs=require('fs');const py=fs.readFileSync('shapes.json');const S=JSON.parse(py);
+const path=(p,m)=>'M'+p.map(([x,y])=>[(m?10-x:x)*10,100-y*10].map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
+const card=(kind)=>{const wolf=kind==='wolf',ink='#1d1712',red='#9c2a1c';const hatch=[...Array(70)].map((_,i)=>`<path d="M${-60+i*3} 110 L${20+i*3} -10" stroke="#e9dcbd" stroke-width="${0.35+0.5*((i*7)%5)/5}" opacity=".5"/>`).join('');
+const sun=[...Array(48)].map((_,i)=>{const a=i*Math.PI/24,r=i%2?46:41;return `<path d="M${50+34*Math.cos(a)} ${44+34*Math.sin(a)}L${50+r*Math.cos(a)} ${44+r*Math.sin(a)}" stroke="${ink}" stroke-width=".9"/>`}).join('');
+return `<style>@font-face{font-family:F;src:url(file://${__dirname}/fonts/node_modules/@fontsource/im-fell-english/files/im-fell-english-latin-400-normal.woff2)}body{margin:0;width:750px;height:1150px;background:#e6d7b4;position:relative;font-family:F;color:${ink}}.b{position:absolute;border:solid ${ink}}</style>
+<div class=b style="inset:34px;border-width:7px"></div><div class=b style="inset:50px;border-width:2px"></div>
+<svg viewBox="0 0 100 118" style="position:absolute;left:64px;top:66px;width:622px;height:800px" preserveAspectRatio="xMidYMid slice"><defs><clipPath id=c><path d="${path(wolf?S.wolf:S.doctor)}" transform="translate(${wolf?'4 22) scale(.94':'2 20) scale(.96'})"/></clipPath></defs>
+${sun}<circle cx=50 cy=44 r=31 fill="${wolf?red:'#c9a24e'}"/><path d="${path(wolf?S.wolf:S.doctor)}" transform="translate(${wolf?'4 22) scale(.94':'2 20) scale(.96'})" fill="${ink}"/><g clip-path="url(#c)">${wolf?hatch:hatch}</g>
+${wolf?`<path d="M37 57 l7 -4.5 l0 4.6z" fill="#e9dcbd"/>`:`<circle cx=56 cy=51.5 r=3.4 fill="#e9dcbd"/><circle cx=56 cy=51.5 r=1.5 fill="${ink}"/>`}</svg>
+<div style="position:absolute;left:52px;right:52px;top:872px;border-top:3px solid ${ink}"></div>
+<div style="position:absolute;left:0;right:0;top:${wolf?910:900}px;text-align:center;font-size:${wolf?86:110}px;line-height:1.1;letter-spacing:2px">${wolf?'Le Loup-garou':'Le Docteur'}</div><div style="position:absolute;left:0;right:0;top:1028px;text-align:center;font-size:36px;font-style:italic">${wolf?'':''}✦</div>`};
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:750,height:1150},deviceScaleFactor:2});for(const k of['wolf','doctor']){fs.writeFileSync(k+'.html','<meta charset=utf8>'+card(k));await p.goto('file://'+__dirname+'/'+k+'.html');await p.waitForTimeout(200);await p.screenshot({path:'card_'+k+'.png'})}await b.close()})()

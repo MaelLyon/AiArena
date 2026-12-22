@@ -22,3 +22,8 @@ web/*.zip
 
 # Rendered shorts
 scripts/shorts/out/
+scripts/shorts/look/bl/
+scripts/shorts/look/out/
+scripts/shorts/look/*.png
+scripts/shorts/look/*.html
+scripts/shorts/look/shapes.json
