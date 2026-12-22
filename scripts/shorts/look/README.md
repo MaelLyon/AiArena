@@ -16,3 +16,9 @@ Règle des cartes : une IA n'a devant elle que sa vraie carte, face cachée tant
 Voix : `voices_qwen.py` (`qwen-tts`, modèle `Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign`, Apache 2.0) : chaque voix et son jeu sont décrits en toutes lettres. `casting.py` en fait une vidéo de comparaison. Environ 7 s de calcul par seconde de voix sur 4 cœurs. À réécouter : le modèle ajoute parfois un rire ou un bruit avant la phrase.
 
 `voices_takes.py` : une prise par réplique (jamais plusieurs d'un bloc : la voix dérive), jeu retenu, plusieurs essais ; le conteur est cloné de sa prise de casting avec le modèle `…-Base` pour garder le même timbre. « DeepSeek » s'écrit « Dipsik » pour éviter l'accent anglais.
+
+## Vidéo animée
+
+`plan.py` donne les temps (d'après les voix), `anim.py` dessine les images (12 par seconde), `compose.py` ajoute voix, bruitages et musique calculés, sous-titres et carton de fin. Le workflow « Short, frames » partage les images entre 16 machines et pose la vidéo muette sur la branche `shorts-frames` :
+`git show origin/shorts-frames:frames.mp4 > frames.mp4 && python compose.py frames.mp4 short.mp4`.
+Aperçu local : `PCT=22 SPP=12 python anim.py 0 1 7` (une image sur 7).

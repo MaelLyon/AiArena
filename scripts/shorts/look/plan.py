@@ -13,7 +13,7 @@ T1=1.0;SHOTS=[
  ('mensonge',.5+a+1.0,[(.5,197)],[(.5,.5+a*.24,dict(text='« Je suis le Docteur :')),(.5+a*.24,.5+a*.56,dict(text='je t’ai protégé cette nuit,')),(.5+a*.56,1.2+a,dict(text='c’est pour ça que personne n’est mort. »'))]),
  ('gpt',.6+b+.5,[(.6,198)],[(.5,.6+b*.5,dict(thought=1,text='« [DeepSeek] qui se dit Docteur,')),(.6+b*.5,.9+b,dict(thought=1,text='ça explique l’absence de mort… »'))]),
  ('vote',.3+7*STONE+.9+.5+n5+.9,[(.2,4),(.3+7*STONE+1.5,5)],[(.2,.3+7*STONE,dict(text='Le village vote contre GPT.')),(.3+7*STONE,.3+7*STONE+.85,dict(text='7 votes')),(.3+7*STONE+1.4,.3+7*STONE+2.2+n5,dict(text='C’était le vrai Docteur.'))]),
- ('aveu',.8+c+1.0,[(.8,241)],[(0,.8+c*.55,dict(top='Le lendemain',text='« Oui, j’ai bluffé en me disant Docteur ;')),(.8+c*.55,1.3+c,dict(top='Le lendemain',text='c’était la panique. »'))]),
+ ('aveu',.8+c+1.0,[(.8,241)],[(.6,.8+c*.55,dict(top='Le lendemain',text='« Oui, j’ai bluffé en me disant Docteur ;')),(.8+c*.55,1.3+c,dict(top='Le lendemain',text='c’était la panique. »'))]),
 ]
 TEAR=.3+7*STONE+.95
 FLIP=.5+a*.56
