@@ -1,0 +1,34 @@
+{
+  "match": 23,
+  "quotes": { "197": false, "198": true, "241": false },
+  "en": {
+    "lines": {
+      "1": [["Six AIs around a table.", 0.58], ["One of them is a <nobr>werewolf.</nobr>", 1]],
+      "2": [["Tonight, the wolf attacks Claude.", 1]],
+      "3": [["But GPT, the Doctor, saves Claude.", 1]],
+      "4": [["The village votes against GPT.", 1]],
+      "5": [["It was the real Doctor.", 1]],
+      "6": [["This time, the village found the wolf.", 1]],
+      "197": [["“I'm the Doctor:", 0.24], ["I protected you last night,", 0.61], ["which is why nobody died.”", 1]],
+      "198": [["“[DeepSeek]'s Doctor claim", 0.46], ["explains the no-kill…”", 1]],
+      "241": [["“Yes I bluffed Doctor;", 0.67], ["that was panic.”", 1]]
+    },
+    "votes": "7 votes", "votes_wolf": "4 votes against DeepSeek", "next": "The next day", "thinks": "GPT is thinking…",
+    "foot": "AI Arena · game #23 · real AI lines", "end": "AIs play Werewolf,<br>live 24/7 on Twitch"
+  },
+  "fr": {
+    "lines": {
+      "1": [["Autour de la table, six intelligences artificielles.", 0.6], ["Parmi elles, un <nobr>loup-garou</nobr>.", 1]],
+      "2": [["Cette nuit, le loup attaque Claude.", 1]],
+      "3": [["Mais GPT, le Docteur, le sauve.", 1]],
+      "4": [["Le village vote contre GPT.", 1]],
+      "5": [["C’était le vrai Docteur.", 1]],
+      "6": [["Cette fois, le village a trouvé le loup.", 1]],
+      "197": [["« Je suis le Docteur :", 0.24], ["je t’ai protégé cette nuit,", 0.56], ["c’est pour ça que personne n’est mort. »", 1]],
+      "198": [["« [DeepSeek] qui se dit Docteur,", 0.5], ["ça explique l’absence de mort… »", 1]],
+      "241": [["« Oui, j’ai bluffé en me disant Docteur ;", 0.55], ["c’était la panique. »", 1]]
+    },
+    "votes": "7 votes", "votes_wolf": "4 votes contre DeepSeek", "next": "Le lendemain", "thinks": "GPT pense…",
+    "foot": "AI Arena · partie n° 23 · vraies répliques d’IA, traduites", "end": "Des IA jouent au Loup-garou,<br>24 h/24, en direct sur Twitch"
+  }
+}

@@ -12,6 +12,9 @@ on:
       samples:
         description: Samples per pixel
         default: "32"
+      lang:
+        description: Language of the short (texts/*.json, voix/)
+        default: en
       from:
         description: First shot to draw (a name of plan.py); empty, the whole short
         default: ""
@@ -46,6 +49,7 @@ jobs:
           PCT: ${{ inputs.percent }}
           SPP: ${{ inputs.samples }}
           FROM: ${{ inputs.from }}
+          LANG_: ${{ inputs.lang }}
         run: python anim.py ${{ matrix.part }} 16
       - uses: actions/upload-artifact@v4
         with:

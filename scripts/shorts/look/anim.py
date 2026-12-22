@@ -3,7 +3,7 @@ import sys,math
 from lib import *
 import plan
 PART,PARTS=int(sys.argv[1]),int(sys.argv[2]);EVERY=int(sys.argv[3]) if len(sys.argv)>3 else 1
-FROM=round(plan.start[os.environ['FROM']]*plan.FPS) if os.environ.get('FROM') else 0
+FROM=[f[1] for f in plan.frames].index(os.environ['FROM']) if os.environ.get('FROM') else 0
 todo=[i for i in range(FROM,len(plan.frames),EVERY)]
 size=math.ceil(len(todo)/PARTS);todo=todo[PART*size:(PART+1)*size]
 reset((0,-6,9),(0,0,0),50,f=2.8,focus=(0,-.6,.1),exposure=.25);world(hexc('#1c2838'),.12)
@@ -28,7 +28,7 @@ def card(img,bend,W=2.4,H=3.68,R=.13,half=0):
         for i in range(nx):a=j*(nx+1)+i;f.append((a,a+1,a+nx+2,a+nx+1))
     me=bpy.data.meshes.new('card');me.from_pydata(v,[],f);l=me.uv_layers.new()
     for p in me.loops:l.uv[p.index].vector=uv[p.vertex_index]
-    m=M('card'+img);tx=m.n('ShaderNodeTexImage');tx.image=bpy.data.images.load(os.path.join(HERE,'tex','card_'+img+'.png'))
+    m=M('card'+img);tx=m.n('ShaderNodeTexImage');tx.image=bpy.data.images.load(tex_of(img))
     # handled for years: stains, and edges worn pale
     q=m.coords(kind='UV');n=m.n('ShaderNodeTexNoise',Scale=3.2,Detail=11,Roughness=.68);m.l(q,n.inputs['Vector']);g=ramp(m,n.outputs[0],[(.32,'#b08d5c'),(.6,'#fff6e2')])
     x=m.n('ShaderNodeMix');x.data_type='RGBA';x.blend_type='MULTIPLY';x.inputs[0].default_value=.75;m.l(tx.outputs[0],x.inputs[6]);m.l(g,x.inputs[7]);m.l(x.outputs[2],m.p.inputs['Base Color'])
@@ -56,6 +56,7 @@ def name(logo,col=None):
 def turned(img):
     """A card with its back: face up when its turn around y is 0."""
     f=card(img,.004);b=card('back',.004);b.rotation_euler=(0,math.pi,0);b.location=(0,0,-.05);return group(f,b)
+tex_of=lambda img:next(p for p in(os.path.join(HERE,'tex',f'card_{img}_{plan.LANG}.png'),os.path.join(HERE,'tex',f'card_{img}.png')) if os.path.exists(p))
 ease=lambda x:(lambda v:v*v*(3-2*v))(min(1,max(0,x)))
 out=lambda x:1-(1-min(1,max(0,x)))**3
 mix=lambda p,q,k:tuple(a+(b-a)*k for a,b in zip(p,q))
@@ -69,6 +70,7 @@ candle=group(*[o for o in bpy.data.objects if o not in had])
 
 flame=[o for o in candle.children if o.data.materials and o.data.materials[0]==fl.m][0];FZ=flame.location.z
 warm=light('POINT',(0,0,2),(0,0,0),420,'#ffae5c',.09);left=light('AREA',(-4.5,-1,5),(0,0,0),230,'#ffd6a3',1.6);right=light('AREA',(4.5,-4,6),(0,0,0),130,'#cfdcf0',2.5)
+# i counts twelfths of a second
 def flicker(i):return 1+.07*math.sin(i*1.9)+.05*math.sin(i*4.3+1)+.03*math.sin(i*7.7)
 def lit(i,x,y,power=420,col='#ffae5c',side=1):
     k=flicker(i);candle.location=(x,y,0);warm.location=(x+.03*math.sin(i*2.3),y-.15,1.75);warm.data.energy=power*k;warm.data.color=hexc(col);left.data.energy=230*side;right.data.energy=130*side
@@ -84,10 +86,10 @@ def table():
         x=(n%3-1)*1.72;y=2.75 if n<3 else -1.75;c=group(card('back',.012));c.scale=(.62,.62,1);z=seal(l);z.scale=(.8,.8,1);rows.append((n,x,y,random.uniform(-.09,.09),c,z))
     def draw(i,t,k):
         lit(i,0,5.0);look(mix((0,-7.6,10.6),(0,-6.9,10.0),k),(0,-.55,0),44)
-        t+=.4
+        t+=.3
         for n,x,y,turn,c,z in rows:
             # dealt one after the other from the player's hand, then sealed
-            u=out((t-n*.13)/.42);at(c,x*u,-7+(y+7)*u,.05+.5*(1-u),turn+(1-u)*1.6);v=ease((t-.55-n*.13)/.2);at(z,x+.05,y-1.25,.07+3*(1-v) if v>0 else -9,turn)
+            u=1-(1-min(1,max(0,(t-n*.17)/.8)))**2.4;at(c,x*u,-7+(y+7)*u,.05+.5*(1-u),turn+(1-u)*1.6);v=ease((t-.8-n*.17)/.26);at(z,x+.05,y-1.25,.07+3*(1-v) if v>0 else -9,turn)
     return draw
 
 def nuit():
@@ -156,10 +158,22 @@ def aveu():
 
 shot=None
 S.render.image_settings.file_format='JPEG';S.render.image_settings.quality=94
-permanent=set(bpy.data.objects)
-for i in todo:
-    nm,t,k=plan.frames[i]
+S.render.motion_blur_shutter=.5;S.render.motion_blur_position='CENTER';bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
+permanent=set(bpy.data.objects);STEP=1/plan.FPS
+def pose(draw,i,t,k):draw(i,t,k);return {o:(o.location.copy(),o.rotation_euler.copy()) for o in things}
+for n in todo:
+    tick,nm,t,k=plan.frames[n];i=tick/2
     if nm!=shot:
         for o in [o for o in bpy.data.objects if o not in permanent]:bpy.data.objects.remove(o)
-        random.seed(3);shot=nm;right.data.color=hexc('#cfdcf0');draw=globals()[nm]()
-    draw(i,t,k);S.cycles.seed=i;S.render.filepath=os.path.join(HERE,'out',f'f{i:05d}.jpg');bpy.ops.render.render(write_still=True)
+        random.seed(3);shot=nm;right.data.color=hexc('#cfdcf0');draw=globals()[nm]();things=[o for o in bpy.data.objects if o not in permanent]
+    # Motion blur: where each thing was one frame before and will be one after. What jumps out of the picture is not blurred.
+    was,will,now=pose(draw,i,t-STEP,k),pose(draw,i,t+STEP,k),pose(draw,i,t,k);moving=[]
+    for o in things:
+        (p,r),(q,u),(m,_)=was[o],will[o],now[o]
+        if min(p.z,q.z,m.z)>-5 and (p-q).length<6 and ((p-q).length>.02 or max(abs(x-y) for x,y in zip(r,u))>.02):
+            for f,(l,e) in((0,was[o]),(2,will[o])):
+                o.location=l;o.rotation_euler=e;o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_euler',frame=f)
+            moving.append(o)
+    S.render.use_motion_blur=bool(moving);S.frame_set(1)
+    S.cycles.seed=tick;S.render.filepath=os.path.join(HERE,'out',f'f{n:05d}.jpg');bpy.ops.render.render(write_still=True)
+    for o in moving:o.animation_data_clear()

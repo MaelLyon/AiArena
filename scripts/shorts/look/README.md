@@ -22,3 +22,14 @@ Voix : `voices_qwen.py` (`qwen-tts`, modèle `Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesi
 `plan.py` donne les temps (d'après les voix), `anim.py` dessine les images (12 par seconde), `compose.py` ajoute voix, bruitages et musique calculés, sous-titres et carton de fin. Le workflow « Short, frames » partage les images entre 16 machines et pose la vidéo muette sur la branche `shorts-frames` :
 `git show origin/shorts-frames:frames.mp4 > frames.mp4 && python compose.py frames.mp4 short.mp4`.
 Aperçu local : `PCT=22 SPP=12 python anim.py 0 1 7` (une image sur 7).
+
+## Langues
+
+Anglais d'abord (`LANG_=en`, par défaut) : les répliques des IA sont alors celles de la partie, mot pour mot, ce que vérifie `node check_texts.mjs <shorts-data> texts/23.json`. Pour une autre langue :
+
+1. une entrée dans `texts/23.json` (textes et instant où finit chaque morceau, en part de la voix) ;
+2. les noms des cartes dans `cards.cjs`, puis `node cards.cjs` ;
+3. les voix `voix/23/23-<n>-<langue>.wav` (`voices_en.py` puis `voices_en_narrator.py <prise>` en exemple) ;
+4. le workflow avec cette langue, puis `LANG_=<langue> python compose.py …`.
+
+Les gestes rapides sont dessinés à 24 images par seconde avec un flou de mouvement (`FAST` dans `plan.py`), le reste à 12.

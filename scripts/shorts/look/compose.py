@@ -7,9 +7,9 @@ import plan
 src,dst=sys.argv[1:3];HERE=plan.HERE;tmp=tempfile.mkdtemp();FPS=24;W,H=1080,1920;R=44100
 # ---- texts
 subs=[(plan.start[n]+a,plan.start[n]+b,x) for n,_,_,l in plan.SHOTS for a,b,x in l]
-total=len(plan.frames)/plan.FPS;full=total+plan.END
+total=plan.TICKS/plan.FPS;full=total+plan.END
 subs.append((total+.25,full,dict(end=1)))
-json.dump([x for *_,x in subs],open(f'{tmp}/subs.json','w'));subprocess.run(['node',f'{HERE}/subs.cjs',tmp],check=True)
+json.dump(dict(text=plan.TEXT,subs=[x for *_,x in subs]),open(f'{tmp}/subs.json','w'));subprocess.run(['node',f'{HERE}/subs.cjs',tmp],check=True)
 imgs=[Image.open(f'{tmp}/sub{k}.png').convert('RGBA') for k in range(len(subs))]
 # ---- sound
 N=int(full*R);mix=np.zeros(N+R*3);rng=np.random.default_rng(5)
@@ -26,7 +26,7 @@ def boom(g=.5):t=T(1.3);return np.sin(2*np.pi*(42*t+3*(1-np.exp(-20*t))))*np.exp
 def cello(f,d,g):
     t=T(d);v=1+.004*np.sin(2*np.pi*5.1*t);ph=2*np.pi*f*np.cumsum(v)/R;x=sum(np.sin(ph*k)/k**1.6 for k in range(1,9));return x*np.minimum(1,t/.7)*np.minimum(1,(d-t)/.9)*g
 s=plan.start
-for n in range(6):put(max(0,n*.13-.3),swish(),.8);put(max(.02,.35+n*.13-.2),tap(.22));put(.35+n*.13,seal())
+for n in range(6):put(max(0,n*.17-.25),swish(.45),.75);put(.42+n*.17-.05,tap(.2));put(.74+n*.17,seal())
 q=s['nuit'];put(q+.25,swish(.5));put(q+.8,tap());put(q+plan.SWITCH,swish(.45));put(q+plan.SWITCH+.25,swish(.45));put(q+plan.SWITCH+.7,tap())
 q=s['mensonge'];put(q+plan.FLIP,swish(.4),1.2);put(q+plan.FLIP+.55,tap(.6));put(q+plan.FLIP+.55,boom())
 q=s['vote']
@@ -51,14 +51,14 @@ for nm,_,voices,_ in plan.SHOTS:
 mix=mix[:N];mix[-R//2:]*=np.linspace(1,0,R//2);mix/=max(1,np.abs(mix).max()/.9)
 with wave.open(f'{tmp}/a.wav','wb') as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(R);w.writeframes((mix*32767).astype(np.int16).tobytes())
 # ---- picture
-if os.path.isdir(src):inp=['-framerate',str(plan.FPS),'-i',f'{src}/f%05d.jpg']
+if os.path.isdir(src):inp=['-framerate','12','-i',f'{src}/f%05d.jpg']
 else:inp=['-i',src]
 rd=subprocess.Popen(['ffmpeg','-loglevel','error',*inp,'-vf',f'scale={W}:{H}:flags=lanczos,unsharp=5:5:0.35','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 wr=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',f'{tmp}/a.wav','-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-af','loudnorm=I=-15:TP=-1.5:LRA=11','-ar','44100','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',dst],stdin=subprocess.PIPE)
 frame=Image.new('RGB',(W,H));seen=-1
 for f in range(int(full*FPS)):
-    t=f/FPS;want=int(t*plan.FPS+1e-6)
-    while seen<min(want,len(plan.frames)-1):
+    t=f/FPS
+    while seen+1<len(plan.frames) and plan.frames[seen+1][0]<=f:
         b=rd.stdout.read(W*H*3);seen+=1
         if len(b)==W*H*3:frame=Image.frombytes('RGB',(W,H),b)
     o=frame.copy()
