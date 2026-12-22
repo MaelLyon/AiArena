@@ -45,7 +45,7 @@
       "label": "Admin.tsx",
       "kind": "page",
       "domain": "socle",
-      "description": "Administration : direct, modèles, budget, évaluations, rapports, paris.",
+      "description": "Administration : direct, modèles et budget, Twitch, analyse, carte.",
       "files": [
         "web/src/pages/Admin.tsx"
       ]

@@ -238,9 +238,9 @@ Administration (en-tête `X-Admin-Token`) :
 | `Replay.tsx` | `#/replay/{id}` | Un replay, éventuellement ouvert à une décision. |
 | `Stream.tsx` | `#/stream` | La scène 16:9 filmée par le streamer. |
 | `Short.tsx` | `#/short/{partie}` | Un moment fort rejoué en vertical (1080x1920), filmé par `scripts/shorts` pour Shorts, TikTok et Reels. |
-| `Admin.tsx` | `#/admin` | Administration : direct, modèles, budget, évaluations, rapports, paris. |
-| `AdminEvals.tsx` | onglet « Évaluations » | Scénarios et exécutions. |
-| `AdminReports.tsx` | onglet « Rapports », `#/report/{id}` | Rapports et leur infographie. |
+| `Admin.tsx` | `#/admin` | Administration : direct, modèles et budget, Twitch, analyse, carte. |
+| `AdminEvals.tsx` | onglet « Analyse », « Évaluations » | Scénarios et exécutions. |
+| `AdminReports.tsx` | onglet « Analyse », « Rapports », `#/report/{id}` | Rapports et leur infographie. |
 | `AdminMap.tsx` | onglet « Carte » | Cette carte, explorable : blocs, liens, rôle et code de chacun. |
 | `web/src/extension/` | Extension Twitch | Vignettes des joueurs et conversation par-dessus la vidéo (voir `docs/twitch-extension.md`). |
 

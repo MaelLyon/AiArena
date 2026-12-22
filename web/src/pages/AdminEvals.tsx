@@ -168,7 +168,8 @@ async function send<T>(token: string, method: "GET" | "POST" | "PUT" | "PATCH" |
 export async function createScenario(token: string, matchId: string, action: number, indicator?: string): Promise<string | undefined> {
   try {
     const scenario = await send<Scenario>(token, "POST", "/api/admin/scenarios", { matchId, action, indicator });
-    sessionStorage.setItem("arena-admin-tab", "evals");
+    sessionStorage.setItem("arena-admin-tab", "analysis");
+    sessionStorage.setItem("arena-admin-analysis", "evals");
     sessionStorage.setItem(OpenScenarioKey, scenario.id);
     location.hash = "#/admin";
     return undefined;

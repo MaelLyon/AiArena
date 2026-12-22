@@ -418,7 +418,7 @@ public static class ArenaApi
 
         admin.MapGet("/twitch", (AiArena.Orchestration.Betting.TwitchConnection twitch) => twitch.Status);
 
-        // Starts "Connect Twitch": the page to open, where the broadcaster allows the predictions.
+        // Starts "Connect Twitch": the page to open, where the broadcaster gives the rights.
         admin.MapPost("/twitch/connect", (AiArena.Orchestration.Betting.TwitchConnection twitch) =>
             twitch.StartAuthorization() is var (url, error) && url is not null ? Results.Ok(new { url }) : Results.Conflict(new { message = error }));
 
@@ -442,7 +442,7 @@ public static class ArenaApi
         {
             var problem = error is not null ? "Autorisation refusée sur Twitch." : await twitch.CompleteAsync(code, state, ct);
             // A page, not a redirect: some phone browsers save a bare redirect as an empty file.
-            var text = System.Net.WebUtility.HtmlEncode(problem ?? "Compte Twitch connecté : les prédictions sont autorisées.");
+            var text = System.Net.WebUtility.HtmlEncode(problem ?? "Compte Twitch connecté.");
             return Results.Content(
                 $"<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">"
                 + $"<title>AI Arena · Twitch</title></head><body style=\"font-family:sans-serif;background:#0d0f1a;color:#eee;padding:2rem\">"

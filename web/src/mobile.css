@@ -113,6 +113,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   main .adm-top { gap: 10px; margin-bottom: 16px; }
   main .adm-card { padding: 16px 14px; }
   main .adm-tile-value small { white-space: nowrap; font-size: 0.75rem; }
+  /* The figures on one line; the ceiling per match is in its own tab. */
+  main .adm-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  main .adm-tile { padding: 10px; gap: 4px; }
+  main .adm-tile.per-match { display: none; }
+  main .adm-tile-label { font-size: 0.65rem; letter-spacing: 0.04em; }
+  main .adm-tile-value { font-size: 1.05rem; }
+  main .adm-tile-value small { display: block; }
+  main .adm-tile .adm-pill { white-space: normal; }
   main .adm-tabs { scrollbar-width: none; overscroll-behavior-x: contain; position: relative; }
   main .adm-tabs::-webkit-scrollbar { display: none; }
   main .adm-row { padding: 12px; gap: 10px; }

@@ -146,7 +146,7 @@ export const TokenKey = "arena-admin-token";
 export const AdminSignInEvent = "arena-admin-sign-in";
 const TabKey = "arena-admin-tab";
 
-type AdminTab = "live" | "new" | "models" | "budget" | "evals" | "reports" | "bets" | "map";
+type AdminTab = "live" | "players" | "twitch" | "analysis" | "map";
 
 async function call<T>(token: string, method: "GET" | "POST" | "DELETE", url: string): Promise<T> {
   const response = await fetch(url, { method, headers: { "X-Admin-Token": token } });
@@ -323,7 +323,7 @@ function RosterEditor({ token }: { token: string }) {
       const roster = await saveRoster(token, entries);
       setView(roster);
       setEntries(roster.entries);
-      setNote("Enregistré : vaut dès la prochaine ouverture ou résolution.planifiée.");
+      setNote("Enregistré : vaut dès la prochaine partie planifiée.");
     } catch (e) {
       setNote((e as Error).message);
     } finally {
@@ -521,7 +521,13 @@ const languageNames: Record<string, string> = { fr: "français", en: "anglais", 
  * Sets up the next match: number of players, the AI of each seat, the roles. Anything left
  * on "au hasard" is drawn as usual, from the roster weights.
  */
-function MatchSetupForm({ token, disabled, onQueued }: { token: string; disabled: boolean; onQueued: (message: string) => void }) {
+function MatchSetupForm({ token, disabled, onQueued, onLaunched }: {
+  token: string;
+  disabled: boolean;
+  onQueued: (message: string) => void;
+  /** The match joined the queue: the form has done its work. */
+  onLaunched: () => void;
+}) {
   const [info, setInfo] = useState<SetupInfo>();
   const [models, setModels] = useState<string[]>([]);
   const [players, setPlayers] = useState<number | "">("");
@@ -575,7 +581,9 @@ function MatchSetupForm({ token, disabled, onQueued }: { token: string; disabled
         body: body ? JSON.stringify(body) : undefined,
       });
       const result = (await response.json().catch(() => ({}))) as Partial<MatchRequestResult>;
-      onQueued(response.ok && result.accepted ? `Partie #${result.number} ajoutée à la file.` : (result.message ?? `${response.status}`));
+      const accepted = response.ok && result.accepted;
+      onQueued(accepted ? `Partie #${result.number} ajoutée à la file.` : (result.message ?? `${response.status}`));
+      if (accepted) onLaunched();
     } catch (e) {
       onQueued((e as Error).message);
     } finally {
@@ -780,7 +788,7 @@ const scopeUses: Record<string, string> = {
   "channel:manage:schedule": "planning des directs",
 };
 
-/** "Connect Twitch": the broadcaster allows the predictions on Twitch, the server keeps the grant. */
+/** The channel's account: the broadcaster connects it on Twitch, the server keeps the grant. Lists what each right serves. */
 function TwitchConnect({ token }: { token: string }) {
   const [status, setStatus] = useState<TwitchStatus>();
   const [error, setError] = useState<string>();
@@ -815,46 +823,70 @@ function TwitchConnect({ token }: { token: string }) {
     } else setError(body.message ?? `${response.status}`);
   };
   if (!status) return error ? <p className="adm-alert danger">{error}</p> : null;
+  const missing = status.missingScopes ?? [];
   return (
-    <div className="adm-row">
-      <div className="adm-row-main">
-        <Pill tone={status.connected ? "good" : "muted"}>{status.connected ? "compte Twitch connecté" : "compte Twitch non connecté"}</Pill>
-        <span className="muted">
-          {status.connected
-            ? `${status.login ? `${status.login} · ` : ""}${status.missingScopes?.length ? "prédictions autorisées" : status.missingScopes ? "tous les droits accordés" : "droit de gérer les prédictions accordé"}`
-            : !status.clientConfigured
-              ? "Renseigner TWITCH_CLIENT_ID et TWITCH_CLIENT_SECRET dans deploy/.env du serveur."
-              : !status.redirectConfigured
-                ? "Renseigner TWITCH_REDIRECT_URI dans deploy/.env du serveur."
-                : "Se connecter avec le compte de la chaîne pour autoriser les prédictions."}
-        </span>
-        {waiting && (
-          <div className="adm-fields">
-            <label className="adm-field">
-              <span>Après « Autoriser » sur Twitch : si la page de retour ne s'affiche pas, copier son adresse ici</span>
-              <input value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="https://…/twitch/callback?code=…&state=…" autoComplete="off" />
-            </label>
-            <button className="adm-btn" onClick={complete} disabled={!pasted.includes("code=")}>
-              Terminer la connexion
-            </button>
-          </div>
-        )}
-        {status.connected && !!status.missingScopes?.length && (
-          <span className="adm-alert warn">
-            Droits manquants : {status.missingScopes.map((s) => scopeUses[s] ?? s).join(", ")}. Cliquer sur « Reconnecter Twitch » avec le
-            compte de la chaîne pour les accorder.
-          </span>
-        )}
-        {error && <span className="adm-alert danger">{error}</span>}
+    <section className="adm-card">
+      <header className="adm-card-head">
+        <div>
+          <h2>Compte de la chaîne</h2>
+          <p className="muted">
+            {status.connected
+              ? `${status.login ? `${status.login} · ` : ""}chaque fonction marche dès que son droit est accordé.`
+              : !status.clientConfigured
+                ? "Renseigner TWITCH_CLIENT_ID et TWITCH_CLIENT_SECRET dans deploy/.env du serveur."
+                : !status.redirectConfigured
+                  ? "Renseigner TWITCH_REDIRECT_URI dans deploy/.env du serveur."
+                  : "Se connecter avec le compte de la chaîne pour activer les fonctions ci-dessous."}
+          </p>
+        </div>
+        <Pill tone={!status.connected ? "muted" : missing.length ? "warn" : "good"}>
+          {!status.connected ? "non connecté" : missing.length ? "droits manquants" : "connecté"}
+        </Pill>
+      </header>
+      <ul className="adm-rights">
+        {Object.entries(scopeUses).map(([scope, use]) => {
+          // Null: a token from the configuration, whose rights Twitch has not listed.
+          const state = !status.connected ? "off" : status.missingScopes == null ? "unknown" : missing.includes(scope) ? "missing" : "granted";
+          return (
+            <li key={scope} className={state}>
+              <span aria-hidden>{state === "granted" ? "✓" : state === "missing" ? "!" : "·"}</span>
+              {use}
+              {state === "missing" && <small>droit manquant</small>}
+              {state === "unknown" && <small>droit non vérifié</small>}
+            </li>
+          );
+        })}
+      </ul>
+      {status.connected && missing.length > 0 && (
+        <p className="adm-alert warn">Cliquer sur « Reconnecter Twitch » avec le compte de la chaîne pour accorder les droits manquants.</p>
+      )}
+      {error && <p className="adm-alert danger">{error}</p>}
+      <div className="adm-actions">
+        <button
+          className={`adm-btn${status.connected && !missing.length ? "" : " primary"}`}
+          onClick={connect}
+          disabled={!status.clientConfigured || !status.redirectConfigured}
+        >
+          {status.connected ? "Reconnecter Twitch" : "Connecter Twitch"}
+        </button>
       </div>
-      <button className="adm-btn primary" onClick={connect} disabled={!status.clientConfigured || !status.redirectConfigured}>
-        {status.connected ? "Reconnecter Twitch" : "Connecter Twitch"}
-      </button>
-    </div>
+      {waiting && (
+        <div className="adm-paste">
+          <label className="adm-field">
+            <span>Adresse de retour</span>
+            <input value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="https://…/twitch/callback?code=…&state=…" autoComplete="off" />
+            <small className="muted">Après « Autoriser » sur Twitch : si la page de retour ne s'affiche pas, copier son adresse ici.</small>
+          </label>
+          <button className="adm-btn" onClick={complete} disabled={!pasted.includes("code=")}>
+            Terminer la connexion
+          </button>
+        </div>
+      )}
+    </section>
   );
 }
 
-/** The Twitch video delay of the bets, changed while the channel runs. */
+/** The Twitch video delay, for the bets and the clips, changed while the channel runs. */
 function VideoDelay({ token, seconds, onSaved }: { token: string; seconds: number; onSaved: (status: BettingStatus) => void }) {
   const [value, setValue] = useState(String(seconds));
   const [error, setError] = useState<string>();
@@ -879,11 +911,12 @@ function VideoDelay({ token, seconds, onSaved }: { token: string; seconds: numbe
     <div className="adm-row">
       <div className="adm-row-main">
         <label className="adm-field">
-          <span>
-            Retard de la vidéo Twitch (s). Prédiction trop tôt : augmenter ; trop tard : baisser. Le lecteur Twitch l'indique dans
-            Paramètres, Avancé, Statistiques vidéo, « Latence au diffuseur ».
-          </span>
+          <span>Retard de la vidéo (s)</span>
           <input type="number" min={0} max={120} value={value} onChange={(e) => setValue(e.target.value)} />
+          <small className="muted">
+            Prédiction trop tôt : augmenter ; trop tard : baisser. Sert aussi aux clips. Le lecteur Twitch l'indique dans Paramètres,
+            Avancé, Statistiques vidéo, « Latence au diffuseur ».
+          </small>
         </label>
         {saved && !changed && <span className="muted">Enregistré : vaut dès la prochaine ouverture ou résolution.</span>}
         {error && <span className="adm-alert danger">{error}</span>}
@@ -895,7 +928,8 @@ function VideoDelay({ token, seconds, onSaved }: { token: string; seconds: numbe
   );
 }
 
-function BettingPanel({ token }: { token: string }) {
+/** Everything on the Twitch channel: its account first, then the bets. An instance kept off the channel (uat) shows only why. */
+function TwitchPanel({ token }: { token: string }) {
   const [betting, setBetting] = useState<BettingStatus>();
   useEffect(() => {
     const load = () => call<BettingStatus>(token, "GET", "/api/admin/betting").then(setBetting, () => setBetting(undefined));
@@ -903,18 +937,29 @@ function BettingPanel({ token }: { token: string }) {
     const timer = setInterval(load, 10000);
     return () => clearInterval(timer);
   }, [token]);
-  if (!betting) return <Empty>État des paris indisponible.</Empty>;
+  if (!betting) return <Empty>État de Twitch indisponible.</Empty>;
+  if (betting.unavailable)
+    return (
+      <section className="adm-card">
+        <header className="adm-card-head">
+          <h2>Twitch</h2>
+          <Pill>réservé à prd</Pill>
+        </header>
+        <p className="adm-alert">{betting.unavailable}</p>
+      </section>
+    );
   const toSeconds = (span: string) => Math.round(span.split(":").reduce((total, part) => total * 60 + Number(part), 0));
   const seconds = toSeconds(betting.window);
   const delay = toSeconds(betting.videoDelay);
-  const state = betting.unavailable ? "unavailable" : !betting.platformConfigured ? "off" : betting.enabled ? "on" : "paused";
+  const state = !betting.platformConfigured ? "off" : betting.enabled ? "on" : "paused";
   const tones: Record<BetRecord["state"], Tone> = { Open: "live", Resolved: "good", Refunded: "info", Failed: "danger" };
   return (
     <>
+      <TwitchConnect token={token} />
       <section className="adm-card">
         <header className="adm-card-head">
           <div>
-            <h2>Paris {betting.platform}</h2>
+            <h2>Paris</h2>
             <p className="muted">
               Les spectateurs parient leurs points de chaîne sur le vainqueur pendant {seconds} s, dès qu'une partie passe à l'antenne
               {betting.onReplays ? ", rediffusions comprises" : " (pas sur les rediffusions)"}. La prédiction s'ouvre et se résout {delay} s
@@ -929,18 +974,11 @@ function BettingPanel({ token }: { token: string }) {
             </p>
           </div>
           <Pill tone={state === "on" ? "good" : state === "paused" ? "warn" : "muted"}>
-            {state === "on" ? "actif" : state === "paused" ? "désactivé" : state === "unavailable" ? "réservé à prd" : "non configuré"}
+            {state === "on" ? "actif" : state === "paused" ? "désactivé" : "non configuré"}
           </Pill>
         </header>
-        {betting.unavailable ? (
-          <p className="adm-alert">{betting.unavailable}</p>
-        ) : (
-          <>
-            <VideoDelay token={token} seconds={delay} onSaved={setBetting} />
-            {state === "paused" && <p className="adm-alert">Compte connecté : ajouter TWITCH_BETTING=true dans deploy/.env du serveur pour ouvrir les paris.</p>}
-            <TwitchConnect token={token} />
-          </>
-        )}
+        <VideoDelay token={token} seconds={delay} onSaved={setBetting} />
+        {state === "paused" && <p className="adm-alert">Ajouter TWITCH_BETTING=true dans deploy/.env du serveur pour ouvrir les paris.</p>}
       </section>
       <section className="adm-card">
         <header className="adm-card-head">
@@ -963,6 +1001,30 @@ function BettingPanel({ token }: { token: string }) {
   );
 }
 
+const AnalysisKey = "arena-admin-analysis";
+
+/** What the matches teach: the evaluations and the reports, one at a time. */
+function AnalysisPanel({ token }: { token: string }) {
+  const [part, setPart] = useState(() => (sessionStorage.getItem(AnalysisKey) === "reports" ? "reports" : "evals"));
+  const choose = (next: "evals" | "reports") => {
+    sessionStorage.setItem(AnalysisKey, next);
+    setPart(next);
+  };
+  return (
+    <>
+      <div className="adm-parts">
+        <button className={`adm-btn small ${part === "evals" ? "primary" : "ghost"}`} aria-pressed={part === "evals"} onClick={() => choose("evals")}>
+          Évaluations
+        </button>
+        <button className={`adm-btn small ${part === "reports" ? "primary" : "ghost"}`} aria-pressed={part === "reports"} onClick={() => choose("reports")}>
+          Rapports
+        </button>
+      </div>
+      {part === "evals" ? <AdminEvals token={token} /> : <AdminReports token={token} />}
+    </>
+  );
+}
+
 /** Operator page, not linked from the site: start a match when matches run on demand, skip the one on air. */
 export function Admin() {
   const [token, setToken] = useState(() => sessionStorage.getItem(TokenKey) ?? "");
@@ -971,6 +1033,7 @@ export function Admin() {
   const [message, setMessage] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<AdminTab>(() => (sessionStorage.getItem(TabKey) as AdminTab) ?? "live");
+  const [creating, setCreating] = useState(false);
   const chooseTab = (next: AdminTab) => {
     sessionStorage.setItem(TabKey, next);
     setTab(next);
@@ -984,14 +1047,14 @@ export function Admin() {
     if (strip.current && on) strip.current.scrollLeft = on.offsetLeft - (strip.current.clientWidth - on.offsetWidth) / 2;
   }, [tab, loaded]);
 
-  // Back from Twitch ("Connect Twitch"): say how it went, on the bets tab.
+  // Back from Twitch ("Connect Twitch"): say how it went, on the Twitch tab.
   useEffect(() => {
     const [, query = ""] = location.hash.split("?");
     const result = new URLSearchParams(query).get("twitch");
     if (result === null) return;
     history.replaceState(null, "", "#/admin");
-    sessionStorage.setItem(TabKey, "bets");
-    setTab("bets");
+    sessionStorage.setItem(TabKey, "twitch");
+    setTab("twitch");
     setMessage(result === "ok" ? "Compte Twitch connecté." : result);
   }, []);
 
@@ -1090,12 +1153,9 @@ export function Admin() {
   const onDemand = status?.startMode === "on-demand";
   const tabs: { id: AdminTab; label: string; badge?: number }[] = [
     { id: "live", label: "Direct", badge: status ? status.queue.length + status.stopped.length : undefined },
-    ...(onDemand ? [{ id: "new" as const, label: "Nouvelle partie" }] : []),
-    { id: "models", label: "Modèles" },
-    { id: "budget", label: "Budget" },
-    { id: "evals", label: "Évaluations" },
-    { id: "reports", label: "Rapports" },
-    { id: "bets", label: "Paris" },
+    { id: "players", label: "Modèles et budget" },
+    { id: "twitch", label: "Twitch" },
+    { id: "analysis", label: "Analyse" },
     { id: "map", label: "Carte" },
   ];
   const current = tabs.some((t) => t.id === tab) ? tab : "live";
@@ -1133,7 +1193,7 @@ export function Admin() {
             {budget && <Meter label="Ce mois" spent={budget.monthSpent} limit={budget.monthLimit} />}
             {budget && <Meter label="Aujourd'hui" spent={budget.daySpent} limit={budget.dayLimit} />}
             {budget && (
-              <div className="adm-tile">
+              <div className="adm-tile per-match">
                 <span className="adm-tile-label">Plafond par partie</span>
                 <span className="adm-tile-value">{usd(budget.maxPerMatch)}</span>
               </div>
@@ -1243,11 +1303,32 @@ export function Admin() {
                 </section>
               )}
 
+              {onDemand && creating && (
+                <section className="adm-card wide">
+                  <header className="adm-card-head">
+                    <div>
+                      <h2>Nouvelle partie</h2>
+                      <p className="muted">Ce qui reste « au hasard » est tiré selon les poids des modèles. Budgets du jour et du mois toujours appliqués.</p>
+                    </div>
+                    <div className="adm-actions">
+                      <Pill tone={status.pending >= status.maxPending ? "warn" : "muted"}>
+                        {status.pending}/{status.maxPending} à jouer
+                      </Pill>
+                      <button className="adm-btn ghost small" onClick={() => setCreating(false)}>
+                        Fermer
+                      </button>
+                    </div>
+                  </header>
+                  {!status.canAfford && <p className="adm-alert danger">Budget insuffisant pour une partie.</p>}
+                  <MatchSetupForm token={token} disabled={busy || !status.canAfford || status.pending >= status.maxPending} onQueued={queued} onLaunched={() => setCreating(false)} />
+                </section>
+              )}
+
               <section className="adm-card wide">
                 <header className="adm-card-head">
                   <h2>File d'attente</h2>
-                  {onDemand && (
-                    <button className="adm-btn small" onClick={() => chooseTab("new")}>
+                  {onDemand && !creating && (
+                    <button className="adm-btn primary small" onClick={() => setCreating(true)}>
                       + Nouvelle partie
                     </button>
                   )}
@@ -1274,27 +1355,14 @@ export function Admin() {
             </div>
           )}
 
-          {current === "new" && (
-            <section className="adm-card">
-              <header className="adm-card-head">
-                <div>
-                  <h2>Nouvelle partie</h2>
-                  <p className="muted">Ce qui reste « au hasard » est tiré selon les poids des modèles. Budgets du jour et du mois toujours appliqués.</p>
-                </div>
-                <Pill tone={status.pending >= status.maxPending ? "warn" : "muted"}>
-                  {status.pending}/{status.maxPending} à jouer
-                </Pill>
-              </header>
-              {!status.canAfford && <p className="adm-alert danger">Budget insuffisant pour une partie.</p>}
-              <MatchSetupForm token={token} disabled={busy || !status.canAfford || status.pending >= status.maxPending} onQueued={queued} />
-            </section>
+          {current === "players" && (
+            <>
+              <BudgetEditor token={token} onSaved={refresh} />
+              <RosterEditor token={token} />
+            </>
           )}
-
-          {current === "models" && <RosterEditor token={token} />}
-          {current === "budget" && <BudgetEditor token={token} onSaved={refresh} />}
-          {current === "evals" && <AdminEvals token={token} />}
-          {current === "reports" && <AdminReports token={token} />}
-          {current === "bets" && <BettingPanel token={token} />}
+          {current === "twitch" && <TwitchPanel token={token} />}
+          {current === "analysis" && <AnalysisPanel token={token} />}
           {current === "map" && <AdminMap token={token} />}
         </>
       )}
