@@ -1,5 +1,16 @@
 # What moves in each shot of game 17. Run inside anim.py.
 def wax_of(n):return [o for o in n.children if o.type=='EMPTY'][0]
+def nuit():
+    # which wolf it is stays unsaid: no name, no seal
+    c=group(card('back',.014));n=name('deepseek');w=group(card('wolf',.018));d=group(card('doctor',.014))
+    for o in(c,n):o.scale=(.92,.92,1)
+    def draw(i,t,k):
+        s=ease((t-plan.GUARD)/.5);lit(i,2.45,4.9,560-90*s,'#ff8a4c' if s<.5 else '#ffb46c',.4+.6*s);look(mix((.1,-8.4,10.6),(.05,-7.8,9.9),k),(0,-1.35,0),43)
+        u=out(t/.4);leap=ease((t-plan.LEAP)/.22);gone=ease((t-plan.GUARD-.12)/.45);prowl=.05*math.sin(t*7)*(1-leap)
+        at(w,-.1+prowl-6.5*gone,6.0-2.3*u-1.35*leap*(1-gone),.06+.75*leap*(1-gone),.05+.5*gone,-.2*leap*(1-gone))
+        fear=(leap*(1-s)+.35*(1-leap))*.03;at(c,.1+fear*math.sin(i*2.6),-1.45-.12*leap*(1-s),.05,.02+fear*math.sin(i*2.1));at(n,.1,-1.5,0)
+        e=out((t-plan.GUARD)/.5);at(d,.1+7.5*(1-e),2.75,.08+.3*(1-e),-.03+.4*(1-e))
+    return draw
 def matin():
     c=group(card('back',.014));n=name('mistral')
     def draw(i,t,k):
