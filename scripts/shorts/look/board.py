@@ -1,6 +1,6 @@
 from lib import *
 SHOT=os.environ['SHOT']
-CAM={'7':((0,-7.6,10.6),(0,-.55,0),44),'8':((.1,-6.9,9.0),(.0,-.35,0),50),'9':((.1,-6.9,9.0),(.0,-.35,0),50),'1':((-.2,-6.4,8.6),(0,-.95,0),56),'2':((.1,-6.9,9.0),(.1,-.35,0),50),'3':((.5,-7.6,7.0),(.1,-.75,0),45),'4':((.3,-5.8,9.4),(0,-.95,0),55),'5':((-.3,-5.4,9.6),(0,-.95,0),55),'6':((.2,-7.2,7.6),(0,-1.0,0),56)}[SHOT]
+CAM={'7':((0,-7.6,10.6),(0,-.55,0),44),'8':((.1,-8.6,10.8),(.0,-.55,0),43),'9':((.1,-8.6,10.8),(.0,-.55,0),43),'1':((-.2,-6.4,8.6),(0,-.95,0),56),'2':((-.2,-6.4,8.6),(0,-.95,0),56),'3':((.5,-7.6,7.0),(.1,-.75,0),45),'4':((.3,-5.8,9.4),(0,-.95,0),55),'5':((-.3,-5.4,9.6),(0,-.95,0),55),'6':((.2,-7.2,7.6),(0,-1.0,0),56)}[SHOT]
 reset(CAM[0],CAM[1],CAM[2],f=2.8,focus=(0,-.6,.1),exposure=.25);world(hexc('#1c2838'),.12)
 t=wood('t','#120a07','#3a2115','#6a4329',grain=(.6,8,8),rough=.38,bump=.45,scale=1.4)
 for i in range(-6,9):box((16,1.45,.3),(0,i*1.47,-.15),t,bev=.03)
@@ -53,17 +53,17 @@ if SHOT=='7':
     for o in bpy.data.objects:
         if o.name.startswith('d') and o.type=='MESH' and len(o.data.polygons)==1:o.scale=(.8,.8,1);o.location.z-=.0
 if SHOT in '89':
-    player('anthropic',.1,-.75);put(card('back',.014),.1,-.7,.05,.03);CX,CY=1.75,4.3
-    if SHOT=='8':put(card('wolf',.02),-.75,1.35,.3,.2,tx=math.radians(-6));key=('#ff8a4c',420);side=.35
-    else:
-        put(card('wolf',.012),-1.05,2.75,.05,.24);put(card('doctor',.02),.35,.1,.2,-.1);wax(1.35,-1.95,.2,COLS['openai'],'openai',-.2)
+    # Two players, each with its own card and its own name.
+    player('anthropic',.1,-1.55);put(card('back',.014),.1,-1.5,.05,.02)
+    if SHOT=='8':put(card('wolf',.02),-.15,3.0,.05,.05);CX,CY=2.0,4.9;key=('#ff8a4c',560);side=.4
+    else:put(card('doctor',.014),-.15,3.35,.05,-.03);player('openai',-.15,3.3);CX,CY=2.0,5.2
 if SHOT=='1':
-    player('deepseek',0,0);put(card('wolf',.012),.03,.02,.045,.03);put(card('doctor',.02),-.06,.02,.42,-.05,tx=math.radians(9),ty=math.radians(-4))
+    player('deepseek',0,0);put(card('back',.014),0,.02,.05,-.03)
 if SHOT=='2':
-    player('deepseek',-.0,-.45);put(card('wolf',.012),.62,1.5,.045,-.13);put(card('doctor',.02),-.5,-.7,.1,.14);CX=-1.75;CY=3.9
+    player('deepseek',0,0);put(card('wolf',.018),0,.05,.06,.03);key=('#ff9a58',480)
 if SHOT=='3':
-    player('openai',.35,-.75,.0);put(card('doctor',.014),.35,-.7,.05,.03)
-    put(card('doctor',.014),-1.15,3.75,.05,.1);wax(-1.9,1.75,.06,COLS['deepseek'],'deepseek',0);CX,CY=1.75,4.6
+    player('openai',.35,-.75);put(card('doctor',.014),.35,-.7,.05,.03)
+    put(card('wolf',.014),-1.15,3.75,.05,.1);wax(-1.9,1.75,.06,COLS['deepseek'],'deepseek',0);CX,CY=1.75,4.6
 if SHOT=='4':
     player('openai',0,0);put(card('doctor',.014),0,.02,.05,.02)
     stones(([(-.55,.75,.2),(.3,1.05,.2),(.05,.25,.2),(.75,.35,.2),(-.75,-.15,.2),(.35,-.5,.2),(-.3,-.75,.2)])[:int(os.environ.get('N','7'))]);CX=-2.0

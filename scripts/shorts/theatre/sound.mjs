@@ -34,7 +34,7 @@ export function playSound(play) {
         const g = 0.75 / (peak || 1), read = (t) => { const x = t * rate, i = Math.floor(x); return ((samples[i] ?? 0) * (1 - x + i) + (samples[i + 1] ?? 0) * (x - i)) * g; };
         add(b.at + b.voice.from, b.voice.seconds, read);
         // A thought echoes in the head.
-        for (const [d, k] of b.thought ? [[0.09, 0.4], [0.19, 0.28], [0.31, 0.18], [0.45, 0.1]] : [[0.05, 0.1], [0.09, 0.06]]) add(b.at + b.voice.from + d, b.voice.seconds, (t) => read(t) * k);
+        for (const [d, k] of b.thought ? [[0.07, 0.22], [0.15, 0.13], [0.26, 0.07]] : []) add(b.at + b.voice.from + d, b.voice.seconds, (t) => read(t) * k);
       }
     } else if (b.type === "reveal") {
       add(b.at, 0.4, (t) => noise() * 0.18 * Math.sin((Math.PI * t) / 0.4));
