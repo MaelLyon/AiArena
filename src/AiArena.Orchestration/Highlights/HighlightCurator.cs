@@ -47,8 +47,9 @@ public sealed record ScriptLine(string Label, string Phase, int Round, string Ki
 
 /// <summary>A short to make by hand: the moment, its scene line by line, the text to post.</summary>
 /// <param name="Rank">1 for the best moment of its match.</param>
+/// <param name="Day">Everything seen on screen in the moment's phase up to it (thoughts aside): to pick more lines from.</param>
 public sealed record ShortScript(Guid MatchId, long Number, int Rank, string Title, string? Setup, string Caption, string Language,
-    DateTime? PlayedAt, IReadOnlyList<ScriptLine> Lines, string Moment);
+    DateTime? PlayedAt, IReadOnlyList<ScriptLine> Lines, string Moment, IReadOnlyList<ScriptLine> Day);
 
 /// <summary>
 /// Picks the moments of each match worth a clip or a short with a small model: it reads the
@@ -73,7 +74,10 @@ public sealed class HighlightCurator(
     public const int MaxTitle = 70;
     public const int MaxCaption = 220;
     public const int MaxSetup = 300;
-    public const int MaxLines = 12;
+    public const int MaxLines = 16;
+    /// <summary>A scene shows at least this many lines everyone saw (messages, votes): thoughts alone are too abstract.</summary>
+    public const int MinPublicLines = 4;
+    private const int MaxDay = 80;
     private const int MaxText = 240;
     private const int FallbackLines = 6;
     private static readonly HashSet<string> Noise = new(StringComparer.Ordinal) { "player_ready", "player_unready", "message_interrupted" };
@@ -250,11 +254,15 @@ public sealed class HighlightCurator(
         For each:
         - "line": the number of the event line where the moment lands (a death, a vote result,
           a message...); it must be a number written in the transcript, not a D label.
-        - "lines": the labels of the 4 to 10 lines that tell its scene, in order, ending with
-          "line": the messages, thoughts and votes a viewer must see. Labels as written: "123"
-          for an event, "D45" for a thought.
-        - "setup": one sentence giving a newcomer what the scene needs (who is a werewolf, what
-          is at stake), in the language "{language}", at most 250 characters.
+        - "lines": the labels of the 8 to 15 lines that tell its scene, in order, ending with
+          "line". A viewer who knows nothing must follow what happened from these lines alone:
+          first what the players said in public that the moment hangs on (a claim, an
+          accusation, a lie, a defence), then the votes or actions that lead to it, then the
+          moment. Add at most 3 thoughts (D labels), only where the contrast with what was said
+          is the point (the wolf thinking the opposite of what they claim). Never a scene of
+          thoughts alone. Labels as written: "123" for an event, "D45" for a thought.
+        - "setup": one or two sentences giving a newcomer what the scene needs (who is secretly
+          what, what is at stake), in the language "{language}", at most 250 characters.
         - "title": a hook of at most 60 characters, in the same language, that never gives the
           payoff away (no winner, no who dies).
         - "caption": one or two sentences to post with it, in the same language, at most 200
@@ -342,17 +350,25 @@ public sealed class HighlightCurator(
         var at = moment.Sequence.ToString(System.Globalization.CultureInfo.InvariantCulture);
         if (!lines.ContainsKey(at))
             return null;
-        var scene = (moment.Lines ?? []).Where(lines.ContainsKey).Distinct().ToList();
-        if (scene.Count == 0)
-        {
-            var order = lines.Keys.ToList();
-            scene = order.Take(order.IndexOf(at)).Where(l => lines[l].Text is not null && lines[l].Kind is not "discussion_started" and not "discussion_ended")
-                .TakeLast(FallbackLines).ToList();
-        }
-        if (!scene.Contains(at))
-            scene.Add(at);
+        var order = lines.Keys.ToList();
+        var position = order.Select((label, index) => (label, index)).ToDictionary(p => p.label, p => p.index);
+        var landing = lines[at];
+        // The moment's phase up to it, as the screen showed it: what the scene is cut from.
+        var day = order.Take(position[at] + 1)
+            .Where(l => lines[l].Phase == landing.Phase && lines[l].Round == landing.Round && lines[l].Kind is not "thought")
+            .TakeLast(MaxDay).ToList();
+        static bool Public(ScriptLine l) => !l.Secret && l.Kind is not "thought" and not "discussion_started" and not "discussion_ended";
+
+        var scene = (moment.Lines ?? []).Where(lines.ContainsKey).Distinct().ToHashSet();
+        // Too few lines everyone saw (a scene of thoughts): the last messages and votes before the moment fill it.
+        var shown = scene.Count(l => Public(lines[l]));
+        if (shown < MinPublicLines)
+            foreach (var l in day.Where(l => l != at && Public(lines[l]) && !scene.Contains(l)).TakeLast(FallbackLines + MinPublicLines - shown))
+                scene.Add(l);
+        scene.Add(at);
         return new ShortScript(match.Id, match.Number, rank, moment.Title, moment.Setup, moment.Caption,
-            match.Seats.FirstOrDefault()?.Language ?? "", match.EndedAt, scene.Select(l => lines[l]).ToList(), at);
+            match.Seats.FirstOrDefault()?.Language ?? "", match.EndedAt,
+            scene.OrderBy(l => position[l]).Select(l => lines[l]).ToList(), at, day.Select(l => lines[l]).ToList());
     }
 
     /// <summary>The moments of an answer that land on real event lines, once each, their scenes on real lines, cut to their limits.</summary>

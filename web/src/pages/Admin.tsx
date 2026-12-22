@@ -1417,6 +1417,8 @@ interface ShortScript {
   playedAt?: string | null;
   lines: ScriptLine[];
   moment: string;
+  /** Everything seen in the moment's phase up to it (thoughts aside), to pick more lines from. */
+  day: ScriptLine[];
 }
 
 /** The administration reads French: roles too, whatever language the players wrote in. */
@@ -1489,6 +1491,11 @@ function scriptCopy(script: ShortScript) {
   ].join("\n");
 }
 
+/** The moment's whole phase as text: what was said and done, to pick more lines from. */
+function dayCopy(script: ShortScript) {
+  return script.day.map((l) => `${l.label === script.moment ? ">> " : ""}[${phaseLabel(l)}] ${scriptText(l)}`).join("\n");
+}
+
 /**
  * Scripts of shorts to make by hand: for each match played lately, the moments a model picked,
  * their scene quoted word for word from the match, a title and the text to post.
@@ -1554,6 +1561,20 @@ function ShortScriptsPanel({ token }: { token: string }) {
                 </li>
               ))}
             </ol>
+            {script.day.length > 0 && (
+              <details className="adm-script-day">
+                <summary className="muted">
+                  Toute la journée jusqu'au moment ({script.day.length} lignes, ★ déjà dans la scène)
+                </summary>
+                <ol className="adm-script-lines">
+                  {script.day.map((l) => (
+                    <li key={l.label} className={`${l.label === script.moment ? "moment" : ""} ${l.secret ? "secret" : ""}`}>
+                      <span className="adm-script-phase">{script.lines.some((s) => s.label === l.label) ? "★" : ""}</span> {scriptText(l)}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
             <p>
               <span className="muted">Légende : </span>
               {script.caption}
@@ -1565,6 +1586,11 @@ function ShortScriptsPanel({ token }: { token: string }) {
               <button className="adm-btn small" onClick={() => copy(`${key}-c`, script.caption)}>
                 {copied === `${key}-c` ? "Copiée" : "Copier la légende"}
               </button>
+              {script.day.length > 0 && (
+                <button className="adm-btn small" onClick={() => copy(`${key}-d`, dayCopy(script))}>
+                  {copied === `${key}-d` ? "Copiée" : "Copier toute la journée"}
+                </button>
+              )}
               <a className="adm-btn small ghost" href={`#/replay/${script.matchId}`} target="_blank" rel="noreferrer">
                 Revoir la partie
               </a>
