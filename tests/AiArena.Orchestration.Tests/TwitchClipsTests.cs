@@ -76,7 +76,19 @@ public class TwitchClipsTests
             await Task.Delay(20);
         Assert.Equal(2, fake.Calls.Count(c => c == "POST /helix/chat/messages"));
 
-        // A rerun of the same match: its moments are clipped already.
+        // Meanwhile a model picked the match's moments, under other titles than the rules'.
+        var death = record.Events.First(e => e.Type is "player_eliminated" or "player_killed");
+        await using (var db = await arena.Contexts.CreateDbContextAsync())
+        {
+            db.Curations.Add(new MatchCurationEntity
+            {
+                MatchId = match.MatchId, Model = "test", CreatedAt = DateTime.UtcNow,
+                Json = System.Text.Json.JsonSerializer.Serialize(new[] { new AiArena.Orchestration.Highlights.CuratedMoment(death.Sequence, "Un tout autre titre", "c") }),
+            });
+            await db.SaveChangesAsync();
+        }
+
+        // A rerun of the same match: it was clipped already, whatever its moments are called now.
         var rerun = match with { IsReplay = true };
         await clips.OnAirAsync(rerun, default);
         for (var aired = 1; aired <= items.Count; aired++)
