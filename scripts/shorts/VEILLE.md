@@ -1,0 +1,35 @@
+# Veille et concepts à tester
+
+Demandé par le propriétaire (22/12/2026) : que les shorts n'aient pas tous la même narration, une veille régulière des tendances, et beaucoup de concepts essayés.
+
+## Tenir la veille
+
+- **Chaque lundi**, avec la proposition du jour : 3 ou 4 recherches (tendances Shorts du mois, IA qui jouent entre elles, règles de YouTube), puis une note datée ci-dessous et, s'il y a lieu, un concept ajouté ou retiré. Le dire au propriétaire en 3 lignes.
+- Séparer ce que YouTube dit de ce que des blogs affirment : leurs chiffres sont rarement vérifiables.
+- Pas d'accès aux vidéos ni à YouTube Studio d'ici : les résultats viennent du propriétaire (part « regardé / balayé », pourcentage moyen regardé). Les noter dans le tableau.
+
+## Concepts
+
+Jamais deux shorts de suite avec le même concept. L'histoire choisit le concept, pas l'inverse. Un nouveau style d'image se montre d'abord en images fixes.
+
+| Concept | Idée | Pourquoi | État |
+|---|---|---|---|
+| Conteur | Un conteur résume, les IA parlent | Base actuelle | 22, 23 |
+| Boucle | La dernière phrase ramène à la première | Revoir la vidéo compte dans le temps regardé | 19, en cours |
+| La gaffe | 12 à 15 s : une seule réplique absurde et sa chute, sans conteur | Très court, drôle, facile à partager | à tester |
+| Qui ment ? | Trois IA se défendent, 3 secondes pour choisir, puis les cartes se retournent | Le spectateur joue et commente | à tester |
+| Sur écoute | Seulement la conversation secrète des loups, comme un message intercepté | Point de vue interne, aucun résumé | à tester |
+| Ce qu'elle dit, ce qu'elle pense | Réplique publique et pensée privée face à face | Le contraste propre à AI Arena : on lit dans leurs pensées | à tester |
+| Feuilleton | Une partie en 3 ou 4 épisodes, chacun coupé sur un suspense | Format en hausse, poussé par YouTube | à tester |
+| Le classement | Quelle IA ment le mieux, d'après toutes les parties, chiffres vérifiés | Compare des noms connus | à tester, quand il y aura assez de parties |
+
+## Notes
+
+### 22/12/2026
+
+Lu dans les résumés de recherche seulement : les pages elles-mêmes étaient bloquées par le réseau de la machine.
+
+- **Répétition = risque.** YouTube a précisé en juillet 2026 que les vidéos génériques, répétitives ou faites sur un même modèle ne sont pas monétisées ; l'IA n'est pas interdite. Varier la narration sert donc aussi à cela. (techrepublic.com, tubefilter.com)
+- **Feuilletons.** YouTube annonce 6,5 milliards de vues de microdrames au premier semestre 2026 et a lancé en septembre les séries de Shorts, réservées aux chaînes du programme partenaire. Il cite l'histoire influencée par les commentaires parmi les pratiques. (blog.youtube)
+- **Première seconde.** Tous les guides y voient le moment décisif, avec la part « regardé / balayé ». Leurs seuils (60 à 90 %) se contredisent et ne viennent pas de YouTube.
+- **Voisins.** Le projet public Werewolf-Video-Pipeline fait la même chose (IA au Loup-garou, village animé, voix). Dwarkesh Patel a fait jouer 386 parties de Blood on the Clocktower à des IA. Le sujet intéresse ; il faut donc un ton à nous.
