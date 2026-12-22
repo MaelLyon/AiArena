@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { MatchTimeline, TimelineItem, TimelineSeat } from "../types";
+import type { Lang } from "../i18n";
 
 // The contract between the arena's pages and a game. A game lives in games/<type>/, imports
 // only the arena's shared code (never another game), and registers itself in games/index.ts.
@@ -30,7 +31,8 @@ export interface GameModule<V extends BaseView = BaseView> {
   /** The server explains the end in English; spectators read it in their language. */
   reasonLabel(reason?: string): string | undefined;
   /** Role or seat label by the engine's name; the name itself when unknown. */
-  roleLabel(role: string): string;
+  /** In the site's language, or in `lang` when given. */
+  roleLabel(role: string, lang?: Lang): string;
   /** Leaderboard: column and explanation of one of the game's behaviour indicators, by the server's key. */
   behaviorLabel?(key: string): [string, string] | undefined;
   /** Icon of an outcome on the stream's end screen. */
@@ -46,8 +48,7 @@ export interface GameModule<V extends BaseView = BaseView> {
    * Stream: the scene between the top bar and the ticker, 1920x1080 or, when `vertical`,
    * 1080x1920 (phones). Vertical leaves about 1080x1660 to the scene.
    */
-  /** `keyCuesOnly`: full-screen cards for phases and deaths only (a short has no time for the rest). */
-  StreamScene: ComponentType<{ view: V; showHidden: boolean; matchId?: string; vertical?: boolean; keyCuesOnly?: boolean }>;
+  StreamScene: ComponentType<{ view: V; showHidden: boolean; matchId?: string; vertical?: boolean }>;
   /** Stream: phase and clock in the top bar. */
   StreamStatus: ComponentType<{ view: V }>;
   /**

@@ -43,9 +43,6 @@ builder.Services.AddSingleton(
 // Announced live slots: new matches at fixed times (on-demand mode), on the Twitch schedule too.
 builder.Services.AddSingleton(
     builder.Configuration.GetSection(AiArena.Orchestration.LiveSlotSettings.Section).Get<AiArena.Orchestration.LiveSlotSettings>() ?? new());
-// The vertical shorts the workflow filmed, listed in the administration.
-builder.Services.AddSingleton(
-    builder.Configuration.GetSection(AiArena.Orchestration.Highlights.ShortsSettings.Section).Get<AiArena.Orchestration.Highlights.ShortsSettings>() ?? new());
 // A small model picks each match's highlights, for the shorts and the clips of reruns.
 builder.Services.AddSingleton(
     builder.Configuration.GetSection(AiArena.Orchestration.Highlights.CuratorSettings.Section).Get<AiArena.Orchestration.Highlights.CuratorSettings>() ?? new());

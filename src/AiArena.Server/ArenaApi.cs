@@ -69,15 +69,6 @@ public sealed record AdminStatus(
 /// <param name="Behavior">Behaviour indicators computed from the transcripts, by model, and by model and role for the decisions' own.</param>
 public sealed record StatsResponse(IReadOnlyList<ModelStats> Models, IReadOnlyList<ModelRoleStats> Roles, IReadOnlyList<BehaviorStats> Behavior);
 
-/// <summary>A highlight of an aired match, for a vertical short.</summary>
-/// <param name="Item">Index of its item in the match's replay timeline.</param>
-/// <param name="Always">The end of the match, rather than a moment in it.</param>
-/// <param name="Language">The title's language, the channel's: the short and its caption speak it too.</param>
-/// <param name="Rank">1 for the best moment a model picked in its match; null when picked by rules.</param>
-/// <param name="Caption">The model's text to post with the short.</param>
-public sealed record ShortHighlight(Guid MatchId, long Number, int Item, long TimeMs, string Title, bool Always, DateTime? AiredAt, string Language,
-    int? Rank = null, string? Caption = null);
-
 /// <summary>Read-only API for spectators.</summary>
 public static class ArenaApi
 {
@@ -153,42 +144,6 @@ public static class ArenaApi
                     : $"{models}. Who are the werewolves? Watch the game again with the roles and the players' thoughts.",
                 $"{origin}/og/card.png", $"{origin}/r/{id}", $"/#/replay/{id}", fr ? "fr" : "en"), "text/html; charset=utf-8");
         }).RequireRateLimiting("api");
-
-        // Highlights of the matches played lately and aired, for vertical shorts
-        // (#/short/{id}?at=item): where each one is in the match's replay timeline, and its title.
-        // Reruns do not count: a daily run never films the same match again.
-        // A match whose moments a model picked gives those (Rank 1 the best); the others, the rules'.
-        api.MapGet("/highlights", async (MatchStore store, GameRegistry registry, GameModuleCatalog games, ArenaSettings settings,
-            AiArena.Orchestration.Highlights.HighlightCurator curator, int? days, TimeProvider time, CancellationToken ct) =>
-        {
-            var since = time.GetUtcNow().UtcDateTime.AddDays(-Math.Clamp(days ?? 1, 1, 30));
-            var language = settings.EffectiveLanguages[0];
-            var highlights = new List<ShortHighlight>();
-            var matches = (await store.ListAsync(MatchStatus.Completed, 40, newestFirst: true, ct))
-                .Where(m => m.BroadcastCount > 0 && m.EndedAt >= since && store.IsVisible(m)).Take(15).ToList();
-            var picked = await curator.MomentsAsync(matches.Select(m => m.Id), ct);
-            foreach (var match in matches)
-            {
-                if (games.Find(match.GameType) is not { } module || await store.LoadRecordAsync(match.Id, ct) is not { } record)
-                    continue;
-                // Paced as the replay page plays it: the indexes are the short page's.
-                var timeline = TimelinePacer.Pace(TimelineBuilder.Build(match, record, registry.Get(match.GameType)), module.ReadingTime);
-                if (picked.TryGetValue(match.Id, out var moments))
-                {
-                    var bySequence = timeline.Items.Where(i => i.Event is not null).GroupBy(i => i.Event!.Sequence).ToDictionary(g => g.Key, g => g.First());
-                    var rank = 0;
-                    foreach (var moment in moments)
-                        if (bySequence.TryGetValue(moment.Sequence, out var at))
-                            highlights.Add(new ShortHighlight(match.Id, match.Number, at.Index, at.TimeMs, moment.Title, false, match.LastBroadcastAt,
-                                language, ++rank, moment.Caption));
-                    continue;
-                }
-                foreach (var item in timeline.Items)
-                    if (item.Event is { } e && module.Highlight(e, language) is { } highlight)
-                        highlights.Add(new ShortHighlight(match.Id, match.Number, item.Index, item.TimeMs, highlight.Title, highlight.Always, match.LastBroadcastAt, language));
-            }
-            return highlights;
-        });
 
         // The live slot on now, or the next one; null when there is none.
         api.MapGet("/live-slot", (AiArena.Orchestration.LiveSlots slots) => slots.Next());
@@ -417,14 +372,14 @@ public static class ArenaApi
             }
         });
 
-        // The vertical shorts filmed by the workflow, newest first, with the text to post.
-        admin.MapGet("/shorts", (AiArena.Orchestration.Highlights.ShortsLibrary shorts) => shorts.List());
+        // Scripts of shorts to make by hand: the moments a model picked in the matches played
+        // lately, each with its scene quoted from the record, a title and the text to post.
+        admin.MapGet("/short-scripts", async (AiArena.Orchestration.Highlights.HighlightCurator curator, int? days, CancellationToken ct) =>
+            await curator.ScriptsAsync(Math.Clamp(days ?? 7, 1, 30), ct));
 
-        // One short (.mp4) or its caption (.txt), to watch or download.
-        admin.MapGet("/shorts/{name}", (string name, AiArena.Orchestration.Highlights.ShortsLibrary shorts) =>
-            shorts.PathOf(name) is { } path
-                ? Results.File(path, name.EndsWith(".mp4", StringComparison.Ordinal) ? "video/mp4" : "text/plain; charset=utf-8", name, enableRangeProcessing: true)
-                : Results.NotFound());
+        // Pick the moments of a match again (a script that did not work): within the next minutes.
+        admin.MapPost("/short-scripts/{id:guid}/again", async (Guid id, AiArena.Orchestration.Highlights.HighlightCurator curator, CancellationToken ct) =>
+            await curator.ForgetAsync(id, ct) ? Results.NoContent() : Results.NotFound());
 
         admin.MapPost("/skip", (ChannelBroadcaster broadcaster) =>
             broadcaster.Skip() ? Results.NoContent() : Results.Conflict(new { message = "Nothing is on air." }));

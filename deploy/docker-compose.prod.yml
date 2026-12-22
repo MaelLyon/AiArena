@@ -48,9 +48,6 @@ services:
     <<: *app
     ports:
       - "127.0.0.1:8080:8080"
-    # The vertical shorts the "Vertical shorts" workflow drops there, listed in the administration.
-    volumes:
-      - ../shorts:/data/shorts:ro
     environment:
       Database__Provider: postgres
       # Created by the server at its first start.
@@ -118,8 +115,8 @@ services:
       LiveSlots__TimeZone: ${LIVE_SLOT_TIMEZONE:-Europe/Paris}
       LiveSlots__Matches: ${LIVE_SLOT_MATCHES:-3}
       LiveSlots__Title: ${LIVE_SLOT_TITLE:-}
-      # The model that picks each match's highlights for the shorts and the clips of reruns
-      # (a few cents a match, in the budget). Empty: rules pick them.
+      # The model that picks each match's highlights: scripts of shorts (administration, Twitch
+      # tab) and the clips of reruns (a few cents a match, in the budget). Empty: rules pick them.
       Curator__Model: ${CURATOR_MODEL-anthropic:claude-haiku-5-5}
       # A Discord channel hears when a new match goes on air (at most once every 45 minutes).
       Alerts__DiscordWebhookUrl: ${DISCORD_WEBHOOK_URL:-}

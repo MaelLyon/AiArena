@@ -3,6 +3,7 @@ using System.Text.Json;
 using AiArena.Core.Agents.Llm;
 using AiArena.Core.Games;
 using AiArena.Core.Matches;
+using AiArena.Orchestration.Broadcast;
 using AiArena.Orchestration.Persistence;
 using AiArena.Providers;
 using Microsoft.EntityFrameworkCore;
@@ -30,15 +31,32 @@ public sealed class CuratorSettings
     public TimeSpan Every { get; set; } = TimeSpan.FromMinutes(2);
 }
 
-/// <summary>A moment a model picked: the event it is (by sequence), a title, a caption to post.</summary>
-public sealed record CuratedMoment(int Sequence, string Title, string Caption, string? Why = null);
+/// <summary>
+/// A moment a model picked: the event it lands on (by sequence), a title, a caption to post,
+/// and for a short made by hand, the lines of its scene (transcript labels: an event's
+/// sequence, or "D" and a decision's index for a player's thought) and a sentence of context.
+/// </summary>
+public sealed record CuratedMoment(int Sequence, string Title, string Caption, string? Why = null,
+    IReadOnlyList<string>? Lines = null, string? Setup = null);
+
+/// <summary>One line of a short's scene, as the match recorded it: nothing rewritten.</summary>
+/// <param name="Kind">The event's type ("speech", "vote_cast"...), or "thought" for a player's private reasoning.</param>
+/// <param name="Secret">Not seen by every player: a night action, the wolves' chat, a thought.</param>
+public sealed record ScriptLine(string Label, string Phase, int Round, string Kind, string? Speaker, string? Role, string? Model,
+    string? Target, string? TargetRole, string? Text, bool Secret);
+
+/// <summary>A short to make by hand: the moment, its scene line by line, the text to post.</summary>
+/// <param name="Rank">1 for the best moment of its match.</param>
+public sealed record ShortScript(Guid MatchId, long Number, int Rank, string Title, string? Setup, string Caption, string Language,
+    DateTime? PlayedAt, IReadOnlyList<ScriptLine> Lines, string Moment);
 
 /// <summary>
 /// Picks the moments of each match worth a clip or a short with a small model: it reads the
-/// whole match as numbered lines (what everyone said and did, roles included, as the stream
-/// shows it) and answers the best moments, each with a title and a caption in the channel's
-/// language. Only numbers of real lines are kept. One call per match, once it is played,
-/// counted in the arena's budget; a failed call is kept too (no retry) and the rules pick.
+/// whole match as labelled lines (what everyone said and did, and thought, roles included, as
+/// the stream shows it) and answers the best moments, each with a title, a caption in the
+/// channel's language, a sentence of context and the lines of its scene. Only labels of real
+/// lines are kept, and scripts quote the record word for word. One call per match, once it is
+/// played, counted in the arena's budget; a failed call is kept too (no retry) and the rules pick.
 /// </summary>
 public sealed class HighlightCurator(
     IDbContextFactory<ArenaDbContext> contexts,
@@ -54,7 +72,10 @@ public sealed class HighlightCurator(
 {
     public const int MaxTitle = 70;
     public const int MaxCaption = 220;
+    public const int MaxSetup = 300;
+    public const int MaxLines = 12;
     private const int MaxText = 240;
+    private const int FallbackLines = 6;
     private static readonly HashSet<string> Noise = new(StringComparer.Ordinal) { "player_ready", "player_unready", "message_interrupted" };
 
     public const string Schema = """
@@ -66,12 +87,14 @@ public sealed class HighlightCurator(
               "items": {
                 "type": "object",
                 "properties": {
-                  "line": { "type": "integer", "description": "The number of the line the moment is, as written in the transcript." },
+                  "line": { "type": "integer", "description": "The number of the event line the moment lands on, as written in the transcript." },
+                  "lines": { "type": "array", "items": { "type": "string" }, "description": "Labels of the lines of its scene, in order, ending with the moment." },
+                  "setup": { "type": "string", "description": "One sentence a newcomer needs before the scene." },
                   "title": { "type": "string", "description": "A short hook, shown big on the video." },
                   "caption": { "type": "string", "description": "One or two sentences to post with the video." },
                   "why": { "type": "string", "description": "Why it makes a good short, in a few words." }
                 },
-                "required": ["line", "title", "caption", "why"],
+                "required": ["line", "lines", "setup", "title", "caption", "why"],
                 "additionalProperties": false
               }
             }
@@ -102,6 +125,40 @@ public sealed class HighlightCurator(
         {
             return [];
         }
+    }
+
+    /// <summary>The scripts of the matches played in the last <paramref name="days"/> days, newest first, best moment first.</summary>
+    public async Task<IReadOnlyList<ShortScript>> ScriptsAsync(int days, CancellationToken ct = default)
+    {
+        var since = time.GetUtcNow().UtcDateTime.AddDays(-days);
+        await store.EnsureCreatedAsync(ct);
+        List<(MatchCurationEntity Curation, MatchEntity Match)> picked;
+        await using (var db = await contexts.CreateDbContextAsync(ct))
+        {
+            picked = (await db.Curations.AsNoTracking()
+                    .Join(db.Matches.AsNoTracking().Include(m => m.Seats), c => c.MatchId, m => m.Id, (c, m) => new { c, m })
+                    .Where(x => x.m.EndedAt >= since).OrderByDescending(x => x.m.Number).Take(30).ToListAsync(ct))
+                .Select(x => (x.c, x.m)).ToList();
+        }
+        var scripts = new List<ShortScript>();
+        foreach (var (curation, match) in picked)
+        {
+            var moments = Read(curation.Json);
+            if (moments.Count == 0 || games.Find(match.GameType) is not { } module || await store.LoadRecordAsync(match.Id, ct) is not { } record)
+                continue;
+            var lines = Lines(record, module, match);
+            for (var i = 0; i < moments.Count; i++)
+                if (Script(match, moments[i], i + 1, lines) is { } script)
+                    scripts.Add(script);
+        }
+        return scripts;
+    }
+
+    /// <summary>Forgets the pick of a match: the model reads it again at its next round (within <see cref="CuratorSettings.Within"/>).</summary>
+    public async Task<bool> ForgetAsync(Guid matchId, CancellationToken ct = default)
+    {
+        await using var db = await contexts.CreateDbContextAsync(ct);
+        return await db.Curations.Where(c => c.MatchId == matchId).ExecuteDeleteAsync(ct) > 0;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -153,12 +210,12 @@ public sealed class HighlightCurator(
         try
         {
             var language = arena.EffectiveLanguages[0];
-            var (transcript, sequences) = Transcript(record, module, match);
+            var (transcript, events, labels) = Transcript(record, module, match);
             var response = await (createModel ?? models.Create)(settings.Model!).CompleteAsync(
                 new ChatRequest(Instructions(module.Definition.DisplayName, language, settings.Moments), [transcript],
-                    "Pick the moments now. Answer the JSON object only.", 1500, Schema), ct);
+                    "Pick the moments now. Answer the JSON object only.", 3000, Schema), ct);
             entity.CostUsd = response.Usage.CostUsd;
-            var moments = Parse(response.Text, sequences, settings.Moments);
+            var moments = Parse(response.Text, events, labels, settings.Moments);
             entity.Json = JsonSerializer.Serialize(moments);
             if (moments.Count == 0)
                 entity.Error = "No usable moment in the answer.";
@@ -181,24 +238,35 @@ public sealed class HighlightCurator(
     public static string Instructions(string game, string language, int moments) => $"""
         You edit the highlights of "{game}" matches played by AI models (each player is an AI; its
         model is given). Viewers watch on Twitch with every secret shown: roles, night actions,
-        private chats and the players' thoughts.
+        private chats and the players' thoughts (lines labelled D...).
 
         Pick the {moments} best moments of this match for 30-second vertical videos (YouTube
-        Shorts, TikTok), best first. A good moment has a payoff seen on screen right at its line:
-        a death or a vote that lands, a lie exposed, a player caught by their own words, a wrong
-        accusation that kills an innocent, a desperate defence, a funny or striking line, a
-        reversal. Prefer moments a newcomer understands in 20 seconds. Never two moments that
-        are the same event.
+        Shorts, TikTok), best first. A good moment has a payoff right at its line: a death or a
+        vote that lands, a lie exposed, a player caught by their own words, a wrong accusation
+        that kills an innocent, a desperate defence, a funny or striking line, a reversal. The
+        contrast between what a player says and what they privately think is gold. Prefer
+        moments a newcomer understands in 20 seconds. Never two moments that are the same event.
 
-        For each: "line", the number of the line where the moment lands (the death, the vote
-        result, the line itself; it must be a number written in the transcript); "title", a hook
-        of at most 60 characters, without spoiling the moment before it plays, written in the
-        language "{language}"; "caption", one or two sentences to post with it, in the same
-        language, at most 200 characters; "why", a few words.
+        For each:
+        - "line": the number of the event line where the moment lands (a death, a vote result,
+          a message...); it must be a number written in the transcript, not a D label.
+        - "lines": the labels of the 4 to 10 lines that tell its scene, in order, ending with
+          "line": the messages, thoughts and votes a viewer must see. Labels as written: "123"
+          for an event, "D45" for a thought.
+        - "setup": one sentence giving a newcomer what the scene needs (who is a werewolf, what
+          is at stake), in the language "{language}", at most 250 characters.
+        - "title": a hook of at most 60 characters, in the same language, that never gives the
+          payoff away (no winner, no who dies).
+        - "caption": one or two sentences to post with it, in the same language, at most 200
+          characters.
+        - "why": a few words.
         """;
 
-    /// <summary>The match as numbered lines (by event sequence), roles first: what the stream shows.</summary>
-    public static (string Text, IReadOnlySet<int> Sequences) Transcript(MatchRecord record, IGameModule module, MatchEntity match)
+    /// <summary>
+    /// The match as labelled lines, in the order the stream shows them, roles first: events by
+    /// their sequence, players' thoughts by "D" and their decision's index.
+    /// </summary>
+    public static (string Text, IReadOnlySet<int> Events, IReadOnlySet<string> Labels) Transcript(MatchRecord record, IGameModule module, MatchEntity match)
     {
         var text = new StringBuilder();
         var seats = match.Seats.OrderBy(s => s.Seat).ToList();
@@ -207,35 +275,88 @@ public sealed class HighlightCurator(
         foreach (var seat in seats)
             text.AppendLine($"- {module.SeatName(seat.Seat)}: {seat.Role ?? "?"}, played by {seat.Model}");
         text.AppendLine();
-        text.AppendLine("Transcript (line number, phase and round, event, who, to whom, details):");
-        var sequences = new HashSet<int>();
-        string Name(int? seat) => seat is { } s ? module.SeatName(s) : "";
-        foreach (var e in record.Events)
+        text.AppendLine("Transcript (label, phase and round, what happened, who, to whom, details):");
+        var events = new HashSet<int>();
+        var labels = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var line in Lines(record, module, match).Values)
         {
-            if (Noise.Contains(e.Type))
-                continue;
-            sequences.Add(e.Sequence);
-            text.Append($"{e.Sequence} [{e.Phase} {e.Round}] {e.Type}");
-            if (e.Actor is not null)
-                text.Append($" by {Name(e.Actor)}");
-            if (e.Target is not null)
-                text.Append($" -> {Name(e.Target)}");
-            if (e.Data is { Count: > 0 } data)
-                text.Append(' ').Append(string.Join(", ", data.Where(d => d.Key != "roles").Select(d => $"{d.Key}={d.Value}")));
-            if (e.Visibility != EventVisibility.Public)
+            labels.Add(line.Label);
+            if (line.Kind != "thought")
+                events.Add(int.Parse(line.Label, System.Globalization.CultureInfo.InvariantCulture));
+            text.Append($"{line.Label} [{line.Phase} {line.Round}] {line.Kind}");
+            if (line.Speaker is not null)
+                text.Append($" by {line.Speaker}");
+            if (line.Target is not null)
+                text.Append($" -> {line.Target}");
+            if (line.Secret)
                 text.Append(" (secret)");
-            if (!string.IsNullOrWhiteSpace(e.Text))
-            {
-                var said = e.Text.ReplaceLineEndings(" ");
+            if (line.Text is { Length: > 0 } said)
                 text.Append($": \"{(said.Length <= MaxText ? said : said[..MaxText] + "…")}\"");
-            }
             text.AppendLine();
         }
-        return (text.ToString(), sequences);
+        return (text.ToString(), events, labels);
     }
 
-    /// <summary>The moments of an answer that name real lines, once each, cut to their limits.</summary>
-    public static IReadOnlyList<CuratedMoment> Parse(string answer, IReadOnlySet<int> sequences, int max)
+    /// <summary>Every line of the match a script may quote, by label, in the stream's order.</summary>
+    public static IReadOnlyDictionary<string, ScriptLine> Lines(MatchRecord record, IGameModule module, MatchEntity match)
+    {
+        var seats = match.Seats.ToDictionary(s => s.Seat);
+        string? Name(int? seat) => seat is { } s ? module.SeatName(s) : null;
+        string? Role(int? seat) => seat is { } s && seats.TryGetValue(s, out var found) ? found.Role : null;
+        string? Model(int? seat) => seat is { } s && seats.TryGetValue(s, out var found) ? found.Model : null;
+        // Decisions sit right after the events their player had seen: the stream's order.
+        var timeline = TimelineBuilder.Build(match, record, module.Definition);
+        var lines = new Dictionary<string, ScriptLine>(StringComparer.Ordinal);
+        string phase = "", round = "0";
+        foreach (var item in timeline.Items)
+        {
+            if (item.Event is { } e)
+            {
+                (phase, round) = (e.Phase, e.Round.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                if (Noise.Contains(e.Type))
+                    continue;
+                var details = e.Data is { Count: > 0 } data
+                    ? string.Join(", ", data.Where(d => d.Key is not "roles" and not "participants").Select(d => $"{d.Key}={d.Value}"))
+                    : null;
+                var said = e.Text?.ReplaceLineEndings(" ");
+                var label = e.Sequence.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                lines[label] = new ScriptLine(label, e.Phase, e.Round, e.Type, Name(e.Actor), Role(e.Actor), Model(e.Actor), Name(e.Target),
+                    Role(e.Target), said is { Length: > 0 } ? said : details is { Length: > 0 } ? details : null, e.Visibility != EventVisibility.Public);
+            }
+            else if (item.Decision is { Thought: { Length: > 0 } thought } d)
+            {
+                var label = $"D{d.Index}";
+                lines[label] = new ScriptLine(label, phase, int.Parse(round, System.Globalization.CultureInfo.InvariantCulture), "thought",
+                    Name(d.Actor), Role(d.Actor), Model(d.Actor), Name(d.Target), Role(d.Target), thought.ReplaceLineEndings(" "), true);
+            }
+        }
+        return lines;
+    }
+
+    /// <summary>
+    /// A moment's script: its scene as the model listed it, else the last few messages and
+    /// votes before it. Null when its line is not in the match.
+    /// </summary>
+    public static ShortScript? Script(MatchEntity match, CuratedMoment moment, int rank, IReadOnlyDictionary<string, ScriptLine> lines)
+    {
+        var at = moment.Sequence.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (!lines.ContainsKey(at))
+            return null;
+        var scene = (moment.Lines ?? []).Where(lines.ContainsKey).Distinct().ToList();
+        if (scene.Count == 0)
+        {
+            var order = lines.Keys.ToList();
+            scene = order.Take(order.IndexOf(at)).Where(l => lines[l].Text is not null && lines[l].Kind is not "discussion_started" and not "discussion_ended")
+                .TakeLast(FallbackLines).ToList();
+        }
+        if (!scene.Contains(at))
+            scene.Add(at);
+        return new ShortScript(match.Id, match.Number, rank, moment.Title, moment.Setup, moment.Caption,
+            match.Seats.FirstOrDefault()?.Language ?? "", match.EndedAt, scene.Select(l => lines[l]).ToList(), at);
+    }
+
+    /// <summary>The moments of an answer that land on real event lines, once each, their scenes on real lines, cut to their limits.</summary>
+    public static IReadOnlyList<CuratedMoment> Parse(string answer, IReadOnlySet<int> events, IReadOnlySet<string> labels, int max)
     {
         var start = answer.IndexOf('{');
         var end = answer.LastIndexOf('}');
@@ -249,13 +370,19 @@ public sealed class HighlightCurator(
             var moments = new List<CuratedMoment>();
             foreach (var item in list.EnumerateArray())
             {
-                if (!item.TryGetProperty("line", out var line) || !line.TryGetInt32(out var sequence) || !sequences.Contains(sequence)
+                if (!item.TryGetProperty("line", out var line) || !line.TryGetInt32(out var sequence) || !events.Contains(sequence)
                     || moments.Any(m => m.Sequence == sequence))
                     continue;
                 var title = Text(item, "title", MaxTitle);
                 if (title.Length == 0)
                     continue;
-                moments.Add(new CuratedMoment(sequence, title, Text(item, "caption", MaxCaption), Text(item, "why", 200)));
+                var scene = item.TryGetProperty("lines", out var array) && array.ValueKind == JsonValueKind.Array
+                    ? array.EnumerateArray().Select(l => l.ValueKind == JsonValueKind.Number ? l.GetRawText() : l.GetString() ?? "")
+                        .Where(labels.Contains).Distinct().Take(MaxLines).ToList()
+                    : [];
+                var setup = Text(item, "setup", MaxSetup);
+                moments.Add(new CuratedMoment(sequence, title, Text(item, "caption", MaxCaption), Text(item, "why", 200),
+                    scene.Count > 0 ? scene : null, setup.Length > 0 ? setup : null));
                 if (moments.Count == max)
                     break;
             }

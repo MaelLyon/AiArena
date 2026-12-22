@@ -1,4 +1,5 @@
 import type { GameModule } from "./types";
+import type { Lang } from "../i18n";
 import { werewolf } from "./werewolf";
 
 // The only file that lists the games. Adding a game: create games/<type>/ exporting a
@@ -14,9 +15,9 @@ export function gameModule(type: string | undefined): GameModule | undefined {
 }
 
 /** A role label when the game is not known (statistics across games). */
-export function anyRoleLabel(role: string) {
+export function anyRoleLabel(role: string, lang?: Lang) {
   for (const m of modules) {
-    const label = m.roleLabel(role);
+    const label = m.roleLabel(role, lang);
     if (label !== role) return label;
   }
   return role;

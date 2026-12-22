@@ -34,19 +34,24 @@ public class HighlightCuratorTests
     {
         var answer = """
             Here: {"moments":[
-              {"line":12,"title":"Le loup se trahit","caption":"Il fallait se taire.","why":"aveu"},
-              {"line":999,"title":"Inventé","caption":"","why":""},
-              {"line":12,"title":"Encore","caption":"","why":""},
-              {"line":30,"title":"","caption":"","why":""},
-              {"line":40,"title":"Un titre beaucoup trop long pour tenir sur la vidéo verticale sans déborder de partout","caption":"ok","why":"x"}]}
+              {"line":12,"lines":["10","D3","D99","12"],"setup":"Bruno est un loup.","title":"Le loup se trahit","caption":"Il fallait se taire.","why":"aveu"},
+              {"line":999,"lines":[],"setup":"","title":"Inventé","caption":"","why":""},
+              {"line":12,"lines":[],"setup":"","title":"Encore","caption":"","why":""},
+              {"line":30,"lines":[],"setup":"","title":"","caption":"","why":""},
+              {"line":40,"lines":["D3"],"setup":"","title":"Un titre beaucoup trop long pour tenir sur la vidéo verticale sans déborder de partout","caption":"ok","why":"x"}]}
             """;
+        var events = new HashSet<int> { 10, 12, 30, 40 };
+        var labels = new HashSet<string> { "10", "12", "30", "40", "D3" };
 
-        var moments = HighlightCurator.Parse(answer, new HashSet<int> { 12, 30, 40 }, 3);
+        var moments = HighlightCurator.Parse(answer, events, labels, 3);
 
         Assert.Equal([12, 40], moments.Select(m => m.Sequence));
         Assert.Equal("Le loup se trahit", moments[0].Title);
+        Assert.Equal(["10", "D3", "12"], moments[0].Lines);
+        Assert.Equal("Bruno est un loup.", moments[0].Setup);
+        Assert.Null(moments[1].Setup);
         Assert.InRange(moments[1].Title.Length, 1, HighlightCurator.MaxTitle);
-        Assert.Empty(HighlightCurator.Parse("no json", new HashSet<int> { 1 }, 3));
+        Assert.Empty(HighlightCurator.Parse("no json", events, labels, 3));
     }
 
     [Fact]
@@ -89,28 +94,40 @@ public class HighlightCuratorTests
     }
 
     [Fact]
-    public void The_shorts_library_serves_only_its_own_files()
+    public async Task A_script_quotes_its_scene_from_the_match_word_for_word()
     {
-        var folder = Directory.CreateTempSubdirectory("shorts").FullName;
-        try
-        {
-            File.WriteAllBytes(Path.Combine(folder, "partie-3-12.mp4"), [1, 2, 3]);
-            File.WriteAllText(Path.Combine(folder, "partie-3-12.txt"), "Coup de théâtre (partie #3)\n\nLégende");
-            File.WriteAllText(Path.Combine(folder, "secret.json"), "{}");
-            var library = new ShortsLibrary(new ShortsSettings { Directory = folder });
+        using var arena = new TestArena();
+        Assert.Equal(CycleOutcome.Completed, await arena.Orchestrator().RunCycleAsync());
+        var match = (await arena.Store.ListAsync(MatchStatus.Completed, 1, newestFirst: true))[0];
+        var record = (await arena.Store.LoadRecordAsync(match.Id))!;
+        var votes = record.Events.Where(e => e.Type == "vote_cast").Take(2).ToList();
+        var death = record.Events.First(e => e.Type == "player_eliminated" && e.Sequence > votes[^1].Sequence);
+        var scene = string.Join(",", votes.Select(v => $"\"{v.Sequence}\""));
+        var model = new ScriptedModel(_ => $$"""
+            {"moments":[
+              {"line":{{death.Sequence}},"lines":[{{scene}},"{{death.Sequence}}"],"setup":"Le village hésite.","title":"Le vote","caption":"À vous.","why":"vote"},
+              {"line":{{votes[0].Sequence}},"lines":[],"setup":"","title":"Sans scène","caption":"","why":""}]}
+            """);
+        var curator = Curator(arena, model);
+        Assert.True(await curator.CurateNextAsync(default));
 
-            var short_ = Assert.Single(library.List());
-            Assert.Equal("Coup de théâtre (partie #3)", short_.Title);
-            Assert.NotNull(library.PathOf("partie-3-12.mp4"));
-            Assert.NotNull(library.PathOf("partie-3-12.txt"));
-            Assert.Null(library.PathOf("secret.json"));
-            Assert.Null(library.PathOf("../partie-3-12.mp4"));
-            Assert.Null(library.PathOf("missing.mp4"));
-            Assert.Empty(new ShortsLibrary(new ShortsSettings { Directory = Path.Combine(folder, "none") }).List());
-        }
-        finally
-        {
-            Directory.Delete(folder, recursive: true);
-        }
+        var scripts = await curator.ScriptsAsync(7);
+
+        var best = scripts.Single(s => s.Rank == 1);
+        Assert.Equal("Le vote", best.Title);
+        Assert.Equal("Le village hésite.", best.Setup);
+        Assert.Equal([.. votes.Select(v => v.Sequence.ToString()), death.Sequence.ToString()], best.Lines.Select(l => l.Label));
+        Assert.Equal(death.Sequence.ToString(), best.Moment);
+        var vote = best.Lines[0];
+        Assert.Equal("vote_cast", vote.Kind);
+        Assert.Equal(GameCatalog.SeatName("werewolf", votes[0].Actor!.Value), vote.Speaker);
+        Assert.Equal(GameCatalog.SeatName("werewolf", votes[0].Target!.Value), vote.Target);
+        Assert.NotNull(best.Lines[^1].TargetRole);
+        // No scene from the model: the last messages before the moment, and the moment.
+        var second = scripts.Single(s => s.Rank == 2);
+        Assert.Equal(votes[0].Sequence.ToString(), second.Lines[^1].Label);
+        Assert.All(second.Lines.SkipLast(1), l => Assert.NotNull(l.Text));
+        Assert.True(await curator.ForgetAsync(match.Id));
+        Assert.Empty(await curator.ScriptsAsync(7));
     }
 }

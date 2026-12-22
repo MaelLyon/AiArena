@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import "./admin.css";
 import type { BudgetStatus } from "../types";
 import { ModelChip } from "../components/Common";
-import { gameModule } from "../games";
+import { anyRoleLabel, gameModule } from "../games";
 import { AdminEvals } from "./AdminEvals";
 import { AdminReports } from "./AdminReports";
 import { AdminMap } from "./AdminMap";
@@ -997,7 +997,7 @@ function TwitchPanel({ token }: { token: string }) {
           </div>
         ))}
       </section>
-      <ShortsPanel token={token} />
+      <ShortScriptsPanel token={token} />
     </>
   );
 }
@@ -1377,89 +1377,187 @@ export function Admin() {
   );
 }
 
-interface ShortFile {
-  name: string;
-  size: number;
-  createdAt: string;
-  title?: string | null;
-  caption?: string | null;
+interface ScriptLine {
+  label: string;
+  phase: string;
+  round: number;
+  kind: string;
+  speaker?: string | null;
+  role?: string | null;
+  model?: string | null;
+  target?: string | null;
+  targetRole?: string | null;
+  text?: string | null;
+  secret: boolean;
 }
 
-/** The vertical shorts filmed every morning: watch, download, copy the text to post. */
-function ShortsPanel({ token }: { token: string }) {
-  const [shorts, setShorts] = useState<ShortFile[]>();
+interface ShortScript {
+  matchId: string;
+  number: number;
+  rank: number;
+  title: string;
+  setup?: string | null;
+  caption: string;
+  language: string;
+  playedAt?: string | null;
+  lines: ScriptLine[];
+  moment: string;
+}
+
+/** The administration reads French: roles too, whatever language the players wrote in. */
+const roleFr = (role: string) => anyRoleLabel(role, "fr");
+const phaseLabel = (l: ScriptLine) => (l.phase === "night" ? `Nuit ${l.round}` : l.phase === "day" ? `Jour ${l.round}` : l.phase);
+const shortModelName = (model?: string | null) => (model ? model.slice(model.indexOf(":") + 1).split("@")[0] : "");
+
+/** A line of a scene in plain French, as a video maker reads it: who, with which role, did or said what. */
+function scriptText(l: ScriptLine) {
+  const who = l.speaker ? `${l.speaker}${l.role ? ` (${roleFr(l.role)})` : ""}` : "";
+  const target = l.target ?? "";
+  const reveal = l.targetRole ? ` : c'était ${roleFr(l.targetRole)}` : "";
+  const said = l.text ? `« ${l.text} »` : "";
+  switch (l.kind) {
+    case "speech":
+    case "mayor_candidate":
+      return `${who} : ${said}`;
+    case "wolf_message":
+      return `${who}, dans le chat secret des loups : ${said}`;
+    case "thought":
+      return `${who} pense (en secret) : ${said}`;
+    case "vote_cast":
+      return `${who} vote contre ${target}`;
+    case "mayor_vote_cast":
+      return `${who} vote pour ${target} comme maire`;
+    case "wolf_vote":
+      return `${who} veut dévorer ${target}`;
+    case "wolves_chose_victim":
+      return `Les loups-garous attaquent ${target}`;
+    case "player_eliminated":
+      return `Le village élimine ${target}${reveal}`;
+    case "player_killed":
+      return `${target} est retrouvé·e mort·e au matin${reveal}`;
+    case "hunter_shot":
+      return `${who} abat ${target}${reveal}`;
+    case "lover_died":
+      return `${target} meurt de chagrin${reveal}`;
+    case "seer_result":
+      return `${who} sonde ${target} (${l.text ?? ""})`;
+    case "doctor_protected":
+      return `${who} protège ${target}`;
+    case "game_ended":
+      return `Fin de la partie (${l.text ?? ""})`;
+    default:
+      return [l.kind, who, target && `→ ${target}`, said].filter(Boolean).join(" ");
+  }
+}
+
+/** The whole script as text, to paste where the video is made. */
+function scriptCopy(script: ShortScript) {
+  const cast = new Map<string, string>();
+  for (const l of script.lines) {
+    if (l.speaker && !cast.has(l.speaker)) cast.set(l.speaker, [l.role && roleFr(l.role), shortModelName(l.model)].filter(Boolean).join(", "));
+    if (l.target && !cast.has(l.target) && l.targetRole) cast.set(l.target, roleFr(l.targetRole));
+  }
+  return [
+    `TITRE : ${script.title}`,
+    ...(script.setup ? [`CONTEXTE : ${script.setup}`] : []),
+    "",
+    "PERSONNAGES :",
+    ...[...cast].map(([name, about]) => `- ${name}${about ? ` : ${about}` : ""}`),
+    "",
+    "SCÈNE :",
+    ...script.lines.map((l) => `${l.label === script.moment ? ">> " : ""}[${phaseLabel(l)}] ${scriptText(l)}`),
+    "",
+    "LÉGENDE :",
+    script.caption,
+    "",
+    `Revoir la partie : ${location.origin}/r/${script.matchId}`,
+  ].join("\n");
+}
+
+/**
+ * Scripts of shorts to make by hand: for each match played lately, the moments a model picked,
+ * their scene quoted word for word from the match, a title and the text to post.
+ */
+function ShortScriptsPanel({ token }: { token: string }) {
+  const [days, setDays] = useState(7);
+  const [scripts, setScripts] = useState<ShortScript[]>();
   const [error, setError] = useState<string>();
-  const [playing, setPlaying] = useState<{ name: string; url: string }>();
   const [copied, setCopied] = useState<string>();
+  const [asked, setAsked] = useState<Set<string>>(new Set());
   useEffect(() => {
-    call<ShortFile[]>(token, "GET", "/api/admin/shorts").then(setShorts, (e: Error) => setError(e.message));
-  }, [token]);
-  // The video needs the admin token: fetched, then shown from memory.
-  const blob = async (name: string) => {
-    const response = await fetch(`/api/admin/shorts/${encodeURIComponent(name)}`, { headers: { "X-Admin-Token": token } });
-    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-    return URL.createObjectURL(await response.blob());
-  };
-  useEffect(() => () => playing && URL.revokeObjectURL(playing.url), [playing]);
-  const watch = (name: string) => blob(name).then((url) => setPlaying({ name, url }), (e: Error) => setError(e.message));
-  const download = (name: string) =>
-    blob(name).then(
-      (url) => {
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = name;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-      },
-      (e: Error) => setError(e.message),
-    );
-  const copy = (short: ShortFile) =>
-    navigator.clipboard.writeText(short.caption ?? short.title ?? "").then(() => {
-      setCopied(short.name);
+    setScripts(undefined);
+    call<ShortScript[]>(token, "GET", `/api/admin/short-scripts?days=${days}`).then(setScripts, (e: Error) => setError(e.message));
+  }, [token, days]);
+  const copy = (key: string, text: string) =>
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(key);
       setTimeout(() => setCopied(undefined), 2000);
     });
+  const again = (matchId: string) =>
+    call<void>(token, "POST", `/api/admin/short-scripts/${matchId}/again`).then(
+      () => setAsked((old) => new Set(old).add(matchId)),
+      (e: Error) => setError(e.message),
+    );
   return (
     <section className="adm-card">
       <header className="adm-card-head">
         <div>
-          <h2>Shorts verticaux</h2>
+          <h2>Scripts de shorts</h2>
           <p className="muted">
-            Chaque matin, l'action GitHub « Vertical shorts » filme le meilleur moment des parties jouées la veille (choisi par un petit modèle,
-            sinon par règle) en 1080×1920, pour YouTube Shorts, TikTok et Reels. À publier à la main : vidéo sans son (ajouter une musique sur
-            la plateforme), avec la légende à copier. Gardés 90 jours.
+            Après chaque partie, un petit modèle relit tout (messages, votes, pensées secrètes) et choisit les meilleurs moments pour une vidéo
+            verticale de 30 s : un titre, une phrase de contexte, les lignes de la scène, citées mot pour mot depuis la partie, et une légende à
+            publier. De quoi monter la vidéo à la main.
           </p>
         </div>
+        <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Période">
+          <option value={1}>24 heures</option>
+          <option value={7}>7 jours</option>
+          <option value={30}>30 jours</option>
+        </select>
       </header>
       {error && <p className="adm-alert danger">{error}</p>}
-      {!shorts && !error && <Empty>Chargement…</Empty>}
-      {shorts?.length === 0 && <Empty>Aucun short pour l'instant : l'action tourne chaque matin, ou à la main depuis GitHub (Actions).</Empty>}
-      {playing && (
-        <div className="adm-short-player">
-          <video src={playing.url} controls autoPlay playsInline />
-          <button className="adm-btn ghost small" onClick={() => setPlaying(undefined)}>
-            Fermer
-          </button>
-        </div>
-      )}
-      {shorts?.map((short) => (
-        <div key={short.name} className="adm-row">
-          <div className="adm-row-main">
-            <strong>{short.title ?? short.name}</strong>
-            <span className="muted">
-              {new Date(short.createdAt).toLocaleString("fr-FR")} · {(short.size / 1e6).toFixed(1)} Mo
-            </span>
-          </div>
-          <button className="adm-btn small" onClick={() => watch(short.name)}>
-            Voir
-          </button>
-          <button className="adm-btn small" onClick={() => download(short.name)}>
-            Télécharger
-          </button>
-          <button className="adm-btn small" onClick={() => copy(short)} disabled={!short.caption && !short.title}>
-            {copied === short.name ? "Copiée" : "Copier la légende"}
-          </button>
-        </div>
-      ))}
+      {!scripts && !error && <Empty>Chargement…</Empty>}
+      {scripts?.length === 0 && <Empty>Aucun script : les moments sont choisis quelques minutes après la fin de chaque partie jouée.</Empty>}
+      {scripts?.map((script) => {
+        const key = `${script.matchId}-${script.rank}`;
+        return (
+          <article key={key} className="adm-script">
+            <header>
+              <span className="adm-num">#{script.number}</span>
+              <Pill tone={script.rank === 1 ? "good" : "muted"}>{script.rank === 1 ? "meilleur moment" : `moment ${script.rank}`}</Pill>
+              <strong>{script.title}</strong>
+            </header>
+            {script.setup && <p className="muted">{script.setup}</p>}
+            <ol className="adm-script-lines">
+              {script.lines.map((l) => (
+                <li key={l.label} className={`${l.label === script.moment ? "moment" : ""} ${l.secret ? "secret" : ""}`}>
+                  <span className="adm-script-phase">{phaseLabel(l)}</span> {scriptText(l)}
+                </li>
+              ))}
+            </ol>
+            <p>
+              <span className="muted">Légende : </span>
+              {script.caption}
+            </p>
+            <div className="adm-actions">
+              <button className="adm-btn small primary" onClick={() => copy(key, scriptCopy(script))}>
+                {copied === key ? "Copié" : "Copier le script"}
+              </button>
+              <button className="adm-btn small" onClick={() => copy(`${key}-c`, script.caption)}>
+                {copied === `${key}-c` ? "Copiée" : "Copier la légende"}
+              </button>
+              <a className="adm-btn small ghost" href={`#/replay/${script.matchId}`} target="_blank" rel="noreferrer">
+                Revoir la partie
+              </a>
+              {script.rank === 1 && (
+                <button className="adm-btn small ghost" onClick={() => again(script.matchId)} disabled={asked.has(script.matchId)}>
+                  {asked.has(script.matchId) ? "Nouveau choix demandé" : "Rechoisir les moments"}
+                </button>
+              )}
+            </div>
+          </article>
+        );
+      })}
     </section>
   );
 }

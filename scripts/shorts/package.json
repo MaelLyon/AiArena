@@ -1,9 +1,0 @@
-{
-  "name": "ai-arena-shorts",
-  "private": true,
-  "type": "module",
-  "description": "Films vertical shorts of the arena's highlights (#/short), for Shorts, TikTok and Reels.",
-  "dependencies": {
-    "playwright": "^1.57.0"
-  }
-}

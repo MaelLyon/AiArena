@@ -1,5 +1,5 @@
 import { pixelArt, seatLabels } from "../../arena";
-import { t } from "../../i18n";
+import { t, type Lang } from "../../i18n";
 import type { TimelineItem, TimelineSeat } from "../../types";
 import { tw } from "./i18n";
 
@@ -72,7 +72,7 @@ export interface GameView {
   lastEliminated?: { seat: number; votes?: number };
 }
 
-export const roleLabel = (role: string) => tw().roles[role] ?? role;
+export const roleLabel = (role: string, lang?: Lang) => tw(lang).roles[role] ?? role;
 
 export const outcomeLabel = (outcome?: string) => (outcome ? tw().outcomes[outcome] ?? outcome : undefined);
 

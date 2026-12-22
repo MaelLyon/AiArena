@@ -333,7 +333,7 @@ const en: WerewolfMessages = {
 
 const dictionaries = { fr, en } satisfies Record<Lang, WerewolfMessages>;
 
-/** Werewolf texts in the current language. */
-export function tw(): WerewolfMessages {
-  return dictionaries[currentLang()];
+/** Werewolf texts in the current language, or in the one given (a script follows its match's). */
+export function tw(lang?: Lang): WerewolfMessages {
+  return dictionaries[lang ?? currentLang()];
 }

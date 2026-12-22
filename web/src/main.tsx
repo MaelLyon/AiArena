@@ -6,7 +6,6 @@ import { Live } from "./pages/Live";
 import { Replay } from "./pages/Replay";
 import { BehaviorCasesPage, Bettors, Ranking, Replays, Schedule } from "./pages/Lists";
 import { Stream } from "./pages/Stream";
-import { Short } from "./pages/Short";
 import { Admin, AdminSignInEvent, TokenKey } from "./pages/Admin";
 import { ReportPage } from "./pages/AdminReports";
 import { api, useResource } from "./api";
@@ -31,7 +30,6 @@ function App() {
   const { parts, query } = useRoute();
   const [page, id] = parts;
   if (page === "stream") return <Stream query={query} />;
-  if (page === "short" && id) return <Short id={id} query={query} />;
   return <Site page={page} id={id} query={query} />;
 }
 

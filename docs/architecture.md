@@ -171,8 +171,7 @@ flowchart LR
 | `DiscordAlerts` | Prévient un salon Discord quand une nouvelle partie passe à l'antenne. |
 | `LiveSlots`, `LiveSlotSettings` | Créneaux en direct annoncés : à heure fixe, demande des parties neuves (mode à la demande). |
 | `TwitchSchedule` | Inscrit les créneaux en direct au planning Twitch de la chaîne. |
-| `HighlightCurator`, `CuratorSettings` | Un petit modèle lit chaque partie jouée et choisit ses meilleurs moments (titre, légende) pour les shorts et les clips des rediffusions ; coût compté dans le budget. |
-| `ShortsLibrary`, `ShortsSettings` | Les shorts verticaux déposés sur le VPS par l'action GitHub, listés et servis à l'administration. |
+| `HighlightCurator`, `CuratorSettings` | Un petit modèle lit chaque partie jouée (messages, votes, pensées) et choisit ses meilleurs moments : titre, légende, contexte et lignes de la scène, pour les scripts de shorts et les clips des rediffusions ; coût compté dans le budget. |
 
 ### Données (tables, `ArenaDbContext`)
 
@@ -207,7 +206,6 @@ Publique (lecture seule, limitée en débit) :
 | `/api/bettors` | Classement des parieurs, et derniers paris gagnants pour le bandeau du stream. |
 | `/api/clips` | Les derniers clips des moments forts. |
 | `/api/followers` | Nombre d'abonnés, objectif et derniers abonnés, pour le stream. |
-| `/api/highlights` | Les moments forts des parties diffusées récemment, pour les clips verticaux (`#/short`). |
 | `/api/live-slot` | Le créneau en direct en cours ou le prochain, pour le stream et le site. |
 | `/r` | Lien de partage d'un replay, avec la carte d'aperçu lue par Discord, X… |
 | `/hubs/channel` | La chaîne en temps réel (SignalR). |
@@ -218,7 +216,7 @@ Administration (en-tête `X-Admin-Token`) :
 
 | Route | Rôle |
 |---|---|
-| `/api/admin/shorts` | Les shorts verticaux filmés chaque matin : liste, vidéo et légende. |
+| `/api/admin/short-scripts` | Scripts de shorts à monter à la main : moments choisis, scène citée mot pour mot, titre et légende ; et nouveau choix pour une partie. |
 | `/api/admin/status` | Tableau de bord : budget, partie à l'antenne, file, parties arrêtées. |
 | `/api/admin/setup` | Ce qu'on peut régler pour une nouvelle partie (joueurs, rôles, profils). |
 | `/api/admin/matches` | Demander, retirer, arrêter, reprendre une partie. |
@@ -241,7 +239,6 @@ Administration (en-tête `X-Admin-Token`) :
 | `Lists.tsx` | `#/schedule`, `#/replays`, `#/ranking`, `#/bettors`, `#/behavior/{indicateur}` | Programmation, replays et clips, classement, parieurs, décisions derrière un indicateur. |
 | `Replay.tsx` | `#/replay/{id}` | Un replay, éventuellement ouvert à une décision. |
 | `Stream.tsx` | `#/stream` | La scène 16:9 filmée par le streamer. |
-| `Short.tsx` | `#/short/{partie}` | Un moment fort rejoué en vertical (1080x1920), filmé par `scripts/shorts` pour Shorts, TikTok et Reels. |
 | `Admin.tsx` | `#/admin` | Administration : direct, modèles et budget, Twitch, analyse, carte. |
 | `AdminEvals.tsx` | onglet « Analyse », « Évaluations » | Scénarios et exécutions. |
 | `AdminReports.tsx` | onglet « Analyse », « Rapports », `#/report/{id}` | Rapports et leur infographie. |
