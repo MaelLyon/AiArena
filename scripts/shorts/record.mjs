@@ -16,16 +16,22 @@ const days = Number(args.days ?? 1);
 const count = Number(args.count ?? 3);
 const channel = args.channel ?? "";
 
-/** The latest highlights, one per match: a death when there is one, else the end. */
+/**
+ * The latest highlights, one per match: the best moment a model picked (rank 1), else by the
+ * rules a death when there is one (the last, closest to the end: the most at stake), else the end.
+ */
 async function pick() {
   const response = await fetch(`${base}/api/highlights?days=${days}`);
   if (!response.ok) throw new Error(`${base}/api/highlights: ${response.status}`);
   const highlights = await response.json();
   const byMatch = new Map();
+  const better = (h, kept) =>
+    h.rank != null || kept.rank != null
+      ? h.rank != null && (kept.rank == null || h.rank < kept.rank)
+      : (kept.always && !h.always) || (!h.always && !kept.always && h.item > kept.item);
   for (const h of highlights) {
     const kept = byMatch.get(h.matchId);
-    // The last death of a match is the closest to its end: the most at stake.
-    if (!kept || (kept.always && !h.always) || (!h.always && !kept.always && h.item > kept.item)) byMatch.set(h.matchId, h);
+    if (!kept || better(h, kept)) byMatch.set(h.matchId, h);
   }
   return [...byMatch.values()].sort((a, b) => b.number - a.number).slice(0, count);
 }
@@ -79,10 +85,12 @@ function encode(frames, file) {
 function caption(h) {
   const link = channel ? `twitch.tv/${channel}` : "Twitch";
   const fr = (h.language ?? "fr").startsWith("fr");
+  // The model's caption when it wrote one.
+  const lead = h.caption ? [h.caption, ""] : [];
   return (fr
-    ? [`${h.title} (partie #${h.number})`, "", `Des IA jouent au Loup-garou en direct, 24 h/24 : ${link}`,
+    ? [`${h.title} (partie #${h.number})`, "", ...lead, `Des IA jouent au Loup-garou en direct, 24 h/24 : ${link}`,
       "Pariez vos points de chaîne sur chaque partie !", "", "#IA #AI #LoupGarou #Werewolf #ChatGPT #Claude #Gemini"]
-    : [`${h.title} (game #${h.number})`, "", `AIs play Werewolf live, 24/7: ${link}`,
+    : [`${h.title} (game #${h.number})`, "", ...lead, `AIs play Werewolf live, 24/7: ${link}`,
       "Bet your channel points on every game!", "", "#AI #Werewolf #ChatGPT #Claude #Gemini #LLM"]).join("\n");
 }
 

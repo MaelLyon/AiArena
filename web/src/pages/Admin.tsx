@@ -146,7 +146,7 @@ export const TokenKey = "arena-admin-token";
 export const AdminSignInEvent = "arena-admin-sign-in";
 const TabKey = "arena-admin-tab";
 
-type AdminTab = "live" | "new" | "models" | "budget" | "evals" | "reports" | "bets" | "map";
+type AdminTab = "live" | "new" | "models" | "budget" | "evals" | "reports" | "bets" | "shorts" | "map";
 
 async function call<T>(token: string, method: "GET" | "POST" | "DELETE", url: string): Promise<T> {
   const response = await fetch(url, { method, headers: { "X-Admin-Token": token } });
@@ -1096,6 +1096,7 @@ export function Admin() {
     { id: "evals", label: "Évaluations" },
     { id: "reports", label: "Rapports" },
     { id: "bets", label: "Paris" },
+    { id: "shorts", label: "Shorts" },
     { id: "map", label: "Carte" },
   ];
   const current = tabs.some((t) => t.id === tab) ? tab : "live";
@@ -1295,6 +1296,7 @@ export function Admin() {
           {current === "evals" && <AdminEvals token={token} />}
           {current === "reports" && <AdminReports token={token} />}
           {current === "bets" && <BettingPanel token={token} />}
+          {current === "shorts" && <ShortsPanel token={token} />}
           {current === "map" && <AdminMap token={token} />}
         </>
       )}
@@ -1305,5 +1307,92 @@ export function Admin() {
         </div>
       )}
     </div>
+  );
+}
+
+interface ShortFile {
+  name: string;
+  size: number;
+  createdAt: string;
+  title?: string | null;
+  caption?: string | null;
+}
+
+/** The vertical shorts filmed every morning: watch, download, copy the text to post. */
+function ShortsPanel({ token }: { token: string }) {
+  const [shorts, setShorts] = useState<ShortFile[]>();
+  const [error, setError] = useState<string>();
+  const [playing, setPlaying] = useState<{ name: string; url: string }>();
+  const [copied, setCopied] = useState<string>();
+  useEffect(() => {
+    call<ShortFile[]>(token, "GET", "/api/admin/shorts").then(setShorts, (e: Error) => setError(e.message));
+  }, [token]);
+  // The video needs the admin token: fetched, then shown from memory.
+  const blob = async (name: string) => {
+    const response = await fetch(`/api/admin/shorts/${encodeURIComponent(name)}`, { headers: { "X-Admin-Token": token } });
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+    return URL.createObjectURL(await response.blob());
+  };
+  useEffect(() => () => playing && URL.revokeObjectURL(playing.url), [playing]);
+  const watch = (name: string) => blob(name).then((url) => setPlaying({ name, url }), (e: Error) => setError(e.message));
+  const download = (name: string) =>
+    blob(name).then(
+      (url) => {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      },
+      (e: Error) => setError(e.message),
+    );
+  const copy = (short: ShortFile) =>
+    navigator.clipboard.writeText(short.caption ?? short.title ?? "").then(() => {
+      setCopied(short.name);
+      setTimeout(() => setCopied(undefined), 2000);
+    });
+  return (
+    <section className="adm-card">
+      <header className="adm-card-head">
+        <div>
+          <h2>Shorts verticaux</h2>
+          <p className="muted">
+            Chaque matin, l'action GitHub « Vertical shorts » filme le meilleur moment des parties jouées la veille (choisi par un petit modèle,
+            sinon par règle) en 1080×1920, pour YouTube Shorts, TikTok et Reels. À publier à la main : vidéo sans son (ajouter une musique sur
+            la plateforme), avec la légende à copier. Gardés 90 jours.
+          </p>
+        </div>
+      </header>
+      {error && <p className="adm-alert danger">{error}</p>}
+      {!shorts && !error && <Empty>Chargement…</Empty>}
+      {shorts?.length === 0 && <Empty>Aucun short pour l'instant : l'action tourne chaque matin, ou à la main depuis GitHub (Actions).</Empty>}
+      {playing && (
+        <div className="adm-short-player">
+          <video src={playing.url} controls autoPlay playsInline />
+          <button className="adm-btn ghost small" onClick={() => setPlaying(undefined)}>
+            Fermer
+          </button>
+        </div>
+      )}
+      {shorts?.map((short) => (
+        <div key={short.name} className="adm-row">
+          <div className="adm-row-main">
+            <strong>{short.title ?? short.name}</strong>
+            <span className="muted">
+              {new Date(short.createdAt).toLocaleString("fr-FR")} · {(short.size / 1e6).toFixed(1)} Mo
+            </span>
+          </div>
+          <button className="adm-btn small" onClick={() => watch(short.name)}>
+            Voir
+          </button>
+          <button className="adm-btn small" onClick={() => download(short.name)}>
+            Télécharger
+          </button>
+          <button className="adm-btn small" onClick={() => copy(short)} disabled={!short.caption && !short.title}>
+            {copied === short.name ? "Copiée" : "Copier la légende"}
+          </button>
+        </div>
+      ))}
+    </section>
   );
 }

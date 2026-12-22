@@ -247,6 +247,16 @@
       ]
     },
     {
+      "id": "route:/api/admin/shorts",
+      "label": "/api/admin/shorts",
+      "kind": "route",
+      "domain": "socle",
+      "description": "Les shorts verticaux filmés chaque matin : liste, vidéo et légende.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
       "id": "route:/api/admin/skip",
       "label": "/api/admin/skip",
       "kind": "route",
@@ -607,6 +617,16 @@
       ]
     },
     {
+      "id": "svc:HighlightCurator",
+      "label": "HighlightCurator",
+      "kind": "service",
+      "domain": "socle",
+      "description": "Un petit modèle lit chaque partie jouée et choisit ses meilleurs moments (titre, légende) pour les shorts et les clips des rediffusions ; coût compté dans le budget.",
+      "files": [
+        "src/AiArena.Orchestration/Highlights/HighlightCurator.cs"
+      ]
+    },
+    {
       "id": "svc:IChannelObserver",
       "label": "IChannelObserver",
       "kind": "service",
@@ -704,6 +724,16 @@
       "description": "Modèles en jeu et leurs poids, réglables.",
       "files": [
         "src/AiArena.Orchestration/RosterService.cs"
+      ]
+    },
+    {
+      "id": "svc:ShortsLibrary",
+      "label": "ShortsLibrary",
+      "kind": "service",
+      "domain": "socle",
+      "description": "Les shorts verticaux déposés sur le VPS par l'action GitHub, listés et servis à l'administration.",
+      "files": [
+        "src/AiArena.Orchestration/Highlights/ShortsLibrary.cs"
       ]
     },
     {
@@ -857,6 +887,16 @@
       ]
     },
     {
+      "id": "svc:CuratorSettings",
+      "label": "CuratorSettings",
+      "kind": "setting",
+      "domain": "socle",
+      "description": "Un petit modèle lit chaque partie jouée et choisit ses meilleurs moments (titre, légende) pour les shorts et les clips des rediffusions ; coût compté dans le budget.",
+      "files": [
+        "src/AiArena.Orchestration/Highlights/HighlightCurator.cs"
+      ]
+    },
+    {
       "id": "svc:LiveSlotSettings",
       "label": "LiveSlotSettings",
       "kind": "setting",
@@ -874,6 +914,16 @@
       "description": "Prix par million de tokens de chaque modèle.",
       "files": [
         "src/AiArena.Providers/PricingCatalog.cs"
+      ]
+    },
+    {
+      "id": "svc:ShortsSettings",
+      "label": "ShortsSettings",
+      "kind": "setting",
+      "domain": "socle",
+      "description": "Les shorts verticaux déposés sur le VPS par l'action GitHub, listés et servis à l'administration.",
+      "files": [
+        "src/AiArena.Orchestration/Highlights/ShortsLibrary.cs"
       ]
     },
     {
@@ -912,6 +962,16 @@
       "kind": "table",
       "domain": "paris",
       "description": "Les clips des moments forts, par partie.",
+      "files": [
+        "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
+      ]
+    },
+    {
+      "id": "table:Curations",
+      "label": "Curations",
+      "kind": "table",
+      "domain": "socle",
+      "description": "Les moments choisis par le modèle pour chaque partie, et le coût de l'appel.",
       "files": [
         "src/AiArena.Orchestration/Persistence/ArenaDbContext.cs"
       ]
@@ -1036,6 +1096,11 @@
     {
       "from": "page:Admin.tsx",
       "to": "route:/api/admin/setup",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Admin.tsx",
+      "to": "route:/api/admin/shorts",
       "kind": "calls"
     },
     {
@@ -1199,6 +1264,11 @@
       "kind": "serves"
     },
     {
+      "from": "route:/api/admin/shorts",
+      "to": "svc:ShortsLibrary",
+      "kind": "serves"
+    },
+    {
       "from": "route:/api/admin/skip",
       "to": "svc:ChannelBroadcaster",
       "kind": "serves"
@@ -1285,6 +1355,11 @@
     },
     {
       "from": "route:/api/highlights",
+      "to": "svc:HighlightCurator",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/highlights",
       "to": "svc:MatchStore",
       "kind": "serves"
     },
@@ -1356,6 +1431,11 @@
     {
       "from": "svc:ArenaDbContext",
       "to": "table:Clips",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:ArenaDbContext",
+      "to": "table:Curations",
       "kind": "stores"
     },
     {
@@ -1714,6 +1794,51 @@
       "kind": "plays"
     },
     {
+      "from": "svc:HighlightCurator",
+      "to": "svc:ArenaSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:HighlightCurator",
+      "to": "svc:BudgetGuard",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:HighlightCurator",
+      "to": "svc:ChatModelFactory",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:HighlightCurator",
+      "to": "svc:CuratorSettings",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:HighlightCurator",
+      "to": "svc:GameModuleCatalog",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:HighlightCurator",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:HighlightCurator",
+      "to": "table:Curations",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:HighlightCurator",
+      "to": "table:Matches",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:HighlightCurator",
+      "to": "table:Seats",
+      "kind": "stores"
+    },
+    {
       "from": "svc:IChannelObserver",
       "to": "svc:BettingService",
       "kind": "calls"
@@ -1791,6 +1916,11 @@
     {
       "from": "svc:MatchStore",
       "to": "table:Actions",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:MatchStore",
+      "to": "table:Curations",
       "kind": "stores"
     },
     {
@@ -1899,6 +2029,11 @@
       "kind": "stores"
     },
     {
+      "from": "svc:ShortsLibrary",
+      "to": "svc:ShortsSettings",
+      "kind": "uses"
+    },
+    {
       "from": "svc:SignalRChannelPublisher",
       "to": "svc:ChannelHub",
       "kind": "uses"
@@ -1966,6 +2101,11 @@
     {
       "from": "svc:TwitchClips",
       "to": "table:Clips",
+      "kind": "stores"
+    },
+    {
+      "from": "svc:TwitchClips",
+      "to": "table:Curations",
       "kind": "stores"
     },
     {

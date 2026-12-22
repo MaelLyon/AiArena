@@ -36,6 +36,8 @@ public sealed class TwitchClips(
     private int _clips;
     // Highlights of the match on air clipped already (an earlier airing): a rerun does not clip them again.
     private HashSet<string> _done = [];
+    // The moments a model picked for the match on air (by event sequence), when it did: clipped instead of the rules'.
+    private Dictionary<int, string> _picked = [];
     private DateTimeOffset _lastAt = DateTimeOffset.MinValue;
 
     private bool Active => settings.Clips && api.IsConnected && api.Grants(TwitchConnection.ClipsScope);
@@ -43,15 +45,20 @@ public sealed class TwitchClips(
     public async Task OnAirAsync(MatchOnAir match, CancellationToken ct)
     {
         lock (_lock)
-            (_match, _seen, _clips, _done) = (match.MatchId, 0, 0, []);
+            (_match, _seen, _clips, _done, _picked) = (match.MatchId, 0, 0, [], []);
         if (!Active || contexts is null || store is null)
             return;
         await store.EnsureCreatedAsync(ct);
         await using var db = await contexts.CreateDbContextAsync(ct);
         var done = await db.Clips.AsNoTracking().Where(c => c.MatchId == match.MatchId).Select(c => c.Title).ToListAsync(ct);
+        var curation = await db.Curations.AsNoTracking().FirstOrDefaultAsync(c => c.MatchId == match.MatchId, ct);
+        var picked = curation is null ? [] : Highlights.HighlightCurator.Read(curation.Json);
         lock (_lock)
             if (_match == match.MatchId)
+            {
                 _done = [.. done];
+                _picked = picked.ToDictionary(m => m.Sequence, m => m.Title);
+            }
     }
 
     public Task OffAirAsync(MatchOnAir match, string? outcome, CancellationToken ct) => Task.CompletedTask;
@@ -67,7 +74,7 @@ public sealed class TwitchClips(
             if (_match != match.MatchId || module is null)
                 return Task.CompletedTask;
             for (var i = _seen; i < progress.Aired && i < progress.Items.Count; i++)
-                if (progress.Items[i].Event is { } e && module.Highlight(e, match.Language) is { } highlight && Allowed(highlight))
+                if (progress.Items[i].Event is { } e && Highlight(e, module, match.Language) is { } highlight && Allowed(highlight))
                     title = highlight.Title;
             if (title is not null)
                 _done.Add(Stored(title));
@@ -82,6 +89,12 @@ public sealed class TwitchClips(
     }
 
     /// <summary>A few per match, spaced out; the end of the match always, as its last.</summary>
+    /// <summary>The moment an event is: one a model picked for this match, else the game's rule.</summary>
+    private Highlight? Highlight(GameEvent e, IGameModule module, string language) =>
+        _picked.Count > 0
+            ? _picked.TryGetValue(e.Sequence, out var title) ? new Highlight(title, Always: true) : null
+            : module.Highlight(e, language);
+
     private bool Allowed(Highlight highlight) =>
         !_done.Contains(Stored(highlight.Title))
         && (highlight.Always || (_clips < settings.ClipsPerMatch && time.GetUtcNow() - _lastAt >= settings.ClipGap));

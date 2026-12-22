@@ -171,6 +171,8 @@ flowchart LR
 | `DiscordAlerts` | Prévient un salon Discord quand une nouvelle partie passe à l'antenne. |
 | `LiveSlots`, `LiveSlotSettings` | Créneaux en direct annoncés : à heure fixe, demande des parties neuves (mode à la demande). |
 | `TwitchSchedule` | Inscrit les créneaux en direct au planning Twitch de la chaîne. |
+| `HighlightCurator`, `CuratorSettings` | Un petit modèle lit chaque partie jouée et choisit ses meilleurs moments (titre, légende) pour les shorts et les clips des rediffusions ; coût compté dans le budget. |
+| `ShortsLibrary`, `ShortsSettings` | Les shorts verticaux déposés sur le VPS par l'action GitHub, listés et servis à l'administration. |
 
 ### Données (tables, `ArenaDbContext`)
 
@@ -188,6 +190,7 @@ flowchart LR
 | `Reports` | Les rapports, figés. |
 | `BettorResults` | Ce que chaque spectateur a parié sur chaque prédiction réglée (les dix plus gros paris par réponse). |
 | `Clips` | Les clips des moments forts, par partie. |
+| `Curations` | Les moments choisis par le modèle pour chaque partie, et le coût de l'appel. |
 
 ### API
 
@@ -215,6 +218,7 @@ Administration (en-tête `X-Admin-Token`) :
 
 | Route | Rôle |
 |---|---|
+| `/api/admin/shorts` | Les shorts verticaux filmés chaque matin : liste, vidéo et légende. |
 | `/api/admin/status` | Tableau de bord : budget, partie à l'antenne, file, parties arrêtées. |
 | `/api/admin/setup` | Ce qu'on peut régler pour une nouvelle partie (joueurs, rôles, profils). |
 | `/api/admin/matches` | Demander, retirer, arrêter, reprendre une partie. |

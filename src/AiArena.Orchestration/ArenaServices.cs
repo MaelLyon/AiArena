@@ -90,6 +90,11 @@ public static class ArenaServices
         // Configured by the host (LiveSlots section) when it registers its own settings.
         services.TryAddSingleton(new LiveSlotSettings());
         services.AddSingleton<LiveSlots>();
+        // Configured by the host (Curator section); its background loop runs where matches are played.
+        services.TryAddSingleton(new Highlights.CuratorSettings());
+        services.AddSingleton<Highlights.HighlightCurator>();
+        services.TryAddSingleton(new Highlights.ShortsSettings());
+        services.AddSingleton<Highlights.ShortsLibrary>();
         services.AddSingleton<Twitch.TwitchSchedule>();
         services.AddSingleton<Twitch.DiscordAlerts>();
         services.AddSingleton<Broadcast.IChannelObserver>(sp => sp.GetRequiredService<Twitch.DiscordAlerts>());

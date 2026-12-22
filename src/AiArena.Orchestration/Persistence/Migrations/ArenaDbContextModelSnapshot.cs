@@ -74,6 +74,82 @@ namespace AiArena.Orchestration.Persistence.Migrations
                     b.ToTable("Versions");
                 });
 
+            modelBuilder.Entity("AiArena.Orchestration.Persistence.BettorResultEntity", b =>
+                {
+                    b.Property<string>("PredictionId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<long>("MatchNumber")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("OutcomeId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<long>("PointsUsed")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PointsWon")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("SettledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Won")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("PredictionId", "UserId");
+
+                    b.HasIndex("SettledAt");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("BettorResults");
+                });
+
+            modelBuilder.Entity("AiArena.Orchestration.Persistence.ClipEntity", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("MatchNumber")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("Clips");
+                });
+
             modelBuilder.Entity("AiArena.Orchestration.Persistence.EvalRunEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -207,82 +283,6 @@ namespace AiArena.Orchestration.Persistence.Migrations
                     b.ToTable("EvalTrials");
                 });
 
-            modelBuilder.Entity("AiArena.Orchestration.Persistence.BettorResultEntity", b =>
-                {
-                    b.Property<string>("PredictionId")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<string>("UserId")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<string>("Login")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<long>("MatchNumber")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<string>("OutcomeId")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<long>("PointsUsed")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("PointsWon")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTime>("SettledAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("Won")
-                        .HasColumnType("boolean");
-
-                    b.HasKey("PredictionId", "UserId");
-
-                    b.HasIndex("SettledAt");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("BettorResults");
-                });
-
-            modelBuilder.Entity("AiArena.Orchestration.Persistence.ClipEntity", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("MatchId")
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("MatchNumber")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CreatedAt");
-
-                    b.ToTable("Clips");
-                });
-
             modelBuilder.Entity("AiArena.Orchestration.Persistence.EventEntity", b =>
                 {
                     b.Property<Guid>("MatchId")
@@ -309,6 +309,38 @@ namespace AiArena.Orchestration.Persistence.Migrations
                     b.HasKey("MatchId", "Sequence");
 
                     b.ToTable("Events");
+                });
+
+            modelBuilder.Entity("AiArena.Orchestration.Persistence.MatchCurationEntity", b =>
+                {
+                    b.Property<Guid>("MatchId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("CostUsd")
+                        .HasPrecision(18, 8)
+                        .HasColumnType("numeric(18,8)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Json")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("MatchId");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("Curations");
                 });
 
             modelBuilder.Entity("AiArena.Orchestration.Persistence.MatchEntity", b =>

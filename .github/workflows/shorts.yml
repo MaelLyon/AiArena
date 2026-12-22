@@ -1,7 +1,8 @@
 # Vertical shorts (1080x1920 mp4) of the latest highlights, for YouTube Shorts, TikTok and Reels.
 # Filmed here, not on the VPS (its CPU is busy with the stream): the runner reaches prd through
 # an SSH tunnel, with the deployment's secrets, and films #/short pages. Each short comes with a
-# .txt caption; download them from the run's artifacts (Actions > Vertical shorts > a run).
+# .txt caption. They go to the VPS's shorts folder, listed in the administration (Shorts tab),
+# and stay in the run's artifacts for 14 days.
 name: Vertical shorts
 
 on:
@@ -86,6 +87,13 @@ jobs:
           COUNT: ${{ inputs.count || '3' }}
           CHANNEL: ${{ inputs.channel || vars.TWITCH_CHANNEL }}
         run: node record.mjs --base http://127.0.0.1:18080 --out out --days "$DAYS" --count "$COUNT" --channel "$CHANNEL"
+
+      - name: Put them on the VPS
+        if: hashFiles('scripts/shorts/out/*.mp4') != ''
+        run: |
+          # Next to the deployment (APP_DIR of deploy.yml); shorts over 90 days old are removed.
+          ssh "$VPS_HOST" 'mkdir -p /opt/ai-arena/shorts && find /opt/ai-arena/shorts -type f -mtime +90 -delete'
+          scp scripts/shorts/out/* "$VPS_HOST:/opt/ai-arena/shorts/"
 
       - uses: actions/upload-artifact@v4
         with:

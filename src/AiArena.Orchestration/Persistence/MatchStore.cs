@@ -486,14 +486,16 @@ public sealed class MatchStore(IDbContextFactory<ArenaDbContext> contexts)
         await db.SaveChangesAsync(ct);
     }
 
-    /// <summary>Known cost of the matches and evaluation runs started since <paramref name="from"/>, whatever their status.</summary>
+    /// <summary>Known cost of the matches, evaluation runs and highlight picks started since <paramref name="from"/>, whatever their status.</summary>
     public async Task<decimal> SpentSinceAsync(DateTime from, CancellationToken ct = default)
     {
         await using var db = await contexts.CreateDbContextAsync(ct);
         // Summed client-side: SQLite cannot aggregate decimals. Evaluations spend the same budget.
         var costs = await db.Matches.Where(m => m.StartedAt >= from).Select(m => m.CostUsd).ToListAsync(ct);
         var evals = await db.EvalRuns.Where(r => r.StartedAt >= from).Select(r => r.CostUsd).ToListAsync(ct);
-        return costs.Sum() + evals.Sum();
+        // The model that picks the highlights of each match spends it too.
+        var curations = await db.Curations.Where(c => c.CreatedAt >= from).Select(c => c.CostUsd).ToListAsync(ct);
+        return costs.Sum() + evals.Sum() + curations.Sum();
     }
 
     public async Task<IReadOnlyList<ModelStats>> ModelStatsAsync(StatsFilter? filter = null, CancellationToken ct = default)

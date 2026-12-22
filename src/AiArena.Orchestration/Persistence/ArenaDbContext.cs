@@ -161,6 +161,20 @@ public sealed class BettorResultEntity
     public DateTime SettledAt { get; set; }
 }
 
+/// <summary>
+/// The moments of a match a model picked for clips and shorts, as JSON (CuratedMoment list),
+/// with what the call cost. Empty with an error when the call failed: rules pick instead.
+/// </summary>
+public sealed class MatchCurationEntity
+{
+    public Guid MatchId { get; set; }
+    public string Model { get; set; } = "";
+    public string Json { get; set; } = "[]";
+    public string? Error { get; set; }
+    public decimal CostUsd { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
 /// <summary>A clip the site made of the stream at a highlight of a match.</summary>
 public sealed class ClipEntity
 {
@@ -191,6 +205,7 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
     public DbSet<ReportEntity> Reports => Set<ReportEntity>();
     public DbSet<BettorResultEntity> BettorResults => Set<BettorResultEntity>();
     public DbSet<ClipEntity> Clips => Set<ClipEntity>();
+    public DbSet<MatchCurationEntity> Curations => Set<MatchCurationEntity>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -210,6 +225,14 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
             result.Property(r => r.Login).HasMaxLength(64);
             result.Property(r => r.Name).HasMaxLength(64);
             result.Property(r => r.OutcomeId).HasMaxLength(64);
+        });
+
+        model.Entity<MatchCurationEntity>(curation =>
+        {
+            curation.HasKey(c => c.MatchId);
+            curation.HasIndex(c => c.CreatedAt);
+            curation.Property(c => c.Model).HasMaxLength(128);
+            curation.Property(c => c.CostUsd).HasPrecision(18, 8);
         });
 
         model.Entity<ClipEntity>(clip =>

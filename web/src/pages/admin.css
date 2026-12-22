@@ -241,3 +241,7 @@
 .eval-trials li.good { border-left-color: var(--adm-good); }
 .eval-trials li.bad { border-left-color: var(--adm-danger); }
 .eval-thought { margin: 6px 0 0; color: var(--muted); white-space: pre-wrap; font-size: 0.82rem; }
+
+/* Shorts: the vertical video, played at a readable size. */
+.adm-short-player { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.adm-short-player video { height: min(70vh, 640px); aspect-ratio: 9 / 16; border-radius: 12px; background: #000; }
