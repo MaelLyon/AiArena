@@ -1,6 +1,7 @@
 """YouTube, from GitHub Actions only (the three YT_ secrets live there). Standard library only.
-youtube.py check                                  whose channel the access is for
-youtube.py upload <video> <texts.json> <privacy>  sends a short: private, unlisted or public
+youtube.py check                                  whose channel the access is for, and its latest videos
+youtube.py upload <video> <texts.json> <privacy> [time]  sends a short: private, unlisted or public;
+                                                  with a time (2026-12-24T17:00:00Z), private until then, public after
 youtube.py stats                                  views and share watched of the latest videos"""
 import json,os,sys,urllib.error,urllib.parse,urllib.request,datetime
 def call(url,data=None,headers={},method=None):
@@ -17,14 +18,24 @@ def main(what,*a):
     mine=get(API+'channels',part='snippet,contentDetails',mine='true').get('items')
     if not mine:sys.exit('No YouTube channel on this account.')
     print('Channel:',mine[0]['snippet']['title'])
+    uploads=get(API+'playlistItems',part='snippet',playlistId=mine[0]['contentDetails']['relatedPlaylists']['uploads'],maxResults=25).get('items',[]) if what!='upload' or a[2]!='private' or a[3:] and a[3] else []
+    known=get(API+'videos',part='snippet,status',id=','.join(x['snippet']['resourceId']['videoId'] for x in uploads)).get('items',[]) if uploads else []
+    if what=='check':
+        for v in known:print(v['id'],v['status']['privacyStatus'],v['status'].get('publishAt',''),'|',v['snippet']['title'])
     if what=='upload':
-        video,texts,privacy=a;t=json.load(open(texts,encoding='utf8'));assert privacy in('private','unlisted','public') and len(t['title'])<=100
+        video,texts,privacy,*when=a;when=when[0] if when and when[0] else None;t=json.load(open(texts,encoding='utf8'));assert privacy in('private','unlisted','public') and len(t['title'])<=100
         body=dict(snippet=dict(title=t['title'],description=t['description'],tags=t['tags'],categoryId='20',defaultLanguage='en',defaultAudioLanguage='en'),status=dict(privacyStatus=privacy,selfDeclaredMadeForKids=False))
+        if when:
+            assert datetime.datetime.fromisoformat(when.replace('Z','+00:00'))>datetime.datetime.now(datetime.timezone.utc),'This time is past.'
+            body['status'].update(privacyStatus='private',publishAt=when)
+        # never the same short twice in public
+        twin=[v['id'] for v in known if v['snippet']['title']==t['title'] and (v['status']['privacyStatus']=='public' or v['status'].get('publishAt'))]
+        if twin:sys.exit('Already public or planned: '+', '.join(twin))
         raw=open(video,'rb').read()
         h,_=call('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',json.dumps(body).encode(),{**A,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'video/mp4','X-Upload-Content-Length':str(len(raw))},'POST')
-        v=json.loads(call(h['Location'],raw,{**A,'Content-Type':'video/mp4'},'PUT')[1]);print('Sent:','https://youtube.com/shorts/'+v['id'],'| asked',privacy,'| is',v['status']['privacyStatus'])
+        v=json.loads(call(h['Location'],raw,{**A,'Content-Type':'video/mp4'},'PUT')[1]);print('Sent:','https://youtube.com/shorts/'+v['id'],'| asked',when or privacy,'| is',v['status']['privacyStatus'],v['status'].get('publishAt',''))
     if what=='stats':
-        items=get(API+'playlistItems',part='snippet',playlistId=mine[0]['contentDetails']['relatedPlaylists']['uploads'],maxResults=25).get('items',[]);names={x['snippet']['resourceId']['videoId']:x['snippet']['title'] for x in items}
+        names={v['id']:v['snippet']['title'] for v in known}
         if names:
             r=get('https://youtubeanalytics.googleapis.com/v2/reports',ids='channel==MINE',startDate='2026-12-01',endDate=str(datetime.date.today()),metrics='views,averageViewPercentage,averageViewDuration,likes,comments,subscribersGained',dimensions='video',filters='video=='+','.join(names),maxResults=25,sort='-views')
             print([c['name'] for c in r['columnHeaders']])

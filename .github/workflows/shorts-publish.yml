@@ -19,6 +19,9 @@ on:
         type: choice
         options: [private, unlisted, public]
         default: private
+      when:
+        description: When it becomes public, e.g. 2026-12-24T17:00:00Z (upload); empty, no planning
+        default: ""
 
 concurrency:
   group: shorts-publish
@@ -50,8 +53,9 @@ jobs:
           ACTION: ${{ inputs.action }}
           STORY: ${{ inputs.story }}
           PRIVACY: ${{ inputs.privacy }}
+          WHEN: ${{ inputs.when }}
         run: |
           case "$ACTION" in
-            upload) python3 scripts/shorts/look/tools/youtube.py upload "$RUNNER_TEMP/short.mp4" "scripts/shorts/look/publish/$STORY.json" "$PRIVACY" ;;
+            upload) python3 scripts/shorts/look/tools/youtube.py upload "$RUNNER_TEMP/short.mp4" "scripts/shorts/look/publish/$STORY.json" "$PRIVACY" "$WHEN" ;;
             *) python3 scripts/shorts/look/tools/youtube.py "$ACTION" ;;
           esac
