@@ -8,3 +8,5 @@ Trois directions pour la même scène (le menteur, le vrai Docteur, le loup), re
 3. `PCT=40 SPP=48 bl/bin/python wood.py` : aperçu en `out/` ; `PCT=100` pour le 1080x1920.
 
 Formes, cartes et matières dessinées par le code. Police IM Fell English : OFL 1.1. Logos : marques de leurs propriétaires.
+
+`board.py` (plans `SHOT=1..6`, `N` pierres), `names.cjs`, `subs.cjs` et `animatic.py` : brouillon de la scène en cartes, images fixes et voix.

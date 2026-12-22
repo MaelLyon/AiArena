@@ -1,0 +1,3 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:900,height:230},deviceScaleFactor:2});
+for(const [f,n] of [['deepseek','DeepSeek'],['openai','GPT']]){fs.writeFileSync('n.html',`<meta charset=utf8><style>@font-face{font-family:F;src:url(fonts/node_modules/@fontsource/im-fell-english/files/im-fell-english-latin-400-normal.woff2)}body{margin:0;width:900px;height:230px;background:#e9dbb8;color:#1d1712;font:128px/218px F;text-align:center;padding-left:${n==='GPT'?150:235}px;box-sizing:border-box;letter-spacing:3px}</style>${n}`);
+await p.goto('file://'+__dirname+'/n.html');await p.waitForTimeout(150);await p.screenshot({path:'card_name_'+f+'.png'})}await b.close()})()

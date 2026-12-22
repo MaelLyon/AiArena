@@ -27,3 +27,5 @@ scripts/shorts/look/out/
 scripts/shorts/look/*.png
 scripts/shorts/look/*.html
 scripts/shorts/look/shapes.json
+scripts/shorts/look/*.wav
+scripts/shorts/look/*.json
