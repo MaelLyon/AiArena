@@ -97,11 +97,25 @@
 .adm-card-head h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
 .adm-card-head p { margin: 4px 0 0; font-size: 0.85rem; }
 .adm-card h3 { margin: 22px 0 10px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-.adm-actions { display: flex; gap: 8px; }
+.adm-actions { display: flex; align-items: center; gap: 8px; }
 .adm-empty { margin: 0; padding: 18px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; font-size: 0.9rem; }
 .adm-alert { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; background: rgba(122, 167, 255, 0.1); border: 1px solid rgba(122, 167, 255, 0.25); }
 .adm-alert.warn { background: rgba(244, 193, 101, 0.1); border-color: rgba(244, 193, 101, 0.3); }
 .adm-alert.danger { background: rgba(255, 93, 108, 0.1); border-color: rgba(255, 93, 108, 0.3); }
+
+/* Twitch rights: what each one serves, granted or not */
+.adm-rights { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 16px; font-size: 0.9rem; }
+.adm-rights li { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.adm-rights li > span { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; font-size: 0.75rem; font-weight: 800; background: rgba(255, 255, 255, 0.07); }
+.adm-rights li.granted, .adm-rights li.missing { color: var(--text); }
+.adm-rights li.granted > span { background: rgba(76, 195, 107, 0.18); color: #7fdc97; }
+.adm-rights li.missing > span { background: rgba(244, 193, 101, 0.2); color: var(--accent); }
+.adm-rights small { white-space: nowrap; color: var(--muted); }
+.adm-rights li.missing small { color: var(--accent); }
+.adm-paste { display: grid; gap: 12px; justify-items: start; margin-top: 16px; }
+.adm-paste .adm-field { width: 100%; }
+.adm-parts { display: flex; gap: 8px; margin-bottom: 16px; }
+.adm-row .adm-field input[type="number"] { max-width: 140px; }
 
 /* Match rows */
 .adm-row {

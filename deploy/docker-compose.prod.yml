@@ -83,7 +83,7 @@ services:
       Arena__Roster__1__Enabled: ${ARENA_ROSTER_1_ENABLED:-false}
       APPLICATIONINSIGHTS_CONNECTION_STRING: ${APPLICATIONINSIGHTS_CONNECTION_STRING:-}
       # Twitch bets (channel points). Off until set; the channel's account is connected from the
-      # administration (Paris > Connecter Twitch).
+      # administration (Twitch > Connecter Twitch).
       Betting__Enabled: ${TWITCH_BETTING:-false}
       # Reruns too: the channel mostly shows them. A rerun cut for a new match is refunded.
       Betting__OnReplays: ${TWITCH_BETTING_REPLAYS:-true}
@@ -140,7 +140,7 @@ services:
       # Simulated players only, and no API key: this instance cannot spend anything.
       Arena__Roster__0__Model: random
       # No bets: Twitch runs one prediction at a time on the channel, and it belongs to prd.
-      Betting__Unavailable: "Paris réservés à prd : Twitch ne fait tourner qu'une prédiction à la fois sur la chaîne, et elle est à prd."
+      Betting__Unavailable: "La chaîne Twitch est réservée à prd : Twitch ne fait tourner qu'une prédiction à la fois. La connexion et les paris se règlent sur prd."
       Arena__Budget__MonthlyUsd: "0"
       Arena__Budget__DailyUsd: "0"
 
