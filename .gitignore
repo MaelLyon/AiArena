@@ -18,3 +18,4 @@ backups/
 web/dist/
 web/dist-extension/
 web/*.zip
+scripts/shorts/out/

@@ -46,7 +46,8 @@ export interface GameModule<V extends BaseView = BaseView> {
    * Stream: the scene between the top bar and the ticker, 1920x1080 or, when `vertical`,
    * 1080x1920 (phones). Vertical leaves about 1080x1660 to the scene.
    */
-  StreamScene: ComponentType<{ view: V; showHidden: boolean; matchId?: string; vertical?: boolean }>;
+  /** `keyCuesOnly`: full-screen cards for phases and deaths only (a short has no time for the rest). */
+  StreamScene: ComponentType<{ view: V; showHidden: boolean; matchId?: string; vertical?: boolean; keyCuesOnly?: boolean }>;
   /** Stream: phase and clock in the top bar. */
   StreamStatus: ComponentType<{ view: V }>;
   /**

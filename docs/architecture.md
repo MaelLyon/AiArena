@@ -204,6 +204,7 @@ Publique (lecture seule, limitée en débit) :
 | `/api/bettors` | Classement des parieurs, et derniers paris gagnants pour le bandeau du stream. |
 | `/api/clips` | Les derniers clips des moments forts. |
 | `/api/followers` | Nombre d'abonnés, objectif et derniers abonnés, pour le stream. |
+| `/api/highlights` | Les moments forts des parties diffusées récemment, pour les clips verticaux (`#/short`). |
 | `/api/live-slot` | Le créneau en direct en cours ou le prochain, pour le stream et le site. |
 | `/r` | Lien de partage d'un replay, avec la carte d'aperçu lue par Discord, X… |
 | `/hubs/channel` | La chaîne en temps réel (SignalR). |
@@ -236,6 +237,7 @@ Administration (en-tête `X-Admin-Token`) :
 | `Lists.tsx` | `#/schedule`, `#/replays`, `#/ranking`, `#/bettors`, `#/behavior/{indicateur}` | Programmation, replays et clips, classement, parieurs, décisions derrière un indicateur. |
 | `Replay.tsx` | `#/replay/{id}` | Un replay, éventuellement ouvert à une décision. |
 | `Stream.tsx` | `#/stream` | La scène 16:9 filmée par le streamer. |
+| `Short.tsx` | `#/short/{partie}` | Un moment fort rejoué en vertical (1080x1920), filmé par `scripts/shorts` pour Shorts, TikTok et Reels. |
 | `Admin.tsx` | `#/admin` | Administration : direct, modèles, budget, évaluations, rapports, paris. |
 | `AdminEvals.tsx` | onglet « Évaluations » | Scénarios et exécutions. |
 | `AdminReports.tsx` | onglet « Rapports », `#/report/{id}` | Rapports et leur infographie. |

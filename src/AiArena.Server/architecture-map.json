@@ -111,6 +111,16 @@
       ]
     },
     {
+      "id": "page:Short.tsx",
+      "label": "Short.tsx",
+      "kind": "page",
+      "domain": "socle",
+      "description": "Un moment fort rejoué en vertical (1080x1920), filmé par scripts/shorts pour Shorts, TikTok et Reels.",
+      "files": [
+        "web/src/pages/Short.tsx"
+      ]
+    },
+    {
       "id": "page:Stream.tsx",
       "label": "Stream.tsx",
       "kind": "page",
@@ -312,6 +322,16 @@
       "kind": "route",
       "domain": "paris",
       "description": "Nombre d'abonnés, objectif et derniers abonnés, pour le stream.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
+      "id": "route:/api/highlights",
+      "label": "/api/highlights",
+      "kind": "route",
+      "domain": "socle",
+      "description": "Les moments forts des parties diffusées récemment, pour les clips verticaux (#/short).",
       "files": [
         "src/AiArena.Server/ArenaApi.cs"
       ]
@@ -1089,6 +1109,11 @@
       "kind": "calls"
     },
     {
+      "from": "page:Short.tsx",
+      "to": "route:/api/matches",
+      "kind": "calls"
+    },
+    {
       "from": "page:Stream.tsx",
       "to": "ext:twitch",
       "kind": "calls"
@@ -1241,6 +1266,26 @@
     {
       "from": "route:/api/followers",
       "to": "svc:TwitchFollowers",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/highlights",
+      "to": "svc:ArenaSettings",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/highlights",
+      "to": "svc:GameModuleCatalog",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/highlights",
+      "to": "svc:GameRegistry",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/highlights",
+      "to": "svc:MatchStore",
       "kind": "serves"
     },
     {

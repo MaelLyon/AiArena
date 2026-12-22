@@ -1,0 +1,99 @@
+# Vertical shorts (1080x1920 mp4) of the latest highlights, for YouTube Shorts, TikTok and Reels.
+# Filmed here, not on the VPS (its CPU is busy with the stream): the runner reaches prd through
+# an SSH tunnel, with the deployment's secrets, and films #/short pages. Each short comes with a
+# .txt caption; download them from the run's artifacts (Actions > Vertical shorts > a run).
+name: Vertical shorts
+
+on:
+  schedule:
+    # Every day, after the evening's matches.
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Matches played in the last N days
+        default: "1"
+      count:
+        description: Shorts at most (one per match)
+        default: "3"
+      channel:
+        description: Twitch login written in the shorts (else the repository variable TWITCH_CHANNEL)
+        default: ""
+
+concurrency:
+  group: shorts
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  shorts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Browser and ffmpeg
+        working-directory: scripts/shorts
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
+      - name: Tunnel to prd
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$SSH_KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "Set the secrets VPS_HOST, VPS_SSH_KEY and VPS_KNOWN_HOSTS first (the deployment's)." >&2
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_vps
+          chmod 600 ~/.ssh/id_vps
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            IdentityFile ~/.ssh/id_vps
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            BatchMode yes
+            ServerAliveInterval 20
+            ServerAliveCountMax 6
+          EOF
+          # The VPS's SSH port sometimes does not answer for a few minutes: try again.
+          for attempt in 1 2 3 4 5; do
+            if ssh -f -N -o ExitOnForwardFailure=yes -L 18080:127.0.0.1:8080 "$VPS_HOST"; then break; fi
+            [ "$attempt" = 5 ] && exit 1
+            sleep $(( attempt * 30 ))
+          done
+          for i in $(seq 1 20); do curl -fsS --max-time 10 http://127.0.0.1:18080/health > /dev/null && exit 0; sleep 3; done
+          echo "prd does not answer through the tunnel." >&2
+          exit 1
+
+      - name: Film the shorts
+        working-directory: scripts/shorts
+        env:
+          DAYS: ${{ inputs.days || '1' }}
+          COUNT: ${{ inputs.count || '3' }}
+          CHANNEL: ${{ inputs.channel || vars.TWITCH_CHANNEL }}
+        run: node record.mjs --base http://127.0.0.1:18080 --out out --days "$DAYS" --count "$COUNT" --channel "$CHANNEL"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shorts-${{ github.run_number }}
+          path: scripts/shorts/out
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/id_vps

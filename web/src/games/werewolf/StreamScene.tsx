@@ -37,13 +37,14 @@ interface Cue {
   who?: CueFigure[];
 }
 
-export function StreamScene({ view, showHidden, matchId, vertical = false }: {
+export function StreamScene({ view, showHidden, matchId, vertical = false, keyCuesOnly = false }: {
   view: GameView;
   showHidden: boolean;
   matchId?: string;
   vertical?: boolean;
+  keyCuesOnly?: boolean;
 }) {
-  const cue = useCues(view, matchId);
+  const cue = useCues(view, matchId, keyCuesOnly);
   // Vertical: the table as a square on top, the conversation under it.
   return (
     <div className={`s-body ${vertical ? "vertical" : ""}`}>
@@ -87,7 +88,7 @@ export function StreamStatus({ view }: { view: GameView }) {
  * Turns new phase and death entries into full-size cards, and role powers into announcements,
  * shown one after another; entries already shown on arrival are skipped.
  */
-function useCues(view: GameView, matchId: string | undefined) {
+function useCues(view: GameView, matchId: string | undefined, keyCuesOnly = false) {
   const [queue, setQueue] = useState<Cue[]>([]);
   const cue = queue[0];
   const seen = useRef<{ match?: string; count: number }>({ count: 0 });
@@ -104,11 +105,11 @@ function useCues(view: GameView, matchId: string | undefined) {
     }
     const fresh = feed.slice(seen.current.count);
     seen.current.count = feed.length;
-    const cues = fresh.filter((e) => e.kind === "phase" || e.kind === "death" || e.power).map((e) => toCue(e, latest.current));
+    const cues = fresh.filter((e) => e.kind === "phase" || e.kind === "death" || (e.power && !keyCuesOnly)).map((e) => toCue(e, latest.current));
     if (cues.length === 0) return;
     // The card on screen stays; behind it, only the latest announcements wait.
     setQueue((old) => [...old.slice(0, 1), ...[...old.slice(1), ...cues].slice(-MaxQueued)]);
-  }, [feed, matchId]);
+  }, [feed, matchId, keyCuesOnly]);
 
   useEffect(() => {
     if (!cue) return;

@@ -69,6 +69,11 @@ public sealed record AdminStatus(
 /// <param name="Behavior">Behaviour indicators computed from the transcripts, by model, and by model and role for the decisions' own.</param>
 public sealed record StatsResponse(IReadOnlyList<ModelStats> Models, IReadOnlyList<ModelRoleStats> Roles, IReadOnlyList<BehaviorStats> Behavior);
 
+/// <summary>A highlight of an aired match, for a vertical short.</summary>
+/// <param name="Item">Index of its item in the match's replay timeline.</param>
+/// <param name="Always">The end of the match, rather than a moment in it.</param>
+public sealed record ShortHighlight(Guid MatchId, long Number, int Item, long TimeMs, string Title, bool Always, DateTime? AiredAt);
+
 /// <summary>Read-only API for spectators.</summary>
 public static class ArenaApi
 {
@@ -144,6 +149,29 @@ public static class ArenaApi
                     : $"{models}. Who are the werewolves? Watch the game again with the roles and the players' thoughts.",
                 $"{origin}/og/card.png", $"{origin}/r/{id}", $"/#/replay/{id}", fr ? "fr" : "en"), "text/html; charset=utf-8");
         }).RequireRateLimiting("api");
+
+        // Highlights of the matches played lately and aired, for vertical shorts
+        // (#/short/{id}?at=item): where each one is in the match's replay timeline, and its title.
+        // Reruns do not count: a daily run never films the same match again.
+        api.MapGet("/highlights", async (MatchStore store, GameRegistry registry, GameModuleCatalog games, ArenaSettings settings,
+            int? days, TimeProvider time, CancellationToken ct) =>
+        {
+            var since = time.GetUtcNow().UtcDateTime.AddDays(-Math.Clamp(days ?? 1, 1, 30));
+            var language = settings.EffectiveLanguages[0];
+            var highlights = new List<ShortHighlight>();
+            foreach (var match in (await store.ListAsync(MatchStatus.Completed, 40, newestFirst: true, ct))
+                .Where(m => m.BroadcastCount > 0 && m.EndedAt >= since && store.IsVisible(m)).Take(15))
+            {
+                if (games.Find(match.GameType) is not { } module || await store.LoadRecordAsync(match.Id, ct) is not { } record)
+                    continue;
+                // Paced as the replay page plays it: the indexes are the short page's.
+                var timeline = TimelinePacer.Pace(TimelineBuilder.Build(match, record, registry.Get(match.GameType)), module.ReadingTime);
+                foreach (var item in timeline.Items)
+                    if (item.Event is { } e && module.Highlight(e, language) is { } highlight)
+                        highlights.Add(new ShortHighlight(match.Id, match.Number, item.Index, item.TimeMs, highlight.Title, highlight.Always, match.LastBroadcastAt));
+            }
+            return highlights;
+        });
 
         // The live slot on now, or the next one; null when there is none.
         api.MapGet("/live-slot", (AiArena.Orchestration.LiveSlots slots) => slots.Next());
