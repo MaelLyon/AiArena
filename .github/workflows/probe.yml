@@ -1,0 +1,19 @@
+# Temporary: from how many GitHub machines does the site answer? To delete once measured.
+name: Probe the site
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - run: |
+          r=
+          for i in 1 2 3; do r="$r $(curl -s -o /dev/null -m 10 -w '%{http_code}/%{errormsg}' https://191-45-5-129.sslip.io/deploy-status.json | tr ' ' '_')"; sleep 5; done
+          p22=$(timeout 8 bash -c '</dev/tcp/191.45.5.129/22' 2>/dev/null && echo open || echo closed)
+          echo "PROBE ip=$(curl -s -m 10 https://api.ipify.org | sed 's/\.[0-9]*$/.x/') other=$(curl -s -o /dev/null -m 10 -w '%{http_code}' https://sslip.io) ssh=$p22 site=$r"
