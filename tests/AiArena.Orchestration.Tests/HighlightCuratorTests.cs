@@ -116,9 +116,19 @@ public class HighlightCuratorTests
         var best = scripts.Single(s => s.Rank == 1);
         Assert.Equal("Le vote", best.Title);
         Assert.Equal("Le village hésite.", best.Setup);
-        Assert.Equal([.. votes.Select(v => v.Sequence.ToString()), death.Sequence.ToString()], best.Lines.Select(l => l.Label));
+        // The model's lines, in the match's order, ending on the moment.
+        var labels = best.Lines.Select(l => l.Label).ToList();
+        Assert.Equal(death.Sequence.ToString(), labels[^1]);
         Assert.Equal(death.Sequence.ToString(), best.Moment);
-        var vote = best.Lines[0];
+        Assert.All(votes, v => Assert.Contains(v.Sequence.ToString(), labels));
+        Assert.True(labels.IndexOf(votes[0].Sequence.ToString()) < labels.IndexOf(votes[1].Sequence.ToString()));
+        // Two lines everyone saw are too few: the scene gets the last messages and votes before the moment.
+        Assert.True(best.Lines.Count(l => !l.Secret) >= HighlightCurator.MinPublicLines);
+        // The whole phase up to the moment, to pick more from: no thoughts in it.
+        Assert.Contains(best.Day, l => l.Label == votes[0].Sequence.ToString());
+        Assert.Equal(best.Moment, best.Day[^1].Label);
+        Assert.DoesNotContain(best.Day, l => l.Kind == "thought");
+        var vote = best.Lines.Single(l => l.Label == votes[0].Sequence.ToString());
         Assert.Equal("vote_cast", vote.Kind);
         Assert.Equal(GameCatalog.SeatName("werewolf", votes[0].Actor!.Value), vote.Speaker);
         Assert.Equal(GameCatalog.SeatName("werewolf", votes[0].Target!.Value), vote.Target);
@@ -126,8 +136,33 @@ public class HighlightCuratorTests
         // No scene from the model: the last messages before the moment, and the moment.
         var second = scripts.Single(s => s.Rank == 2);
         Assert.Equal(votes[0].Sequence.ToString(), second.Lines[^1].Label);
-        Assert.All(second.Lines.SkipLast(1), l => Assert.NotNull(l.Text));
+        Assert.All(second.Lines.SkipLast(1), l => Assert.False(l.Secret));
         Assert.True(await curator.ForgetAsync(match.Id));
         Assert.Empty(await curator.ScriptsAsync(7));
+    }
+
+    [Fact]
+    public void A_scene_of_thoughts_alone_gets_what_was_said_and_voted()
+    {
+        ScriptLine Line(string label, string kind, bool secret, string? text = null, int round = 2) =>
+            new(label, "day", round, kind, "David", "Werewolf", "p:m", null, null, text, secret);
+        var lines = new[]
+        {
+            Line("1", "speech", false, "Hier soir rien.", round: 1),
+            Line("10", "speech", false, "Je suis le Docteur, j'ai sauvé quelqu'un."),
+            Line("D1", "thought", true, "Je mens : je suis le loup."),
+            Line("11", "speech", false, "Gabrielle se tait, c'est louche."),
+            Line("D2", "thought", true, "Je vote Gabrielle."),
+            Line("12", "vote_cast", false),
+            Line("13", "vote_cast", false),
+            Line("14", "player_eliminated", false, "role=Doctor"),
+        }.ToDictionary(l => l.Label);
+        var match = new MatchEntity { Id = Guid.NewGuid(), Number = 23 };
+
+        var script = HighlightCurator.Script(match, new CuratedMoment(14, "t", "c", Lines: ["D1", "D2", "14"]), 1, lines)!;
+
+        // The thoughts the model chose, and what everyone saw that day around them, in order.
+        Assert.Equal(["10", "D1", "11", "D2", "12", "13", "14"], script.Lines.Select(l => l.Label));
+        Assert.Equal(["10", "11", "12", "13", "14"], script.Day.Select(l => l.Label));
     }
 }
