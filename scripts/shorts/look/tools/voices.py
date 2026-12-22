@@ -1,11 +1,13 @@
 """The voices of a short, from stories/<match>_voices.json and cast.json, one line at a time (a voice drifts over several).
-<folder>/venv/bin/python tools/voices.py <folder> <match> [--lang en] [--only 3,211] [--takes 3] [--redo]
+<folder>/venv/bin/python tools/voices.py <folder> <match> [--lang en] [--only 3,211] [--takes 3] [--redo] [--hear]
 Several takes of each line are written down again by a recogniser; the one heard best is kept, trimmed, in voix/<match>/.
+--hear: chooses again among the takes already there, without making new ones.
 Prints what was heard and when each word starts (as a share of the voice): the cuts of the subtitles in texts/<match>.json."""
 import argparse,json,os,re,subprocess,sys,difflib
 import numpy as np
+os.environ['HF_HUB_DISABLE_XET']='1'   # before anything loads huggingface_hub
 HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-p=argparse.ArgumentParser();p.add_argument('folder');p.add_argument('match');p.add_argument('--lang',default='en');p.add_argument('--only');p.add_argument('--takes',type=int,default=3);p.add_argument('--redo',action='store_true')
+p=argparse.ArgumentParser();p.add_argument('folder');p.add_argument('match');p.add_argument('--lang',default='en');p.add_argument('--only');p.add_argument('--takes',type=int,default=3);p.add_argument('--redo',action='store_true');p.add_argument('--hear',action='store_true')
 a=p.parse_args();LANGUAGE={'en':'English','fr':'French','de':'German','es':'Spanish','it':'Italian','pt':'Portuguese'}[a.lang]
 cast=json.load(open(f'{HERE}/cast.json',encoding='utf8'));suffix='' if a.lang=='en' else '_'+a.lang
 lines=json.load(open(f'{HERE}/stories/{a.match}_voices{suffix}.json',encoding='utf8'));out=f'{HERE}/voix/{a.match}';work=f'{a.folder}/takes/{a.match}-{a.lang}';os.makedirs(out,exist_ok=True);os.makedirs(work,exist_ok=True)
@@ -18,14 +20,13 @@ def takes(todo,make):
     for i in todo:
         for k in range(a.takes):
             torch.manual_seed(100+k);w,sr=make(lines[i],dict(language=LANGUAGE,temperature=.75,top_p=.9,max_new_tokens=int(60+3.2*len(lines[i]['text']))));sf.write(f'{work}/{i}_{k}.wav',w[0],sr);print('take',i,k,round(len(w[0])/sr,1),'s',flush=True)
-told=[i for i in ids if lines[i]['who']=='narrator'];said=[i for i in ids if i not in told]
+told=[i for i in ids if not a.hear and lines[i]['who']=='narrator'];said=[i for i in ids if not a.hear and i not in told]
 if said:
     m=Qwen3TTSModel.from_pretrained(f'{a.folder}/VoiceDesign',device_map='cpu',dtype=torch.float32)
     takes(said,lambda l,o:m.generate_voice_design(text=l['text'],instruct=' '.join((cast['manner'].get(a.lang,cast['manner']['en']),cast[l['who']],l.get('acting',''))),**o));del m
 if told:
     m=Qwen3TTSModel.from_pretrained(f'{a.folder}/Base',device_map='cpu',dtype=torch.float32);r=cast['narrator'][a.lang];v=m.create_voice_clone_prompt(ref_audio=f"{HERE}/{r['wav']}",ref_text=r['text'])
     takes(told,lambda l,o:m.generate_voice_clone(text=l['text'],voice_clone_prompt=v,**o));del m
-os.environ['HF_HUB_DISABLE_XET']='1'
 from faster_whisper import WhisperModel
 ear=WhisperModel('small',device='cpu',compute_type='int8')
 def hear(f):
