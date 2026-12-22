@@ -1,6 +1,6 @@
 import json,subprocess,os,wave
 from PIL import Image
-V='../v3/23-%d-fr.wav';dur=lambda i:(lambda w:w.getnframes()/w.getframerate())(wave.open(V%i))
+V='../v4/23-%d-fr.wav';dur=lambda i:(lambda w:w.getnframes()/w.getframerate())(wave.open(V%i))
 a,b,c=dur(197),dur(198),dur(241);n1,n2,n3,n4,n5=(dur(i) for i in range(1,6))
 cut=[('S7',.3+n1*.62,dict(text='Autour de la table, six intelligences artificielles.')),('S7',n1*.38+.4,dict(text='Parmi elles, un <nobr>loup-garou</nobr>.')),
 ('S8',.2+n2+.3,dict(text='Cette nuit, le loup attaque Claude.')),('S9',.2+n3+.6,dict(text='Mais GPT, le Docteur, le sauve.')),
@@ -19,7 +19,7 @@ beats=[L('S7',1,.3),L('S8',2,.2),L('S9',3,.2),L('S1',197,.4,wolf=True),L('S3',19
 dict(type='votes',at=start['S4'],seconds=7*.24/.72,voters=list(range(7))),dict(type='reveal',at=start['S5']-.5,seconds=2),L('S5',5,.5),L('S6',241,.35,wolf=True)]
 json.dump(dict(beats=beats,seconds=total),open('play.json','w'))
 open('snd.mjs','w').write("import {playSound} from '/home/user/AiArena/scripts/shorts/theatre/sound.mjs';import fs from 'fs';fs.writeFileSync('snd.wav',playSound(JSON.parse(fs.readFileSync('play.json'))))");subprocess.run(['node','snd.mjs'],check=True)
-p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(F),'-i','-','-i','snd.wav','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-shortest','-movflags','+faststart','out/cartes-brouillon-3.mp4'],stdin=subprocess.PIPE)
+p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(F),'-i','-','-i','snd.wav','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-shortest','-movflags','+faststart','out/cartes-brouillon-4.mp4'],stdin=subprocess.PIPE)
 imgs={};done=set();subs=[Image.open(f'sub{k}.png') for k in range(len(cut))]
 for f in range(int(total*F)):
     t=f/F;im,g,_,_,k=next(r for r in rows if t<r[3])

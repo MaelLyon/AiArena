@@ -14,3 +14,5 @@ Formes, cartes et matières dessinées par le code. Police IM Fell English : OFL
 Règle des cartes : une IA n'a devant elle que sa vraie carte, face cachée tant que son rôle n'est pas révélé.
 
 Voix : `voices_qwen.py` (`qwen-tts`, modèle `Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign`, Apache 2.0) : chaque voix et son jeu sont décrits en toutes lettres. `casting.py` en fait une vidéo de comparaison. Environ 7 s de calcul par seconde de voix sur 4 cœurs. À réécouter : le modèle ajoute parfois un rire ou un bruit avant la phrase.
+
+`voices_takes.py` : une prise par réplique (jamais plusieurs d'un bloc : la voix dérive), jeu retenu, plusieurs essais ; le conteur est cloné de sa prise de casting avec le modèle `…-Base` pour garder le même timbre. « DeepSeek » s'écrit « Dipsik » pour éviter l'accent anglais.
