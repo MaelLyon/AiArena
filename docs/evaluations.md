@@ -109,6 +109,19 @@ Occasion : chaque décision demandée au siège, quel que soit le jeu.
 
 Ils sont donnés par modèle et par modèle et rôle.
 
+S'y ajoutent les **types d'erreur** (`DecisionErrors`, depuis la version 2 des indicateurs) : une
+décision compte une fois par type d'erreur rencontré dans ses essais, même corrigée ensuite.
+
+| Clé | Erreur |
+|---|---|
+| `error_unreadable` | Réponse illisible : pas de JSON ou mauvais format. |
+| `error_truncated` | Réponse coupée par la limite de tokens. |
+| `error_illegal` | Coup interdit par les règles (cible absente, action hors de propos…). |
+| `error_timeout` | Délai dépassé. |
+| `error_provider` | Erreur du fournisseur : réseau, quota, surcharge, clé. |
+| `error_refusal` | Le modèle a refusé de répondre. |
+| `error_other` | Toute autre exception de l'agent. |
+
 ### Indicateurs du Loup-garou (`WerewolfBehavior`, dans le module Werewolf)
 
 Les actions sont rejouées dans le moteur : chaque décision est jugée sur ce qui était vrai au
@@ -340,3 +353,33 @@ But : évaluer **le projet** (ce que chaque modification du code apporte), puis 
 Le juge IA rédigera une synthèse à partir de ces chiffres (champ `Summary`, affiché en tête des
 points clés), avec un plafond de coût par rapport compté dans le budget. Le mensuel la fera porter
 sur l'évolution d'une semaine à l'autre.
+
+## Surveillance et alertes
+
+`ArenaMonitor` vérifie l'arène tous les quarts d'heure (`MonitorScheduler`), **sans appel à un
+modèle** : il relit les indicateurs déjà en base. Il compare, par modèle, les dernières 24 h aux
+deux semaines d'avant, avec les tests de `ReportStats`.
+
+| Règle | Alerte quand |
+|---|---|
+| `errors` | Réponses refusées en hausse significative d'au moins 5 points, ou 25 % des décisions. Le détail cite les types d'erreur principaux ; le lien ouvre les décisions du type qui a le plus monté. |
+| `fallbacks` | Coups de repli : même règle, ou 10 % des décisions. |
+| `silent` (critique) | Erreurs du fournisseur ou délais dépassés sur 30 % d'au moins 20 décisions : le modèle ne répond plus (quota, clé, panne). |
+| `latency`, `tokens` | Temps de réponse ou tokens lus par décision en hausse significative et ×1,5 au moins. |
+| `failed_matches` | Au moins 2 parties arrêtées ou échouées en 24 h, avec leurs raisons. |
+| `scenario_drift` | Dernière exécution des scénarios moins réussie de 10 points (et significative) que la précédente **à la même version du code**, sur les mêmes scénarios : le fournisseur a changé le modèle. |
+
+Le joueur simulé (`random`) n'est pas surveillé. Une alerte encore vraie à la vérification
+suivante reste la même (compteur « constatée N fois ») et n'envoie pas de nouveau message ; si elle
+disparaît plus de 24 h puis revient, c'est une nouvelle alerte. Les nouvelles alertes partent sur
+un Discord privé si `MONITORING_DISCORD_WEBHOOK_URL` est réglé (autre salon que les annonces
+publiques). Tous les seuils se règlent dans la section `Monitoring` de la configuration.
+
+Admin → **Santé** : les alertes (en cours ou passées, à marquer comme lues ; le nombre de non lues
+s'affiche sur l'onglet), un bouton « Vérifier maintenant », et le tableau des erreurs par modèle et
+par type sur 24 h, 7 jours, 30 jours ou tout, chaque chiffre ouvrant les décisions concernées.
+
+Code : `src/AiArena.Core/Matches/DecisionErrors.cs`,
+`src/AiArena.Orchestration/Monitoring/ArenaMonitor.cs`, `web/src/pages/AdminHealth.tsx` ;
+migration `Alerts` ; tests `tests/AiArena.Orchestration.Tests/MonitorTests.cs` et
+`tests/AiArena.Core.Tests/DecisionMetricsTests.cs`.

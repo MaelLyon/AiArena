@@ -50,4 +50,35 @@ public class DecisionMetricsTests
     [Fact]
     public void A_game_without_its_own_indicators_still_has_the_decisions_ones() =>
         Assert.Equal(DecisionMetrics.Keys.Count, BehaviorMetrics.Of(Match(Decision(0)), module: null).Count);
+
+    [Theory]
+    [InlineData("Invalid reply: Unusable reply: The reply contains no JSON object.", DecisionErrors.Unreadable)]
+    [InlineData("Invalid reply: Unusable reply: Invalid JSON: 'x' is an invalid start of a value.", DecisionErrors.Unreadable)]
+    [InlineData("Invalid reply: Unusable reply: Unknown player \"Zoé\".", DecisionErrors.Unreadable)]
+    [InlineData("Invalid reply: Unusable reply (reply truncated by the token limit): Invalid JSON: end of data.", DecisionErrors.Truncated)]
+    [InlineData("Invalid reply: The model refused to answer.", DecisionErrors.Refusal)]
+    [InlineData("Target of 'vote' must be one of: 2, 3, 5.", DecisionErrors.Illegal)]
+    [InlineData("Action must be one of: vote, pass.", DecisionErrors.Illegal)]
+    [InlineData("'speak' requires a non-empty text.", DecisionErrors.Illegal)]
+    [InlineData("Timeout after 90s.", DecisionErrors.Timeout)]
+    [InlineData("Agent error: ProviderException: openai returned 429: rate limit", DecisionErrors.Provider)]
+    [InlineData("Agent error: HttpRequestException: Connection refused", DecisionErrors.Provider)]
+    [InlineData("Agent error: NullReferenceException: Object reference not set", DecisionErrors.Other)]
+    public void Each_recorded_error_has_a_kind(string error, string kind) => Assert.Equal(kind, DecisionErrors.Classify(error));
+
+    [Fact]
+    public void A_decision_counts_once_per_kind_of_error_it_met()
+    {
+        var record = Match(
+            Decision(0) with { Attempts = 3, IsFallback = true, Errors = ["Timeout after 90s.", "Timeout after 90s.", "Target of 'vote' must be one of: 2."] },
+            Decision(0) with { Attempts = 2, Errors = ["Invalid reply: Unusable reply: The reply contains no JSON object."] },
+            Decision(0));
+        var metrics = DecisionMetrics.Of(record);
+        string Get(string key) { var m = metrics.Single(x => x.Key == key); return $"{m.Value}/{m.Opportunities} [{string.Join(',', m.Occasions!.Select(o => o.Action))}]"; }
+
+        Assert.Equal("1/3 [0]", Get(DecisionErrors.Timeout));
+        Assert.Equal("1/3 [0]", Get(DecisionErrors.Illegal));
+        Assert.Equal("1/3 [1]", Get(DecisionErrors.Unreadable));
+        Assert.Equal("0/3 []", Get(DecisionErrors.Provider));
+    }
 }

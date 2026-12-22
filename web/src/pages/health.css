@@ -1,0 +1,26 @@
+/* Health of the arena (admin, "Santé" tab). */
+.hl-meta { font-size: 0.82rem; margin: 0 0 12px; }
+.hl-alerts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.hl-alert {
+  display: flex; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--panel-2);
+  border: 1px solid var(--line); border-left: 4px solid #d28e05;
+}
+.hl-alert.critical { border-left-color: #eb6263; }
+.hl-alert.read { opacity: 0.6; }
+.hl-icon { font-size: 0.85rem; line-height: 1.5rem; color: #d28e05; }
+.hl-alert.critical .hl-icon { color: #eb6263; }
+.hl-body { flex: 1; min-width: 0; }
+.hl-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.hl-tags { display: inline-flex; gap: 6px; }
+.hl-live { border-color: rgba(235, 98, 99, 0.5); }
+.hl-body p { margin: 6px 0; font-size: 0.88rem; line-height: 1.45; }
+.hl-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; }
+.hl-foot a { color: var(--accent); }
+.hl-foot .adm-btn { margin-left: auto; }
+
+.hl-errors th.num, .hl-errors td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hl-errors th { font-size: 0.75rem; }
+.hl-errors td a { color: var(--text); }
+.hl-errors td a:hover { color: var(--accent); }
+/* One hue, darker for more errors (sequential), the number always written. */
+.hl-cell { background: rgba(231, 102, 36, var(--shade)); }

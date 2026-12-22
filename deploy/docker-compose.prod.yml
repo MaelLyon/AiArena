@@ -120,6 +120,10 @@ services:
       Curator__Model: ${CURATOR_MODEL-anthropic:claude-haiku-5-5}
       # A Discord channel hears when a new match goes on air (at most once every 45 minutes).
       Alerts__DiscordWebhookUrl: ${DISCORD_WEBHOOK_URL:-}
+      # The administrator's alerts (errors, a model that stops answering, drifts): a private Discord
+      # channel, not the public one above. Empty: the alerts stay in the administration (Santé tab).
+      Monitoring__DiscordWebhookUrl: ${MONITORING_DISCORD_WEBHOOK_URL:-}
+      Monitoring__SiteUrl: https://${DOMAIN}
       Twitch__RewardModelCost: ${TWITCH_REWARD_MODEL_COST:-1500}
       Twitch__RewardRoleCost: ${TWITCH_REWARD_ROLE_COST:-1000}
       Twitch__RewardPersonalityCost: ${TWITCH_REWARD_PERSONALITY_COST:-800}

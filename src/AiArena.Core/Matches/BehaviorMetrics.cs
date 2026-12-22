@@ -30,7 +30,7 @@ public static class DecisionMetrics
     /// Version of these definitions. Raise it with any change to what they count: at the next
     /// start, every match computed with an earlier version is computed again.
     /// </summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     /// <summary>The first answer of the decision was rejected (invalid, timeout, error); retries may have fixed it.</summary>
     public const string InvalidReply = "invalid_reply";
@@ -47,7 +47,8 @@ public static class DecisionMetrics
     /// <summary>Real time from asking to a valid answer or the fallback, in milliseconds, retries included.</summary>
     public const string LatencyMs = "latency_ms";
 
-    public static IReadOnlyList<string> Keys { get; } = [InvalidReply, Fallback, InputTokens, OutputTokens, LatencyMs];
+    /// <summary>The decisions' own indicators, then one per kind of rejected answer (<see cref="DecisionErrors"/>).</summary>
+    public static IReadOnlyList<string> Keys { get; } = [InvalidReply, Fallback, InputTokens, OutputTokens, LatencyMs, .. DecisionErrors.Kinds];
 
     /// <param name="rounds">Round of each action by index, when known.</param>
     public static IReadOnlyList<SeatMetric> Of(MatchRecord record, IReadOnlyList<int>? rounds = null)
@@ -70,6 +71,13 @@ public static class DecisionMetrics
                 seat.Sum(a => (double)((a.Usage?.InputTokens ?? 0) + (a.Usage?.CacheReadTokens ?? 0) + (a.Usage?.CacheWriteTokens ?? 0))), decisions));
             metrics.Add(new(seat.Key, OutputTokens, seat.Sum(a => (double)(a.Usage?.OutputTokens ?? 0)), decisions));
             metrics.Add(new(seat.Key, LatencyMs, seat.Sum(a => a.Duration.TotalMilliseconds), decisions));
+            // A decision counts once for each kind of error it met, whatever the number of attempts.
+            var kinds = seat.ToDictionary(a => a.Index, a => DecisionErrors.KindsOf(a.Errors));
+            foreach (var kind in DecisionErrors.Kinds)
+            {
+                var met = Where(seat, a => kinds[a.Index].Contains(kind));
+                metrics.Add(new(seat.Key, kind, met.Count, decisions, met));
+            }
         }
         return metrics;
     }

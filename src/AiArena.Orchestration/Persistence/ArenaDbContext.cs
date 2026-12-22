@@ -203,6 +203,7 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
     public DbSet<EvalTrialEntity> EvalTrials => Set<EvalTrialEntity>();
     public DbSet<ArenaVersionEntity> Versions => Set<ArenaVersionEntity>();
     public DbSet<ReportEntity> Reports => Set<ReportEntity>();
+    public DbSet<AlertEntity> Alerts => Set<AlertEntity>();
     public DbSet<BettorResultEntity> BettorResults => Set<BettorResultEntity>();
     public DbSet<ClipEntity> Clips => Set<ClipEntity>();
     public DbSet<MatchCurationEntity> Curations => Set<MatchCurationEntity>();
@@ -327,6 +328,20 @@ public sealed class ArenaDbContext(DbContextOptions<ArenaDbContext> options) : D
             report.Property(r => r.Kind).HasMaxLength(16);
             report.Property(r => r.Title).HasMaxLength(200);
             report.Property(r => r.SummaryBy).HasMaxLength(128);
+        });
+
+        model.Entity<AlertEntity>(alert =>
+        {
+            alert.HasKey(a => a.Id);
+            alert.HasIndex(a => a.Key);
+            alert.HasIndex(a => a.LastSeenAt);
+            alert.Property(a => a.Key).HasMaxLength(200);
+            alert.Property(a => a.Rule).HasMaxLength(32);
+            alert.Property(a => a.Model).HasMaxLength(128);
+            alert.Property(a => a.Severity).HasConversion<string>().HasMaxLength(16);
+            alert.Property(a => a.Title).HasMaxLength(300);
+            alert.Property(a => a.Detail).HasMaxLength(2000);
+            alert.Property(a => a.Link).HasMaxLength(300);
         });
 
         model.Entity<EventEntity>(e =>

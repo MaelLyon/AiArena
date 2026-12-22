@@ -40,6 +40,9 @@ builder.Services.AddBetting(
     builder.Configuration.GetSection(AiArena.Orchestration.Betting.TwitchSettings.Section).Get<AiArena.Orchestration.Betting.TwitchSettings>() ?? new());
 builder.Services.AddSingleton(
     builder.Configuration.GetSection(AiArena.Orchestration.Twitch.AlertSettings.Section).Get<AiArena.Orchestration.Twitch.AlertSettings>() ?? new());
+// The administrator's alerts (errors, models that stop answering, drifts): Monitoring__DiscordWebhookUrl…
+builder.Services.AddSingleton(
+    builder.Configuration.GetSection(AiArena.Orchestration.Monitoring.MonitorSettings.Section).Get<AiArena.Orchestration.Monitoring.MonitorSettings>() ?? new());
 // Announced live slots: new matches at fixed times (on-demand mode), on the Twitch schedule too.
 builder.Services.AddSingleton(
     builder.Configuration.GetSection(AiArena.Orchestration.LiveSlotSettings.Section).Get<AiArena.Orchestration.LiveSlotSettings>() ?? new());

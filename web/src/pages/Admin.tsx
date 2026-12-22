@@ -6,6 +6,7 @@ import { anyRoleLabel, gameModule } from "../games";
 import { AdminEvals } from "./AdminEvals";
 import { AdminReports } from "./AdminReports";
 import { AdminMap } from "./AdminMap";
+import { AdminHealth, unreadAlerts } from "./AdminHealth";
 
 interface QueuedMatch {
   id: string;
@@ -146,7 +147,7 @@ export const TokenKey = "arena-admin-token";
 export const AdminSignInEvent = "arena-admin-sign-in";
 const TabKey = "arena-admin-tab";
 
-type AdminTab = "live" | "players" | "twitch" | "analysis" | "map";
+type AdminTab = "live" | "players" | "twitch" | "analysis" | "health" | "map";
 
 async function call<T>(token: string, method: "GET" | "POST" | "DELETE", url: string): Promise<T> {
   const response = await fetch(url, { method, headers: { "X-Admin-Token": token } });
@@ -1087,6 +1088,17 @@ export function Admin() {
     return () => clearInterval(timer);
   }, [refresh]);
 
+  // Unread alerts, on the "Santé" tab: checked less often than the status.
+  const [alerts, setAlerts] = useState(0);
+  const countAlerts = useCallback(() => {
+    if (token) unreadAlerts(token).then(setAlerts, () => undefined);
+  }, [token]);
+  useEffect(() => {
+    countAlerts();
+    const timer = setInterval(countAlerts, 60000);
+    return () => clearInterval(timer);
+  }, [countAlerts]);
+
   const queued = useCallback(
     (text: string) => {
       setMessage(text);
@@ -1157,6 +1169,7 @@ export function Admin() {
     { id: "players", label: "Modèles et budget" },
     { id: "twitch", label: "Twitch" },
     { id: "analysis", label: "Analyse" },
+    { id: "health", label: "Santé", badge: alerts || undefined },
     { id: "map", label: "Carte" },
   ];
   const current = tabs.some((t) => t.id === tab) ? tab : "live";
@@ -1364,6 +1377,7 @@ export function Admin() {
           )}
           {current === "twitch" && <TwitchPanel token={token} />}
           {current === "analysis" && <AnalysisPanel token={token} />}
+          {current === "health" && <AdminHealth token={token} onRead={countAlerts} />}
           {current === "map" && <AdminMap token={token} />}
         </>
       )}

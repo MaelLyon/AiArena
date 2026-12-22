@@ -350,6 +350,19 @@ public static class ArenaApi
             return Results.Ok(await reports.GetSettingsAsync(ct));
         });
 
+        // The administrator's alerts: what the checks found, read or not.
+        admin.MapGet("/alerts", async (AiArena.Orchestration.Monitoring.ArenaMonitor monitor, int? limit, CancellationToken ct) =>
+            await monitor.ListAsync(limit ?? 50, ct));
+
+        admin.MapPost("/alerts/check", async (AiArena.Orchestration.Monitoring.ArenaMonitor monitor, CancellationToken ct) =>
+        {
+            var fresh = await monitor.CheckAsync(ct);
+            return Results.Ok(new { New = fresh.Count, View = await monitor.ListAsync(50, ct) });
+        });
+
+        admin.MapPost("/alerts/read", async (AlertReadRequest request, AiArena.Orchestration.Monitoring.ArenaMonitor monitor, CancellationToken ct) =>
+            Results.Ok(new { Read = await monitor.AcknowledgeAsync(request.Id, ct) }));
+
         // The explorable map of the arena, generated from the code by the tests (docs/architecture.md).
         admin.MapGet("/map", () =>
         {
@@ -432,6 +445,9 @@ public static class ArenaApi
     }
 
     public sealed record ReportRequest(DateTime? From, DateTime? To);
+
+    /// <param name="Id">The alert to mark as read; null: every alert.</param>
+    public sealed record AlertReadRequest(Guid? Id);
 
     public sealed record CreateScenarioRequest(Guid MatchId, int Action, string? Indicator);
 

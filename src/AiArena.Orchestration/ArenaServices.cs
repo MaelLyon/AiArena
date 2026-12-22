@@ -48,11 +48,15 @@ public static class ArenaServices
         services.AddSingleton<Evals.EvalScheduler>();
         services.AddSingleton<Reports.ReportService>();
         services.AddSingleton<Reports.ReportScheduler>();
+        services.TryAddSingleton(new Monitoring.MonitorSettings());
+        services.AddSingleton<Monitoring.ArenaMonitor>();
+        services.AddSingleton<Monitoring.MonitorScheduler>();
         if (hostOrchestrator)
         {
             services.AddHostedService(sp => sp.GetRequiredService<ArenaOrchestrator>());
             services.AddHostedService(sp => sp.GetRequiredService<Evals.EvalScheduler>());
             services.AddHostedService(sp => sp.GetRequiredService<Reports.ReportScheduler>());
+            services.AddHostedService(sp => sp.GetRequiredService<Monitoring.MonitorScheduler>());
         }
         return services;
     }

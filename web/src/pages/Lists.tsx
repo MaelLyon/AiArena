@@ -259,10 +259,11 @@ function Share({ stat, count, href }: { stat?: BehaviorStats; count?: boolean; h
 }
 
 /** Label and explanation of an indicator, the game's or the decisions'. */
-function indicatorLabel(key: string): [string, string] {
+export function indicatorLabel(key: string): [string, string] {
   const l = t().lists;
   if (key === "invalid_reply") return [l.invalid, l.invalidTitle];
   if (key === "fallback") return [l.fallback, l.fallbackTitle];
+  if (l.errorKinds[key]) return l.errorKinds[key];
   return anyBehaviorLabel(key) ?? [key, key];
 }
 

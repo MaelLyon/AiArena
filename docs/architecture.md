@@ -36,7 +36,7 @@ flowchart TB
 
     subgraph Qualite["Amélioration continue"]
         direction LR
-        SCN["Scénarios figés"] ~~~ REP["Rapports"]
+        SCN["Scénarios figés"] ~~~ REP["Rapports"] ~~~ MON["Surveillance<br/>et alertes"]
     end
 
     subgraph Ecrans["Écrans"]
@@ -52,6 +52,7 @@ flowchart TB
     Antenne --> Ecrans
     STREAM -->|"streamer (ffmpeg)"| TW["Twitch"]
     BET --> TW
+    MON -.->|"alertes admin"| DISC["Discord"]
 ```
 
 ## 2. Le cycle d'une partie
@@ -150,6 +151,8 @@ flowchart LR
 | `EvalScheduler` | Lance l'exécution hebdomadaire des scénarios, si elle est activée. |
 | `ReportService` | Calcule et garde les rapports : chiffres, tendances, versions, points clés. |
 | `ReportScheduler` | Crée les rapports hebdomadaires et mensuels une heure après la fin de leur période. |
+| `ArenaMonitor`, `MonitorSettings` | Surveillance sans appel à un modèle : compare les dernières 24 h aux deux semaines d'avant, par modèle (erreurs par type, replis, appels en échec, temps de réponse, tokens), compte les parties arrêtées et les scénarios moins réussis à code égal ; garde les alertes et prévient le Discord de l'administrateur. |
+| `MonitorScheduler` | Lance les vérifications d'`ArenaMonitor` tous les quarts d'heure. |
 | `BroadcastSettings` | Réglages de la chaîne : rythme de lecture, pauses entre parties. |
 | `ChannelState` | Où en est la chaîne : la partie à l'antenne et ce qui a déjà été montré. |
 | `ChannelBroadcaster` | Met les parties à l'antenne une à une, au rythme de lecture (`TimelinePacer`, `MatchTimeline`). |
@@ -187,6 +190,7 @@ flowchart LR
 | `EvalTrials` | Chaque réponse d'un modèle à un scénario, et sa note. |
 | `Versions` | Les commits vus en production. |
 | `Reports` | Les rapports, figés. |
+| `Alerts` | Les alertes de la surveillance : constatées, revues, lues. |
 | `BettorResults` | Ce que chaque spectateur a parié sur chaque prédiction réglée (les dix plus gros paris par réponse). |
 | `Clips` | Les clips des moments forts, par partie. |
 | `Curations` | Les moments choisis par le modèle pour chaque partie, et le coût de l'appel. |
@@ -229,6 +233,7 @@ Administration (en-tête `X-Admin-Token`) :
 | `/api/admin/scenarios` | Scénarios figés : création, supervision, prompt exact. |
 | `/api/admin/evals` | Exécutions de la batterie, résultats, réglages. |
 | `/api/admin/reports` | Rapports : liste, génération, réglages. |
+| `/api/admin/alerts` | Alertes : liste, vérification immédiate, lecture. |
 | `/api/admin/map` | La carte explorable (onglet « Carte »), générée depuis le code. |
 
 ### Site (`web/`)
@@ -242,6 +247,7 @@ Administration (en-tête `X-Admin-Token`) :
 | `Admin.tsx` | `#/admin` | Administration : direct, modèles et budget, Twitch, analyse, carte. |
 | `AdminEvals.tsx` | onglet « Analyse », « Évaluations » | Scénarios et exécutions. |
 | `AdminReports.tsx` | onglet « Analyse », « Rapports », `#/report/{id}` | Rapports et leur infographie. |
+| `AdminHealth.tsx` | onglet « Santé » | Alertes de la surveillance et tableau des erreurs par modèle et par type, chaque chiffre menant aux décisions. |
 | `AdminMap.tsx` | onglet « Carte » | Cette carte, explorable : blocs, liens, rôle et code de chacun. |
 | `web/src/extension/` | Extension Twitch | Vignettes des joueurs et conversation par-dessus la vidéo (voir `docs/twitch-extension.md`). |
 
