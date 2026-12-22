@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./admin.css";
+import { copyText } from "../clipboard";
 import type { BudgetStatus } from "../types";
 import { ModelChip } from "../components/Common";
 import { anyRoleLabel, gameModule } from "../games";
@@ -1497,16 +1498,20 @@ function ShortScriptsPanel({ token }: { token: string }) {
   const [scripts, setScripts] = useState<ShortScript[]>();
   const [error, setError] = useState<string>();
   const [copied, setCopied] = useState<string>();
+  // The browser refused to copy: the text is shown selected, to copy by hand.
+  const [manual, setManual] = useState<{ key: string; text: string }>();
   const [asked, setAsked] = useState<Set<string>>(new Set());
   useEffect(() => {
     setScripts(undefined);
     call<ShortScript[]>(token, "GET", `/api/admin/short-scripts?days=${days}`).then(setScripts, (e: Error) => setError(e.message));
   }, [token, days]);
-  const copy = (key: string, text: string) =>
-    navigator.clipboard.writeText(text).then(() => {
+  const copy = async (key: string, text: string) => {
+    if (await copyText(text)) {
+      setManual(undefined);
       setCopied(key);
       setTimeout(() => setCopied(undefined), 2000);
-    });
+    } else setManual({ key, text });
+  };
   const again = (matchId: string) =>
     call<void>(token, "POST", `/api/admin/short-scripts/${matchId}/again`).then(
       () => setAsked((old) => new Set(old).add(matchId)),
@@ -1569,6 +1574,12 @@ function ShortScriptsPanel({ token }: { token: string }) {
                 </button>
               )}
             </div>
+            {manual?.key.startsWith(key) && (
+              <div className="adm-manual-copy">
+                <p className="adm-alert warn">Ce navigateur refuse la copie automatique : le texte est sélectionné, copiez-le (Ctrl+C, ou appui long).</p>
+                <textarea readOnly value={manual.text} rows={10} autoFocus onFocus={(e) => e.currentTarget.select()} />
+              </div>
+            )}
           </article>
         );
       })}
