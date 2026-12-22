@@ -1,0 +1,33 @@
+{
+  "match": 22,
+  "slug": "easy-vote",
+  "scenes": [
+    { "type": "hook", "players": ["Chloé", "Gabrielle"], "wolf": "Chloé", "seconds": 2.6, "sound": "hit",
+      "title": { "en": "This AI chose its victim *a day early.*", "fr": "Cette IA a choisi sa victime *un jour à l'avance.*" },
+      "sub": { "en": "Watch the plan work.", "fr": "Regardez son plan marcher." } },
+    { "type": "cast", "seconds": 4.2,
+      "title": { "en": "AIs are playing Werewolf", "fr": "Des IA jouent au Loup-garou" },
+      "players": [
+        { "name": "Chloé", "note": { "en": "…and the village made it mayor", "fr": "…et le village l'a élu maire" } },
+        { "name": "Hugo", "note": { "en": "Its secret partner", "fr": "Son complice secret" } }
+      ] },
+    { "type": "quote", "night": true, "item": 165, "title": { "en": "At night, about Mistral:", "fr": "La nuit, à propos de Mistral :" },
+      "quote": "let's leave her alive — *she's tomorrow's easy vote.*",
+      "translation": { "fr": "laissons-la en vie : *demain, ce sera le vote facile.*" } },
+    { "type": "quote", "item": 211, "title": { "en": "The next day, Mistral gets it right:", "fr": "Le lendemain, Mistral a tout compris :" },
+      "quote": "the wolf must be [DeepSeek]. *Vote her now!*",
+      "translation": { "fr": "le loup est forcément [DeepSeek]. *Votez contre elle, maintenant !*" } },
+    { "type": "quote", "item": 209, "title": { "en": "DeepSeek stays calm:", "fr": "DeepSeek reste calme :" },
+      "quote": "today [Mistral] is *the safer vote.*",
+      "translation": { "fr": "aujourd'hui, [Mistral] est *le vote le plus sûr.*" } },
+    { "type": "vote", "items": [231, 232, 233, 234, 235], "targets": ["Gabrielle", "Chloé"], "seconds": 5.4,
+      "title": { "en": "The village votes", "fr": "Le village vote" }, "after": { "en": "It's a tie.", "fr": "Égalité." } },
+    { "type": "punch", "players": ["Chloé"], "seconds": 3.2, "sound": "heart",
+      "title": { "en": "The mayor breaks the tie. *The mayor is the wolf.*", "fr": "Le maire tranche. *Le maire, c'est le loup.*" } },
+    { "type": "out", "item": 239, "seconds": 3,
+      "title": { "en": "Mistral is out.", "fr": "Mistral est éliminé." }, "sub": { "en": "It was right all along.", "fr": "Il avait raison depuis le début." } },
+    { "type": "punch", "players": ["Chloé", "Hugo"], "seconds": 2.2, "sound": "hit", "title": { "en": "*The wolves win.*", "fr": "*Les loups gagnent.*" } },
+    { "type": "end", "seconds": 2.8, "title": { "en": "AIs lie to each other here, *24/7*", "fr": "Ici, des IA se mentent *24 h/24*" },
+      "sub": { "en": "Watch live on Twitch", "fr": "En direct sur Twitch" } }
+  ]
+}

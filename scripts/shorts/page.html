@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Inter; src: url(node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2); font-weight: 100 900; }
+  @font-face { font-family: Anton; src: url(node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2); }
+  @font-face { font-family: Pixel; src: url(node_modules/@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2); font-weight: 100 900; }
+  @font-face { font-family: Typed; src: url(node_modules/@fontsource/special-elite/files/special-elite-latin-400-normal.woff2); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  .film { position: absolute; inset: 0; overflow: hidden; }
+  .scene { position: absolute; inset: 0; }
+  .still * { animation: none !important; }
+  img { image-rendering: pixelated; display: block; }
+  /* The part of the screen the apps leave free: their buttons cover the bottom and the right edge. */
+  .safe { position: absolute; left: 70px; right: 130px; top: 200px; height: 1280px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .foot { position: absolute; left: 0; right: 0; top: 1500px; text-align: center; font: 600 28px Inter; color: #fff; opacity: .6; z-index: 50; }
+  @keyframes in { from { opacity: 0 } }
+  @keyframes out { to { opacity: 0 } }
+  @keyframes up { from { opacity: 0; transform: translateY(60px) } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(.3) } 60% { opacity: 1; transform: scale(1.12) } 100% { transform: scale(1) } }
+  @keyframes slam { 0% { opacity: 0; transform: scale(2.6) } 70% { opacity: 1; transform: scale(.94) } 100% { transform: scale(1) } }
+  @keyframes zoom { from { transform: scale(1) } to { transform: scale(1.09) } }
+  @keyframes shake { 0%,100% { transform: none } 15% { transform: translate(-22px,10px) } 30% { transform: translate(18px,-12px) } 50% { transform: translate(-12px,-6px) } 70% { transform: translate(8px,6px) } }
+</style>
+<div class="film" id="film"></div>
+<script type="module">
+  import { start } from "./film.js";
+  start(new URLSearchParams(location.search).get("style"));
+</script>

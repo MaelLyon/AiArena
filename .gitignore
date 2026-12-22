@@ -19,3 +19,6 @@ deploy-status/
 web/dist/
 web/dist-extension/
 web/*.zip
+
+# Rendered shorts
+scripts/shorts/out/

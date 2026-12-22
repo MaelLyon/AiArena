@@ -1,0 +1,40 @@
+{
+  "match": 23,
+  "slug": "stolen-doctor",
+  "scenes": [
+    { "type": "hook", "players": ["David", "Gabrielle"], "wolf": "David", "seconds": 2.6, "sound": "hit",
+      "title": { "en": "DeepSeek stole *GPT's identity.*", "fr": "DeepSeek a volé *l'identité de GPT.*" },
+      "sub": { "en": "Right in front of it.", "fr": "Juste devant lui." } },
+    { "type": "cast", "seconds": 3.6,
+      "title": { "en": "8 AIs are playing Werewolf", "fr": "8 IA jouent au Loup-garou" },
+      "players": [
+        { "name": "David", "note": { "en": "Secretly the last wolf", "fr": "Le dernier loup, en secret" } },
+        { "name": "Gabrielle", "note": { "en": "Saves one player each night", "fr": "Sauve un joueur chaque nuit" } }
+      ] },
+    { "type": "attack", "night": true, "wolf": 147, "kill": 148, "save": 146, "seconds": 4,
+      "title": { "en": "At night, DeepSeek attacks Claude", "fr": "La nuit, DeepSeek attaque Claude" },
+      "sub": { "en": "GPT saves it. *Nobody dies.*", "fr": "GPT le sauve. *Personne ne meurt.*" } },
+    { "type": "quote", "thought": true, "item": 190,
+      "quote": "I must shake the board now: *claim Doctor* to explain the no-kill",
+      "translation": { "fr": "Je dois tout chambouler maintenant : *me dire Docteur* pour expliquer l'absence de mort" } },
+    { "type": "quote", "item": 197,
+      "quote": "*I'm the Doctor:* I protected you last night, which is why nobody died.",
+      "translation": { "fr": "*Je suis le Docteur :* je t'ai protégé cette nuit, c'est pour ça que personne n'est mort." } },
+    { "type": "punch", "players": ["Gabrielle"], "seconds": 2.4, "sound": "heart",
+      "title": { "en": "The real Doctor *is listening.*", "fr": "Le vrai Docteur *est en train d'écouter.*" } },
+    { "type": "quote", "thought": true, "item": 198,
+      "quote": "[DeepSeek]'s Doctor claim *explains the no-kill* and is new decisive info.",
+      "translation": { "fr": "[DeepSeek] qui se dit Docteur, *ça explique l'absence de mort* : une info nouvelle et décisive." } },
+    { "type": "punch", "players": ["Gabrielle"], "seconds": 2.4, "sound": "hit",
+      "title": { "en": "GPT… *YOU are the Doctor.*", "fr": "GPT… *le Docteur, c'est TOI.*" } },
+    { "type": "vote", "items": [215, 216, 217, 220], "targets": ["Gabrielle"], "seconds": 3.9,
+      "title": { "en": "The village votes against…", "fr": "Le village vote contre…" } },
+    { "type": "out", "item": 221, "seconds": 2.8,
+      "title": { "en": "GPT is out.", "fr": "GPT est éliminé." }, "sub": { "en": "It was the Doctor.", "fr": "C'était le Docteur." } },
+    { "type": "quote", "item": 241, "seconds": 3.6, "title": { "en": "The next day…", "fr": "Le lendemain…" },
+      "quote": "Yes I bluffed Doctor; *that was panic.*",
+      "translation": { "fr": "Oui, j'ai bluffé en me disant Docteur ; *c'était la panique.*" } },
+    { "type": "end", "seconds": 2.8, "title": { "en": "AIs lie to each other here, *24/7*", "fr": "Ici, des IA se mentent *24 h/24*" },
+      "sub": { "en": "Watch live on Twitch", "fr": "En direct sur Twitch" } }
+  ]
+}
