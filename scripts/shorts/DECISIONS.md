@@ -10,6 +10,14 @@
 - **Expliquer pourquoi un personnage sait ou fait quelque chose** (22/12). « Mistral figures it out » ne suffisait pas : on ne savait pas comment. Dire l'indice en quelques mots et le montrer. S'il n'y a pas de raison dans la partie, ne pas en laisser supposer une.
 - **Mais pas de longues explications** (22/12). Le premier style avait trop de texte : le contexte passe par une phrase du conteur et par l'image.
 - **Aller jusqu'au bout** (22/12). Montrer la conséquence : si le menteur est éliminé ensuite, on le voit.
+- **L'histoire doit surprendre** (22/12). La 23 est bien ; la 22 souffre d'être une partie classique : on vote, quelqu'un est éliminé. Ce n'est pas interdit, mais il faut en être conscient et le dire en la proposant.
+
+## Accroche et rythme
+
+- **Début court, avec une accroche tout de suite** (22/12). La distribution de cartes de 5 à 6 secondes sans texte était trop lente.
+- **À tester : une vidéo qui commence et finit pareil** (22/12) : « pourquoi X… » au début, « et c'est pour ça que X » à la fin, ou une autre formulation, pour que la fin ramène au début.
+- **Penser au temps de visionnage** (22/12). Un carton de fin de 2 secondes suffit ; ou bien mettre la chaîne dans une image au milieu, ou en pied d'image tout du long.
+- **L'accroche passe avant les petits défauts** (22/12) : un sous-titre qui touche un sceau ou un pied d'image peu lisible n'est pas très grave.
 
 ## Image
 
