@@ -1,6 +1,6 @@
 from lib import *
 SHOT=os.environ['SHOT']
-CAM={'1':((-.2,-6.4,8.6),(0,-.95,0),56),'2':((.1,-6.9,9.0),(.1,-.35,0),50),'3':((.5,-7.6,7.0),(.1,-.75,0),45),'4':((.3,-5.8,9.4),(0,-.95,0),55),'5':((-.3,-5.4,9.6),(0,-.95,0),55),'6':((.2,-7.2,7.6),(0,-1.0,0),56)}[SHOT]
+CAM={'7':((0,-7.6,10.6),(0,-.55,0),44),'8':((.1,-6.9,9.0),(.0,-.35,0),50),'9':((.1,-6.9,9.0),(.0,-.35,0),50),'1':((-.2,-6.4,8.6),(0,-.95,0),56),'2':((.1,-6.9,9.0),(.1,-.35,0),50),'3':((.5,-7.6,7.0),(.1,-.75,0),45),'4':((.3,-5.8,9.4),(0,-.95,0),55),'5':((-.3,-5.4,9.6),(0,-.95,0),55),'6':((.2,-7.2,7.6),(0,-1.0,0),56)}[SHOT]
 reset(CAM[0],CAM[1],CAM[2],f=2.8,focus=(0,-.6,.1),exposure=.25);world(hexc('#1c2838'),.12)
 t=wood('t','#120a07','#3a2115','#6a4329',grain=(.6,8,8),rough=.38,bump=.45,scale=1.4)
 for i in range(-6,9):box((16,1.45,.3),(0,i*1.47,-.15),t,bev=.03)
@@ -35,7 +35,7 @@ def wax(x,y,z,col,logo,turn):
     m=M('wax'+col);m.p.inputs['Base Color'].default_value=(*hexc(col),1);m.set(Roughness=.28,Subsurface_Weight=.25,Subsurface_Scale=.05,Coat_Weight=.3)
     o=obj(lathe(curve([(0,.1),(.36,.1),(.4,.15),(.47,.17),(.55,.1),(.57,.02),(.5,0)],5),96,wob=.2,seed=x*3),m.m,(x,y,z),(0,0,turn))
     d=decal(logo+'.png',.62,(x,y,z+.112),(0,0,turn),'#e8cf9a',.35,.8);return o
-st=M('st').set(Roughness=.22);st.p.inputs['Base Color'].default_value=(.012,.012,.014,1);COLS={'deepseek':'#1d3a70','openai':'#1c6a50'}
+st=M('st').set(Roughness=.22);st.p.inputs['Base Color'].default_value=(.012,.012,.014,1);COLS={'deepseek':'#1d3a70','openai':'#1c6a50','anthropic':'#a3512c','mistral':'#b37a16'}
 def player(logo,x,y,turn=0,seal=True):
     """Who it is, always the same way: a wax seal and a name under the card."""
     c,s=math.cos(turn),math.sin(turn);at=lambda a,b:(x+a*c-b*s,y+a*s+b*c)
@@ -45,6 +45,18 @@ def stones(ps):
     for i,(x,y,z) in enumerate(ps):sphere(.25,st.m,(x,y,z),(1.1+random.random()*.25,.95,.52)).rotation_euler=(0,0,random.random()*3)
 
 random.seed(3);CX,CY=-1.9,3.35;key=('#ffae5c',420);side=1
+if SHOT=='7':
+    CX,CY=0,5.0
+    for i,l in enumerate(['openai','anthropic','deepseek','mistral','openai','mistral']):
+        x=(i%3-1)*1.72;y=2.75 if i<3 else -1.75;t=random.uniform(-.09,.09)
+        o=put(card('back',.012),x,y,.05,t);o.scale=(.62,.62,1);wax(x+.05,y-1.25,.07,COLS[l],l,t).scale=(.8,.8,1)
+    for o in bpy.data.objects:
+        if o.name.startswith('d') and o.type=='MESH' and len(o.data.polygons)==1:o.scale=(.8,.8,1);o.location.z-=.0
+if SHOT in '89':
+    player('anthropic',.1,-.75);put(card('back',.014),.1,-.7,.05,.03);CX,CY=1.75,4.3
+    if SHOT=='8':put(card('wolf',.02),-.75,1.35,.3,.2,tx=math.radians(-6));key=('#ff8a4c',420);side=.35
+    else:
+        put(card('wolf',.012),-1.05,2.75,.05,.24);put(card('doctor',.02),.35,.1,.2,-.1);wax(1.35,-1.95,.2,COLS['openai'],'openai',-.2)
 if SHOT=='1':
     player('deepseek',0,0);put(card('wolf',.012),.03,.02,.045,.03);put(card('doctor',.02),-.06,.02,.42,-.05,tx=math.radians(9),ty=math.radians(-4))
 if SHOT=='2':

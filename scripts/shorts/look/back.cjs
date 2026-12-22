@@ -1,0 +1,4 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:750,height:1150},deviceScaleFactor:2});
+const c='#e6d7b4',i='#26222b';let d='';for(let y=0;y<16;y++)for(let x=0;x<10;x++)d+=`<path d="M${x*75+37} ${y*75-12} l26 37 l-26 37 l-26 -37z" fill="none" stroke="${c}" stroke-width="3" opacity=".45"/>`;
+fs.writeFileSync('n.html',`<style>body{margin:0}</style><svg width=750 height=1150 style="background:${c}"><rect x=34 y=34 width=682 height=1082 fill="${i}"/><g clip-path="inset(0)"><svg x=50 y=50 width=650 height=1050>${d}</svg></g><rect x=50 y=50 width=650 height=1050 fill=none stroke="${c}" stroke-width=4 /><circle cx=375 cy=575 r=170 fill="${i}" stroke="${c}" stroke-width=5 /><circle cx=375 cy=575 r=118 fill="${c}"/><circle cx=425 cy=545 r=105 fill="${i}"/></svg>`);
+await p.goto('file://'+__dirname+'/n.html');await p.screenshot({path:'card_back.png'});await b.close()})()

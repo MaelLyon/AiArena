@@ -21,6 +21,7 @@ Réécouter chaque voix : d'une prise à l'autre, un mot peut être mal prononc�
 ## Licences
 
 - Voix : modèle Piper `fr_FR-upmc-medium`, données UPMC « Jessica » et « Pierre » (MaryTTS), CC BY-SA 4.0 : **à créditer dans la description des vidéos**.
+- Narrateur : modèle Piper `fr_FR-siwis-medium`, données SIWIS, CC BY 4.0 : à créditer aussi.
 - 3D : three.js (MIT).
 
 - Sons : calculés par `sound.mjs` (ondes et bruit), aucun enregistrement.
