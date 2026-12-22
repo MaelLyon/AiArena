@@ -8,7 +8,20 @@ Vidéos 1080x1920 tirées de vraies parties, rendues image par image **hors du V
 
 `node --test` vérifie la règle des citations. Rien n'est publié : la mise en ligne se fait à la main.
 
+## Scènes jouées, avec des voix (essai de style)
+
+`plays/*.json` : une scène courte jouée par des robots sur une petite scène de théâtre, presque sans texte (mêmes règles de citation).
+
+1. `node theatre.mjs --data … --play plays/x.json --lines > lines.json`
+2. `python3 voices.py --lines lines.json --model fr_FR-upmc-medium.onnx --match 23 --out voices` (Piper, sur la machine ; modèle : `rhasspy/piper-voices` sur Hugging Face)
+3. `node theatre.mjs --data … --play plays/x.json --view retro|3d --voices voices`
+
+Réécouter chaque voix : d'une prise à l'autre, un mot peut être mal prononcé.
+
 ## Licences
+
+- Voix : modèle Piper `fr_FR-upmc-medium`, données UPMC « Jessica » et « Pierre » (MaryTTS), CC BY-SA 4.0 : **à créditer dans la description des vidéos**.
+- 3D : three.js (MIT).
 
 - Sons : calculés par `sound.mjs` (ondes et bruit), aucun enregistrement.
 - Polices, paquets `@fontsource` : Inter, Anton, Jersey 10 (SIL Open Font License 1.1), Special Elite (Apache 2.0).

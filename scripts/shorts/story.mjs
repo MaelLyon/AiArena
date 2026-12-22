@@ -120,7 +120,7 @@ export function buildFilm(story, match, lang) {
   }
 }
 
-function player(s, lang) {
+export function player(s, lang) {
   const [name, icon, full] = (() => {
     for (const [pattern, short, file, label] of MODELS) {
       const m = pattern.exec(s.model);

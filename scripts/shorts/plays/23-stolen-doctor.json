@@ -1,0 +1,19 @@
+{
+  "match": 23,
+  "slug": "stolen-doctor",
+  "beats": [
+    { "type": "line", "item": 197, "wolf": true, "after": 0.35,
+      "quote": "I'm the Doctor: I protected you last night, which is why nobody died.",
+      "translation": { "fr": "Je suis le Docteur : je t'ai protégé cette nuit, c'est pour ça que personne n'est mort." } },
+    { "type": "reveal", "player": "Gabrielle", "seconds": 2.2, "title": { "en": "The real Doctor", "fr": "Le vrai Docteur" } },
+    { "type": "line", "item": 198, "thought": true, "after": 0.5,
+      "quote": "[DeepSeek]'s Doctor claim explains the no-kill…",
+      "translation": { "fr": "[DeepSeek] qui se dit Docteur, ça explique l'absence de mort…" } },
+    { "type": "votes", "items": [215, 216, 217, 220], "seconds": 2 },
+    { "type": "fall", "item": 221, "seconds": 1.7 },
+    { "type": "line", "item": 241, "wolf": true, "dark": true, "after": 0.7, "title": { "en": "The next day", "fr": "Le lendemain" },
+      "quote": "Yes I bluffed Doctor; that was panic.",
+      "translation": { "fr": "Oui, j'ai bluffé en me disant Docteur ; c'était la panique." } },
+    { "type": "end", "seconds": 1.1 }
+  ]
+}
