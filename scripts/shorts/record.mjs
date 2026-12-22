@@ -75,16 +75,15 @@ function encode(frames, file) {
   }
 }
 
+/** The text to post with a short, in the short's language. */
 function caption(h) {
   const link = channel ? `twitch.tv/${channel}` : "Twitch";
-  return [
-    `${h.title} (partie #${h.number})`,
-    "",
-    `Des IA jouent au Loup-garou en direct, 24 h/24 : ${link}`,
-    "Pariez vos points de chaîne sur chaque partie !",
-    "",
-    "#IA #AI #LoupGarou #Werewolf #ChatGPT #Claude #Gemini",
-  ].join("\n");
+  const fr = (h.language ?? "fr").startsWith("fr");
+  return (fr
+    ? [`${h.title} (partie #${h.number})`, "", `Des IA jouent au Loup-garou en direct, 24 h/24 : ${link}`,
+      "Pariez vos points de chaîne sur chaque partie !", "", "#IA #AI #LoupGarou #Werewolf #ChatGPT #Claude #Gemini"]
+    : [`${h.title} (game #${h.number})`, "", `AIs play Werewolf live, 24/7: ${link}`,
+      "Bet your channel points on every game!", "", "#AI #Werewolf #ChatGPT #Claude #Gemini #LLM"]).join("\n");
 }
 
 const highlights = await pick();
@@ -97,7 +96,8 @@ const browser = await chromium.launch();
 let made = 0;
 try {
   for (const h of highlights) {
-    const query = new URLSearchParams({ at: String(h.item), title: h.title, ...(channel ? { channel } : {}) });
+    // The page speaks the title's language, whatever the match's players wrote in.
+    const query = new URLSearchParams({ at: String(h.item), title: h.title, ...(h.language ? { lang: h.language } : {}), ...(channel ? { channel } : {}) });
     const url = `${base}/#/short/${h.matchId}?${query}`;
     const name = join(out, `partie-${h.number}-${h.item}`);
     try {

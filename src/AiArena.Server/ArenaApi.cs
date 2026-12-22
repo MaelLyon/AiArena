@@ -72,7 +72,8 @@ public sealed record StatsResponse(IReadOnlyList<ModelStats> Models, IReadOnlyLi
 /// <summary>A highlight of an aired match, for a vertical short.</summary>
 /// <param name="Item">Index of its item in the match's replay timeline.</param>
 /// <param name="Always">The end of the match, rather than a moment in it.</param>
-public sealed record ShortHighlight(Guid MatchId, long Number, int Item, long TimeMs, string Title, bool Always, DateTime? AiredAt);
+/// <param name="Language">The title's language, the channel's: the short and its caption speak it too.</param>
+public sealed record ShortHighlight(Guid MatchId, long Number, int Item, long TimeMs, string Title, bool Always, DateTime? AiredAt, string Language);
 
 /// <summary>Read-only API for spectators.</summary>
 public static class ArenaApi
@@ -168,7 +169,7 @@ public static class ArenaApi
                 var timeline = TimelinePacer.Pace(TimelineBuilder.Build(match, record, registry.Get(match.GameType)), module.ReadingTime);
                 foreach (var item in timeline.Items)
                     if (item.Event is { } e && module.Highlight(e, language) is { } highlight)
-                        highlights.Add(new ShortHighlight(match.Id, match.Number, item.Index, item.TimeMs, highlight.Title, highlight.Always, match.LastBroadcastAt));
+                        highlights.Add(new ShortHighlight(match.Id, match.Number, item.Index, item.TimeMs, highlight.Title, highlight.Always, match.LastBroadcastAt, language));
             }
             return highlights;
         });
