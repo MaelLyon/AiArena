@@ -5,7 +5,7 @@ KNOCK=.75                            # the "dead" player's card knocks on the ta
 FLIP=.15;TEAR=1.75
 SHOTS=[
  ('matin',.1+a+.25,[(.1,251)],said(251,.1,.25,label=TEXT['morning'])),
- ('vivant',2.5,[],[(.55,2.5,dict(text=TEXT['alive']))]),
+ ('vivant',2.5,[],[(.15,1.0,dict(text=TEXT['alive'])),(1.0,2.6,dict(text=TEXT['saved']))]),
  ('autre',.2+b+.35,[(.2,271)],said(271,.2,.35)),
  ('gaffe',3.5,[],[(FLIP+.45,TEAR-.05,dict(text=TEXT['wolf'])),(TEAR,3.5,dict(text=TEXT['out']))]),
 ]
