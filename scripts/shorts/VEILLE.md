@@ -16,7 +16,7 @@ Jamais deux shorts de suite avec le même concept. L'histoire choisit le concept
 |---|---|---|---|
 | Conteur | Un conteur résume, les IA parlent | Base actuelle | 22, 23 |
 | Boucle | La dernière phrase ramène à la première | Revoir la vidéo compte dans le temps regardé | 19 |
-| La gaffe | 12 à 15 s : une seule réplique absurde et sa chute, sans conteur | Très court, drôle, facile à partager | 17, en cours |
+| La gaffe | 12 à 15 s : une seule réplique absurde et sa chute, sans conteur | Très court, drôle, facile à partager | 17 |
 | Qui ment ? | Trois IA se défendent, 3 secondes pour choisir, puis les cartes se retournent | Le spectateur joue et commente | à tester |
 | Sur écoute | Seulement la conversation secrète des loups, comme un message intercepté | Point de vue interne, aucun résumé | à tester |
 | Ce qu'elle dit, ce qu'elle pense | Réplique publique et pensée privée face à face | Le contraste propre à AI Arena : on lit dans leurs pensées | à tester |
