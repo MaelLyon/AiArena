@@ -4,8 +4,8 @@
   "aliases": { "DeepSeek": "Félix" },
   "en": {
     "lines": {
-      "251": [["“[DeepSeek] was killed last night—", 0.6], ["was he protected?”", 1]],
-      "271": [["“Only the wolves knew", 0.45], ["[DeepSeek] was their target.”", 1]]
+      "251": [["“[DeepSeek] was killed last night—", 0.65], ["was he protected?”", 1]],
+      "271": [["“Only the wolves knew", 0.37], ["[DeepSeek] was their target.”", 1]]
     },
     "morning": "The morning after a murder", "alive": "DeepSeek, alive.", "wolf": "Oops.", "out": "Voted out two days later.",
     "channel": "Real AI game · live on twitch.tv/ai_arena_"
