@@ -3,7 +3,8 @@ import sys,math
 from lib import *
 import plan
 PART,PARTS=int(sys.argv[1]),int(sys.argv[2]);EVERY=int(sys.argv[3]) if len(sys.argv)>3 else 1
-todo=[i for i in range(0,len(plan.frames),EVERY)]
+FROM=round(plan.start[os.environ['FROM']]*plan.FPS) if os.environ.get('FROM') else 0
+todo=[i for i in range(FROM,len(plan.frames),EVERY)]
 size=math.ceil(len(todo)/PARTS);todo=todo[PART*size:(PART+1)*size]
 reset((0,-6,9),(0,0,0),50,f=2.8,focus=(0,-.6,.1),exposure=.25);world(hexc('#1c2838'),.12)
 S=bpy.context.scene;S.render.use_persistent_data=True
@@ -134,10 +135,23 @@ def vote():
     return draw
 
 def aveu():
-    c=group(card('wolf',.016));n=name('deepseek')
+    c=group(card('wolf',.016));h=[group(card('wolf',.016,half=q)) for q in(-1,1)];n=name('deepseek');dead=seal('deepseek','dead')
+    st=M('st').set(Roughness=.22);st.p.inputs['Base Color'].default_value=(.012,.012,.014,1)
+    P=[(-.5,.7),(.45,.95),(.1,.05),(-.4,-.6)];Q=[(-1.75,1.0),(1.7,1.6),(1.8,-.5),(-1.8,-.8)];stones=[sphere(.25,st.m,(0,0,0),(1.1+random.random()*.25,.95,.52)) for _ in P];R=[random.random()*3 for _ in P]
+    wn=[o for o in n.children if o.type=='EMPTY'][0]
     def draw(i,t,k):
-        lit(i,1.6,3.2,560,'#ff7a3c',.35);look(mix((.2,-7.4,7.8),(.15,-6.5,6.8),k),(0,-1.0,0),56)
-        u=out(t/.6);sag=ease((t-2.2)/1.5);at(c,0,2.2-2.15*u,.06,-.03-.04*sag+.012*math.sin(i*2.4)*(1 if .9<t<2.2 else 0));at(n,0,0,0)
+        # the wolf is gone: the red light fades and the day comes in
+        T=t-plan.TEAR2;r=out(T/.45);day=ease((T-.15)/1.2);lit(i,1.6,3.2,560-330*day,'#ff7a3c' if day<.3 else '#ffb46c',.35+1.15*day);right.data.energy=45.5+330*day;right.data.color=mix(hexc('#cfdcf0'),hexc('#ffe9c4'),day)
+        look(mix((.2,-7.4,7.8),(.15,-6.5,6.8),k),(0,-1.0,0),56)
+        hit=0
+        for m,(o,p,q) in enumerate(zip(stones,P,Q)):
+            u=(t-plan.FALL-m*plan.STONE)/.2;fall=min(1,max(0,u));bounce=.16*abs(math.sin((u-1)*2.6))*math.exp(-(u-1)*1.5) if u>1 else 0
+            x,y=mix(p,q,r);o.location=(x,y,.2-.08*r+4*(1-fall**2)+bounce+.6*math.sin(math.pi*r));o.rotation_euler=(r*3,0,R[m]);o.hide_render=u<=0
+            if 1<=u<2:hit=2-u
+        torn=T>=0;u=out(t/.6);sag=ease((t-2.2)/1.5);shiver=.012*math.sin(i*2.4)*(1 if .9<t<2.2 else 0)+.014*hit*math.sin(i*2.9)
+        at(c,0,2.2-2.15*u,.06 if not torn else -9,-.03-.04*sag+shiver)
+        for g,x,y,a in((h[0],-.22,.1,.09),(h[1],.24,-.04,-.1)):at(g,x*r,.05+y*r,(.06+.25*math.sin(math.pi*r)) if torn else -9,-.07+a*r)
+        at(n,0,0,0);wn.location=(-1.12,-2.42,.06 if not torn else -9);at(dead,-1.05,-2.42,.06 if torn else -9,.4*r)
     return draw
 
 shot=None

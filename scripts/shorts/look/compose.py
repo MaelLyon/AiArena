@@ -32,9 +32,12 @@ q=s['mensonge'];put(q+plan.FLIP,swish(.4),1.2);put(q+plan.FLIP+.55,tap(.6));put(
 q=s['vote']
 for m in range(7):put(q+.5+m*plan.STONE,stone())
 put(q+plan.TEAR,tear());put(q+plan.TEAR+.05,boom(.6));put(q+plan.TEAR+.2,swish(.9),.7)
-q=s['aveu'];put(q,swish(.5));put(q+.5,tap());put(total+.1,boom(.6))
+q=s['aveu'];put(q,swish(.5));put(q+.5,tap())
+for m in range(4):put(q+plan.FALL+.2+m*plan.STONE,stone())
+put(q+plan.TEAR2,tear());put(q+plan.TEAR2+.05,boom(.6));put(q+plan.TEAR2+.2,swish(.9),.7);put(q+plan.TEAR2+.3,cello(110,4.2,.035));put(q+plan.TEAR2+.3,cello(138.6,4.2,.022))
+put(total+.1,boom(.6))
 # a low cello line, one note a scene, that leaves room to the voices
-for n,f,g in(('table',73.4,.03),('nuit',69.3,.04),('mensonge',65.4,.036),('gpt',73.4,.024),('vote',69.3,.04),('aveu',65.4,.032)):
+for n,f,g in(('table',73.4,.03),('nuit',69.3,.04),('mensonge',65.4,.036),('gpt',73.4,.024),('vote',69.3,.04),('aveu',65.4,.028)):
     d=dict((a,b) for a,b,*_ in plan.SHOTS)[n];put(s[n],cello(f,d+.8,g));put(s[n]+.4,cello(f*1.5,d+.2,g*.35))
 put(total,cello(73.4,plan.END+.4,.05));put(total,cello(110,plan.END+.4,.03))
 mix*=.9

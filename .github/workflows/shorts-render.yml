@@ -12,6 +12,9 @@ on:
       samples:
         description: Samples per pixel
         default: "32"
+      from:
+        description: First shot to draw (a name of plan.py); empty, the whole short
+        default: ""
 
 concurrency:
   group: shorts-render
@@ -42,6 +45,7 @@ jobs:
         env:
           PCT: ${{ inputs.percent }}
           SPP: ${{ inputs.samples }}
+          FROM: ${{ inputs.from }}
         run: python anim.py ${{ matrix.part }} 16
       - uses: actions/upload-artifact@v4
         with:
@@ -64,7 +68,7 @@ jobs:
           command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           ls frames | wc -l
           mkdir out
-          ffmpeg -loglevel error -framerate 12 -i frames/f%05d.jpg -c:v libx264 -preset slow -crf 12 -pix_fmt yuv420p out/frames.mp4
+          ffmpeg -loglevel error -framerate 12 -start_number "$(ls frames | head -1 | tr -dc 0-9 | sed 's/^0*//;s/^$/0/')" -i frames/f%05d.jpg -c:v libx264 -preset slow -crf 12 -pix_fmt yuv420p out/frames.mp4
           cd out
           git init -q -b shorts-frames
           git config user.name github-actions
