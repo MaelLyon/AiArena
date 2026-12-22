@@ -132,7 +132,8 @@ export function AdminMap({ token }: { token: string }) {
   const [map, setMap] = useState<ArenaMap>();
   const [error, setError] = useState<string>();
   const [mode, setMode] = useState<"layers" | "free">("layers");
-  const [view, setView] = useState<"graph" | "list">("graph");
+  // On a phone the graph is unreadable and takes the scroll gesture: the list comes first.
+  const [view, setView] = useState<"graph" | "list">(() => (matchMedia("(max-width: 760px)").matches ? "list" : "graph"));
   const [showSettings, setShowSettings] = useState(false);
   const [selected, setSelected] = useState<string>();
   const [focusDomain, setFocusDomain] = useState<string>();
