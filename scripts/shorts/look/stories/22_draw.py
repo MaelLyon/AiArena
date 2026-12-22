@@ -35,10 +35,14 @@ def complot():
     return draw
 
 def jour():
-    c=group(card('back',.014));n=name('mistral')
+    c=group(card('back',.014));n=name('mistral');torn=[group(card('back',.012,half=q)) for q in(-1,1)]
+    for o in torn:o.scale=(.6,.6,1)
     def draw(i,t,k):
-        cry=ease((t-plan.n3-.75)/.3);lit(i,-1.9,3.5,330,'#ffc07a',1.25);look(mix((-.2,-6.9,9.2),(-.1,-6.0,8.1),k),(0,-.95,0),56)
-        u=out(t/.45);h=cry*abs(math.sin(t*5.2))*.2;at(c,0,-6*(1-u)+.05,.06+h,-.03+.035*math.sin(t*7.5)*cry+.4*(1-u),-.5*h);at(n,0,-6*(1-u),0)
+        # the torn card of the dead player whose clue it is, that Mistral's leans to
+        for g,x,y,a in((torn[0],1.12,3.28,.2),(torn[1],1.42,3.2,-.06)):at(g,x,y,.05,a)
+        seek=.09*ease((t-plan.n3*.45)/.6)*(1-ease((t-plan.n3-.6)/.4))
+        cry=ease((t-plan.n3-.75)/.3);lit(i,-1.9,3.5,330,'#ffc07a',1.25);look(mix((-.1,-6.9,9.2),(0,-6.2,8.4),k),(.05,-.75,0),50)
+        u=out(t/.45);h=cry*abs(math.sin(t*5.2))*.2;at(c,seek,-6*(1-u)+.05+seek*2,.06+h,-.03+.035*math.sin(t*7.5)*cry+.4*(1-u)-seek*.8,-.5*h);at(n,0,-6*(1-u),0)
     return draw
 
 def appel():
