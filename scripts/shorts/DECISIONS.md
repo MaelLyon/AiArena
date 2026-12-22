@@ -12,6 +12,7 @@
 - **Aller jusqu'au bout** (22/12). Montrer la conséquence : si le menteur est éliminé ensuite, on le voit.
 - **L'histoire doit surprendre** (22/12). La 23 est bien ; la 22 souffre d'être une partie classique : on vote, quelqu'un est éliminé. Ce n'est pas interdit, mais il faut en être conscient et le dire en la proposant.
 - **Varier la narration** (22/12). Les shorts ne doivent pas tous raconter de la même façon. Tester beaucoup de concepts nouveaux, nourris par une veille régulière des tendances : `scripts/shorts/VEILLE.md`.
+- **Claude choisit le concept** (22/12), dans la liste de la veille, en alternant avec des shorts plus classiques. Le propriétaire fait confiance : lui dire ce qui est choisi, sans le lui redemander.
 - **La 19 : « rien d'exceptionnel mais très bien »** (22/12). Viser plus surprenant.
 
 ## Accroche et rythme

@@ -1,0 +1,33 @@
+# What moves in each shot of game 17. Run inside anim.py.
+def wax_of(n):return [o for o in n.children if o.type=='EMPTY'][0]
+def matin():
+    c=group(card('back',.014));n=name('mistral')
+    def draw(i,t,k):
+        lit(i,-1.9,3.5,420,'#ffbe78',1.1);look(mix((-.2,-7.4,9.4),(0,-6.4,8.1),k),(.05,-1.15,0),53)
+        h=abs(math.sin(t*4.4))*.13*ease(t/.3);at(c,0,.05,.06+h,-.02+.03*math.sin(t*5.5),-.45*h);at(n,0,0,0)
+    return draw
+def vivant():
+    # the "dead" one: whole, there, and it knocks twice
+    c=group(card('back',.014));n=name('deepseek')
+    def draw(i,t,k):
+        u=out(t/.4);lit(i,1.8,3.9,430,'#ffc88a',1.25);look(mix((.2,-6.9,8.7),(.1,-6.5,8.2),k),(.05,-1.15,0),53)
+        z=sum(.75*math.sin(math.pi*min(1,max(0,(t-plan.KNOCK-m*.34)/.17))) for m in(0,1))*.6
+        at(c,(1-u)*7,.05,.06+.5*z,.03,-.38*z);at(n,(1-u)*7,0,0)
+    return draw
+def autre():
+    d=group(card('back',.014));n=put(card('name_deepseek_2',.006,2.5,.64,.03),.12,-2.42,.05,.015);s=seal('deepseek');s.location=(-1.12,-2.42,.06);n=group(n,s);m=group(card('back',.014));z=seal('mistral')
+    def draw(i,t,k):
+        lit(i,1.85,4.6,420,'#ff9f5c',.8);look(mix((.5,-7.7,7.9),(.4,-6.9,7.0),k),mix((.1,-1.7,0),(.15,-1.7,0),k),44)
+        u=out(t/.45);lean=ease((t-.4)/1.6);at(d,.35,-.7-7*(1-u)+.3*lean,.05,.03+.05*lean);at(n,.35,-.75-7*(1-u),0)
+        # Mistral's card feels it coming
+        j=.03*lean*math.sin(i*2.7);at(m,-1.2+j,3.75+.2*lean,.05,.1+j);at(z,-1.95+j,1.75+.2*lean,.06)
+    return draw
+def gaffe():
+    c=turned('wolf');h=[group(card('wolf',.004,half=q)) for q in(-1,1)];n=name('mistral');dead=seal('mistral','dead');wn=wax_of(n)
+    def draw(i,t,k):
+        f=ease((t-plan.FLIP)/.6);T=t-plan.TEAR;r=out(T/.45);day=ease(T/.8);lit(i,-1.9,3.5,420+130*f-200*day,'#ffae5c' if f<.5 else '#ff7a3c',1-.4*f+.5*day)
+        look(mix((-.1,-7.2,9.1),(0,-6.3,8.0),k),(0,-1.1,0),54);torn=T>=0
+        at(c,0,.05,.06+1.25*math.sin(math.pi*f) if not torn else -9,-.02,0,math.pi*(1-f))
+        for g,x,y,a in((h[0],-.22,.1,.09),(h[1],.24,-.04,-.1)):at(g,x*r,.05+y*r,(.06+.25*math.sin(math.pi*r)) if torn else -9,-.02+a*r)
+        at(n,0,0,0);wn.location=(-1.12,-2.42,.06 if not torn else -9);at(dead,-1.05,-2.42,.06 if torn else -9,.4*r)
+    return draw
