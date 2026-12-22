@@ -92,7 +92,9 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    GH["GitHub Actions<br/>ou deploy-vps.ps1"] -->|"tests, archive,<br/>version.json"| VPS
+    GH["GitHub Actions"] -->|"tests, puis demande"| BR[("branche git deploy")]
+    VPS -->|"lit chaque minute<br/>(pull-deploy.sh)"| BR
+    GH -->|"suit /deploy-status.json"| VPS
     subgraph VPS["VPS (docker compose)"]
         CADDY["Caddy (HTTPS)"] --> PRD["app-prd"]
         CADDY --> UAT["app-uat"]

@@ -16,8 +16,16 @@
 
 {$DOMAIN} {
 	import site
+	# Progress of the deployments (pull-deploy.sh), read by the GitHub workflow.
+	handle /deploy-status.json {
+		root * /srv/deploy-status
+		header Cache-Control no-store
+		file_server
+	}
 	# SignalR WebSockets are proxied as well.
-	reverse_proxy app-prd:8080
+	handle {
+		reverse_proxy app-prd:8080
+	}
 }
 
 {$DOMAIN_UAT} {

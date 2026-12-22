@@ -1,3 +1,7 @@
+deploy/.env
+deploy-status/
+backups/
+.staging.*
 **/bin/
 **/obj/
 **/node_modules/

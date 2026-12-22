@@ -161,6 +161,8 @@ services:
       DOMAIN_UAT: ${DOMAIN_UAT:-:8081}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Progress of the deployments, written by pull-deploy.sh and read by the GitHub workflow.
+      - ../deploy-status:/srv/deploy-status:ro
       - caddy_data:/data
       - caddy_config:/config
 

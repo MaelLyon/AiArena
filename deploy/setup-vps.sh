@@ -15,7 +15,7 @@ APP_DIR=/opt/ai-arena
 
 echo "== Packages"
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y ufw unattended-upgrades curl
+DEBIAN_FRONTEND=noninteractive apt-get install -y ufw unattended-upgrades curl git python3
 # Some images (Hostinger's among them) ship Docker CE from Docker's own repository; its
 # containerd.io conflicts with Ubuntu's docker.io, so install Docker only when missing.
 if command -v docker > /dev/null && docker compose version > /dev/null 2>&1; then
@@ -72,6 +72,12 @@ cat > /etc/cron.d/ai-arena-watchdog <<'EOF'
 # Skipped while the server is not deployed yet: curl fails, then restart does nothing.
 * * * * * root /usr/local/bin/ai-arena-watchdog
 EOF
+
+echo "== Deployments from git (branch deploy)"
+source_dir=$(mktemp -d)
+git clone -q --depth 1 https://github.com/MaelLyon/AiArena.git "$source_dir"
+bash "$source_dir/deploy/install-pull-deploy.sh"
+rm -rf "$source_dir"
 
 echo
 echo "Done. Next, from your computer: ./scripts/deploy-vps.ps1 -Server root@<vps-ip>"

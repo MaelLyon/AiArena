@@ -1,0 +1,42 @@
+# Once: installs on the VPS the deployments from git (deploy/pull-deploy.sh), over SSH for the
+# last time, with the secrets of the former deployments. To delete once it has run.
+name: Install the deployments from git
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_vps
+          chmod 600 ~/.ssh/id_vps
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          for try in $(seq 1 10); do
+            if tar -cz -C deploy pull-deploy.sh install-pull-deploy.sh \
+              | ssh -i ~/.ssh/id_vps -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=30 "$VPS_HOST" \
+                'set -e; d=$(mktemp -d); tar -xz -C "$d"; bash "$d/install-pull-deploy.sh"; rm -rf "$d"; systemctl list-timers ai-arena-deploy.timer --no-pager'
+            then exit 0; fi
+            echo "Try $try failed." >&2
+            sleep 60
+          done
+          exit 1
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/id_vps

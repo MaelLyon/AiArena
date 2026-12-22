@@ -19,7 +19,7 @@ public sealed record ArenaVersion(string Id, string? Subject = null, DateTime? C
 
     /// <summary>
     /// Reads <see cref="FileName"/>, written next to the server by the deployment
-    /// (scripts/deploy-vps.ps1, .github/workflows/deploy.yml). <see cref="Dev"/> when absent or unreadable.
+    /// (deploy/pull-deploy.sh, scripts/deploy-vps.ps1). <see cref="Dev"/> when absent or unreadable.
     /// </summary>
     public static ArenaVersion Load(string directory)
     {

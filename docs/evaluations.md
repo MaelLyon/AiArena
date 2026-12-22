@@ -300,7 +300,7 @@ But : évaluer **le projet** (ce que chaque modification du code apporte), puis 
 
 ### Versions du code
 
-- Au déploiement (`.github/workflows/deploy.yml`, `scripts/deploy-vps.ps1`), le commit est écrit
+- Au déploiement (`deploy/pull-deploy.sh`, `scripts/deploy-vps.ps1`), le commit est écrit
   dans `src/AiArena.Server/version.json` (identifiant court, message, date ; non suivi par git).
   Le serveur le lit au démarrage (`ArenaVersion`) et l'enregistre dans la table `Versions`. Sans
   ce fichier (serveur lancé à la main), la version est « dev ».

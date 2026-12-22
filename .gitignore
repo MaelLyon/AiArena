@@ -13,6 +13,7 @@ src/AiArena.Server/version.json
 
 deploy/.env
 backups/
+deploy-status/
 
 # Built web outputs and the packaged Twitch extension
 web/dist/

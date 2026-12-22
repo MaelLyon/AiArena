@@ -1,15 +1,9 @@
-# Deploys AI Arena to the VPS, like scripts/deploy-vps.ps1: tests, then sends the source code
-# over SSH, builds the Docker images on the VPS and restarts the services. Started by hand
-# (Actions > Deploy to the VPS > Run workflow) or through the API. The restart waits until no
-# match is on air (the pause between two matches), unless "force" is set.
-#
-# Repository secrets (Settings > Secrets and variables > Actions):
-#   VPS_HOST         user@address of the VPS, e.g. root@203.0.113.10
-#   VPS_SSH_KEY      private key of a key pair kept for this workflow (its public key in
-#                    ~/.ssh/authorized_keys on the VPS)
-#   VPS_KNOWN_HOSTS  the VPS's host key line, from `ssh-keygen -F <address>` on a computer
-#                    that already connects to it: the workflow refuses any other server
-# deploy/.env stays on the VPS: no application secret goes through GitHub.
+# Deploys AI Arena to the VPS through git: tests, then a request on the branch "deploy", which
+# the VPS reads every minute (deploy/pull-deploy.sh). It takes the code from there, builds, and
+# restarts once no match is on air (the pause between two matches), unless "force" is set.
+# This workflow then follows the progress the VPS publishes at /deploy-status.json: nothing
+# connects to the VPS over SSH. Started by hand (Actions > Deploy to the VPS > Run workflow) or
+# through the API. The site's address is the repository variable SITE_URL, when set.
 name: Deploy to the VPS
 
 on:
@@ -58,120 +52,49 @@ jobs:
   deploy:
     needs: test
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 240
+    permissions:
+      contents: write
     env:
-      APP_DIR: /opt/ai-arena
       FORCE: ${{ inputs.force && 'true' || 'false' }}
       MAX_WAIT_MINUTES: ${{ inputs.max_wait_minutes || 120 }}
-      VPS_HOST: ${{ secrets.VPS_HOST }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://191-45-5-129.sslip.io' }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: SSH key
+      - name: Ask for the deployment
+        id: ask
+        run: |
+          # A commit of its own, with the files and the parent of the version deployed: each run
+          # is a new request, even for a version already asked for.
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          request=$(printf 'Deploy %s\n\nForce: %s\nMax-Wait-Minutes: %s\nRun: %s-%s\n' \
+            "$(git rev-parse --short HEAD)" "$FORCE" "$MAX_WAIT_MINUTES" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            | git commit-tree 'HEAD^{tree}' -p HEAD)
+          git push -f origin "$request:refs/heads/deploy"
+          echo "request=$request" >> "$GITHUB_OUTPUT"
+
+      - name: Follow the deployment on the VPS
         env:
-          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          REQUEST: ${{ steps.ask.outputs.request }}
         run: |
-          if [ -z "$VPS_HOST" ] || [ -z "$SSH_KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
-            echo "Set the secrets VPS_HOST, VPS_SSH_KEY and VPS_KNOWN_HOSTS first." >&2
-            exit 1
-          fi
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_vps
-          chmod 600 ~/.ssh/id_vps
-          # Checks the key without showing it: its fingerprint only, to compare with
-          # `ssh-keygen -lf vps-deploy.pub` on the computer that made it.
-          if ! ssh-keygen -lf ~/.ssh/id_vps; then
-            echo "VPS_SSH_KEY is not a private key: paste the whole file, BEGIN and END lines included." >&2
-            exit 1
-          fi
-          if ! ssh-keygen -y -P '' -f ~/.ssh/id_vps > /dev/null 2>&1; then
-            echo "VPS_SSH_KEY has a passphrase: the workflow cannot type it. Make a key without one." >&2
-            exit 1
-          fi
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          cat > ~/.ssh/config <<'EOF'
-          Host *
-            IdentityFile ~/.ssh/id_vps
-            IdentitiesOnly yes
-            StrictHostKeyChecking yes
-            BatchMode yes
-            ServerAliveInterval 20
-            ServerAliveCountMax 6
-          EOF
-
-      - name: Pack the source code
-        run: |
-          # The commit deployed, read by the server: reports tell what each deployment changed.
-          git log -1 --format='%h%x1f%s%x1f%cI' | python3 -c 'import json,sys; i,s,d=sys.stdin.read().rstrip("\n").split("\x1f"); print(json.dumps({"id":i,"subject":s,"committedAt":d}))' > src/AiArena.Server/version.json
-          cat src/AiArena.Server/version.json
-          tar -czf /tmp/ai-arena.tar.gz --exclude=bin --exclude=obj --exclude=node_modules --exclude=.vs --exclude=.claude \
-            --exclude=src/AiArena.Server/wwwroot --exclude=replays --exclude=publish --exclude=backups \
-            --exclude=deploy/.env --exclude='*.db' --exclude='*.db-*' \
-            Dockerfile .dockerignore AiArena.sln Directory.Build.props src web deploy
-
-      - name: Send to the VPS
-        run: |
-          # The VPS sometimes does not answer for a moment: three tries before giving up.
-          for try in 1 2 3; do
-            scp -o ConnectTimeout=30 /tmp/ai-arena.tar.gz "$VPS_HOST:/tmp/ai-arena.tar.gz" && exit 0
-            echo "Try $try failed." >&2
-            sleep 30
-          done
-          exit 1
-
-      - name: Build and start on the VPS
-        run: |
-          # Same steps as scripts/deploy-vps.ps1. Old source folders are replaced so that deleted
-          # files do not linger; deploy/.env, backups/ and the Docker volumes are not touched.
-          ssh "$VPS_HOST" "APP_DIR='$APP_DIR' FORCE='$FORCE' MAX_WAIT_MINUTES='$MAX_WAIT_MINUTES' bash -s" <<'EOF'
-          set -euo pipefail
-          mkdir -p "$APP_DIR"
-          cd "$APP_DIR"
-          rm -rf src web Dockerfile .dockerignore AiArena.sln Directory.Build.props
-          tar -xzf /tmp/ai-arena.tar.gz
-          rm /tmp/ai-arena.tar.gz
-          if [ ! -f deploy/.env ]; then
-            echo 'deploy/.env is missing on the VPS: create it from deploy/.env.example.' >&2
-            exit 2
-          fi
-          chmod 600 deploy/.env
-          # Built while the channel still runs: only the restart below interrupts it.
-          docker compose -f deploy/docker-compose.prod.yml build
-          if [ "$FORCE" != true ]; then
-            # Waits for the pause between two matches (or an idle channel): no match is cut.
-            # A server that does not answer is not on air.
-            # /api/channel starts with the channel's state: {"now":{"status":"Live"|"Intermission"|"Idle",...
-            on_air() {
-              local body; body=$(curl -fsS --max-time 10 http://127.0.0.1:8080/api/channel 2>/dev/null || true)
-              case "$body" in *'"now":{"status":"Live"'*) return 0 ;; *) return 1 ;; esac
-            }
-            deadline=$(( $(date +%s) + MAX_WAIT_MINUTES * 60 )); last=0
-            while on_air; do
-              if [ "$(date +%s)" -ge "$deadline" ]; then
-                echo "A match was still on air after $MAX_WAIT_MINUTES minutes: nothing restarted. Run again, or with force." >&2
-                exit 3
-              fi
-              if [ $(( $(date +%s) - last )) -ge 60 ]; then echo "A match is on air: waiting for its end..."; last=$(date +%s); fi
-              sleep 3
-            done
-            echo "No match on air: restarting."
-          fi
-          docker compose -f deploy/docker-compose.prod.yml up -d --remove-orphans
-          docker image prune -f > /dev/null
-          for i in $(seq 1 30); do
-            if curl -fsS --max-time 10 http://127.0.0.1:8080/health && curl -fsS --max-time 10 http://127.0.0.1:8082/health; then
-              # The streamer's browser kept its connection's address: once prd is recreated, that
-              # address may belong to uat. A restart makes it look app-prd up again.
-              docker compose -f deploy/docker-compose.prod.yml restart streamer > /dev/null
-              echo; echo 'Deployed.'; exit 0
+          # The site may not answer for a moment: only the time limits end the wait.
+          start=$(date +%s); shown=; seen=false
+          limit=$(( MAX_WAIT_MINUTES * 60 + 45 * 60 ))
+          while [ $(( $(date +%s) - start )) -lt "$limit" ]; do
+            status=$(curl -fsS --max-time 15 "$SITE_URL/deploy-status.json" 2> /dev/null || true)
+            if [ "$(jq -r '.request? // empty' <<< "$status" 2> /dev/null)" = "$REQUEST" ]; then
+              seen=true
+              state=$(jq -r .state <<< "$status"); message=$(jq -r .message <<< "$status")
+              if [ "$message" != "$shown" ]; then echo "$(date -u +%T) $state: $message"; shown=$message; fi
+              case "$state" in
+                deployed) exit 0 ;;
+                failed) jq -r '.log[]?' <<< "$status"; exit 1 ;;
+              esac
             fi
-            sleep 5
+            sleep 15
           done
-          echo 'A server does not answer /health: docker compose -f deploy/docker-compose.prod.yml logs app-prd app-uat' >&2
+          if [ "$seen" = true ]; then echo "The deployment did not end in time." >&2
+          else echo "The VPS never said it took the request: on the VPS, journalctl -u ai-arena-deploy" >&2; fi
           exit 1
-          EOF
-
-      - name: Remove the key
-        if: always()
-        run: rm -f ~/.ssh/id_vps
