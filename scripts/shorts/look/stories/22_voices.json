@@ -1,0 +1,12 @@
+{
+  "1": { "who": "narrator", "text": "Six AIs. Two werewolves. And the village chose one of them as mayor." },
+  "2": { "who": "narrator", "text": "At night, DeepSeek picks tomorrow's victim: Mistral." },
+  "3": { "who": "narrator", "text": "The next day, Mistral follows a clue left by a dead player." },
+  "4": { "who": "narrator", "text": "Four votes each. A tie." },
+  "5": { "who": "narrator", "text": "The mayor decides. And the mayor... is the wolf." },
+  "6": { "who": "narrator", "text": "Mistral was the Doctor. And it was right." },
+  "7": { "who": "narrator", "text": "The wolves win." },
+  "165": { "who": "DeepSeek", "text": "Let's leave her alive. She's tomorrow's easy vote.", "acting": "He is whispering a plan to his accomplice at night, calm, pleased with himself, cold." },
+  "211": { "who": "Mistral", "text": "The wolf must be DeepSeek. Vote her now!", "acting": "She has just understood everything and nobody listens: urgent, frustrated, pleading, raising her voice a little but still natural." },
+  "216": { "who": "DeepSeek", "text": "Claude and I are both on Mistral. Join us.", "acting": "Friendly and persuasive, inviting a hesitant friend, perfectly relaxed." }
+}

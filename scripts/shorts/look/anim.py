@@ -101,5 +101,5 @@ for n in todo:
                 o.location=l;o.rotation_euler=e;o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_euler',frame=f)
             moving.append(o)
     S.render.use_motion_blur=bool(moving);S.frame_set(1)
-    S.cycles.seed=tick;S.render.filepath=os.path.join(HERE,'out',f'f{n:05d}.jpg');bpy.ops.render.render(write_still=True)
+    S.cycles.seed=tick;S.render.filepath=os.path.join(os.environ.get('OUT_DIR') or os.path.join(HERE,'out'),f'f{n:05d}.jpg');bpy.ops.render.render(write_still=True)
     for o in moving:o.animation_data_clear()

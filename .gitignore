@@ -32,3 +32,4 @@ scripts/shorts/look/bl
 !scripts/shorts/look/voix/**/*.wav
 scripts/shorts/look/__pycache__/
 !scripts/shorts/look/shapes.json
+!scripts/shorts/look/cast.json
