@@ -1,0 +1,74 @@
+# Draws the frames of a short with Blender, off the VPS: the frames are shared between machines,
+# then joined in one video (no sound, no text) on the branch "shorts-frames", replaced each time.
+# Uses no secret and does not touch the site. Started by hand.
+name: Short, frames
+
+on:
+  workflow_dispatch:
+    inputs:
+      percent:
+        description: Size of the frames, in percent of 1080x1920
+        default: "75"
+      samples:
+        description: Samples per pixel
+        default: "32"
+
+concurrency:
+  group: shorts-render
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q bpy==5.3.1
+      - name: Draw
+        working-directory: scripts/shorts/look
+        env:
+          PCT: ${{ inputs.percent }}
+          SPP: ${{ inputs.samples }}
+        run: python anim.py ${{ matrix.part }} 16
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.part }}
+          path: scripts/shorts/look/out/*.jpg
+          retention-days: 3
+
+  join:
+    needs: draw
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+      - name: Join and push
+        run: |
+          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ls frames | wc -l
+          mkdir out
+          ffmpeg -loglevel error -framerate 12 -i frames/f%05d.jpg -c:v libx264 -preset slow -crf 12 -pix_fmt yuv420p out/frames.mp4
+          cd out
+          git init -q -b shorts-frames
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add . && git commit -qm "Frames of a short"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)" \
+            push -qf "https://github.com/${{ github.repository }}.git" shorts-frames

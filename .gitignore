@@ -29,3 +29,6 @@ scripts/shorts/look/*.html
 scripts/shorts/look/shapes.json
 scripts/shorts/look/*.wav
 scripts/shorts/look/*.json
+scripts/shorts/look/bl
+!scripts/shorts/look/voix/**/*.wav
+scripts/shorts/look/__pycache__/

@@ -102,7 +102,7 @@ def sphere(r,mat,loc,scale=(1,1,1)):
 def render(name):
     s=bpy.context.scene;s.render.image_settings.file_format='PNG';s.render.filepath=os.path.join(HERE,'out',name+'.png');bpy.ops.render.render(write_still=True)
 def decal(img,size,loc,rot,col,rough=.5,metal=0,name='decal'):
-    m=M(name);t=m.n('ShaderNodeTexImage');t.image=bpy.data.images.load(os.path.join(HERE,img));m.l(t.outputs['Alpha'],m.p.inputs['Alpha']);m.set(Roughness=rough,Metallic=metal);m.p.inputs['Base Color'].default_value=(*hexc(col),1)
+    m=M(name);t=m.n('ShaderNodeTexImage');t.image=bpy.data.images.load(os.path.join(HERE,'tex',img));m.l(t.outputs['Alpha'],m.p.inputs['Alpha']);m.set(Roughness=rough,Metallic=metal);m.p.inputs['Base Color'].default_value=(*hexc(col),1)
     me=bpy.data.meshes.new('d');s=size/2;me.from_pydata([(-s,-s,0),(s,-s,0),(s,s,0),(-s,s,0)],[],[(0,1,2,3)]);uv=me.uv_layers.new();
     for l,c in zip(uv.data,[(0,0),(1,0),(1,1),(0,1)]):l.uv=c
     return obj(me,m.m,loc,rot,smooth=False)
