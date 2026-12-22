@@ -25,6 +25,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   main .clips a { display: inline-block; padding: 7px 0; }
   main .stats td a { display: inline-block; padding: 8px 0; }
   main input[type="range"] { min-height: 44px; }
+  main a.adm-btn { min-height: 40px; }
+  main .hl-foot > a, main .adm-script-day summary { padding: 11px 0; }
+  main .hl-errors td a { display: block; padding: 10px 0; }
+  main .adm-manual-copy textarea { font-size: 16px; }
   .top .logo { padding: 8px 0; }
   .top nav a { padding-top: 10px; padding-bottom: 10px; }
   .top .lang-switch button { min-width: 40px; min-height: 40px; }
@@ -47,6 +51,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   main table.stats { display: block; max-width: 100%; overflow-x: auto; }
   main table.stats th { white-space: nowrap; }
   main table.stats td:first-child, main table.stats th:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg-2); }
+  main .hl-errors td:first-child, main .hl-errors th:first-child { position: sticky; left: 0; z-index: 1; background: var(--panel-solid); }
   main .match-stats { overflow-x: visible; }
   main .bar { width: 110px; }
   main .chip { white-space: nowrap; }
@@ -136,6 +141,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   main .adm-model code { flex: 1 0 100%; white-space: normal; overflow-wrap: anywhere; }
   main .adm-model .muted { flex: 1; font-size: 0.8rem; }
   main .adm-toast { left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: none; }
+
+  /* Scripts of shorts: the text takes the width, without a column for the phase. */
+  main .adm-script { padding: 12px; }
+  main .adm-script-phase { min-width: 0; margin-right: 4px; }
 
   /* Map: leaves room around it to scroll the page. */
   main .map-svg { height: 58vh; }
