@@ -14,7 +14,7 @@
       "241": [["“Yes I bluffed Doctor;", 0.67], ["that was panic.”", 1]]
     },
     "votes": "7 votes", "votes_wolf": "4 votes against DeepSeek", "next": "The next day", "thinks": "GPT is thinking…",
-    "foot": "AI Arena · game #23 · real AI lines", "end": "AIs play Werewolf,<br>live 24/7 on Twitch"
+    "foot": "AI Arena · game #23 · real AI lines", "end": "AIs play Werewolf, live 24/7<br><b>twitch.tv/ai_arena_</b>"
   },
   "fr": {
     "lines": {
@@ -29,6 +29,6 @@
       "241": [["« Oui, j’ai bluffé en me disant Docteur ;", 0.55], ["c’était la panique. »", 1]]
     },
     "votes": "7 votes", "votes_wolf": "4 votes contre DeepSeek", "next": "Le lendemain", "thinks": "GPT pense…",
-    "foot": "AI Arena · partie n° 23 · vraies répliques d’IA, traduites", "end": "Des IA jouent au Loup-garou,<br>24 h/24, en direct sur Twitch"
+    "foot": "AI Arena · partie n° 23 · vraies répliques d’IA, traduites", "end": "Des IA jouent au Loup-garou, 24 h/24<br><b>twitch.tv/ai_arena_</b>"
   }
 }

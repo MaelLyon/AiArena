@@ -33,3 +33,7 @@ Anglais d'abord (`LANG_=en`, par défaut) : les répliques des IA sont alors cel
 4. le workflow avec cette langue, puis `LANG_=<langue> python compose.py …`.
 
 Les gestes rapides sont dessinés à 24 images par seconde avec un flou de mouvement (`FAST` dans `plan.py`), le reste à 12.
+
+## Une nouvelle partie
+
+`STORY=<partie>` choisit la partie, partout (défaut `23`) : `texts/<partie>.json` (textes), `voix/<partie>/`, `stories/<partie>_plan.py` (plans, temps, bruitages) et `stories/<partie>_draw.py` (ce qui bouge). Le reste est commun. Toujours comparer les répliques à la partie avec `check_texts.mjs`.

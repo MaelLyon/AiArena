@@ -25,20 +25,15 @@ def tear(d=.42,g=.33):t=T(d);n=rng.normal(size=len(t));c=(rng.random(len(t))<.01
 def boom(g=.5):t=T(1.3);return np.sin(2*np.pi*(42*t+3*(1-np.exp(-20*t))))*np.exp(-3.4*t)*g
 def cello(f,d,g):
     t=T(d);v=1+.004*np.sin(2*np.pi*5.1*t);ph=2*np.pi*f*np.cumsum(v)/R;x=sum(np.sin(ph*k)/k**1.6 for k in range(1,9));return x*np.minimum(1,t/.7)*np.minimum(1,(d-t)/.9)*g
-s=plan.start
-for n in range(6):put(max(0,n*.17-.25),swish(.45),.75);put(.42+n*.17-.05,tap(.2));put(.74+n*.17,seal())
-q=s['nuit'];put(q+.25,swish(.5));put(q+.8,tap());put(q+plan.SWITCH,swish(.45));put(q+plan.SWITCH+.25,swish(.45));put(q+plan.SWITCH+.7,tap())
-q=s['mensonge'];put(q+plan.FLIP,swish(.4),1.2);put(q+plan.FLIP+.55,tap(.6));put(q+plan.FLIP+.55,boom())
-q=s['vote']
-for m in range(7):put(q+.5+m*plan.STONE,stone())
-put(q+plan.TEAR,tear());put(q+plan.TEAR+.05,boom(.6));put(q+plan.TEAR+.2,swish(.9),.7)
-q=s['aveu'];put(q,swish(.5));put(q+.5,tap())
-for m in range(4):put(q+plan.FALL+.2+m*plan.STONE,stone())
-put(q+plan.TEAR2,tear());put(q+plan.TEAR2+.05,boom(.6));put(q+plan.TEAR2+.2,swish(.9),.7);put(q+plan.TEAR2+.3,cello(110,4.2,.035));put(q+plan.TEAR2+.3,cello(138.6,4.2,.022))
+s=plan.start;long={n:d for n,d,*_ in plan.SHOTS}
+def coin(g=.22):t=T(.9);return sum(np.sin(2*np.pi*f*t)*np.exp(-d*t)*a for f,d,a in((2093,6,.5),(3140,8,.35),(5230,12,.2)))*g
+KIND=dict(coin=coin,long=lambda:swish(.45),tap=tap,seal=seal,stone=stone,tear=tear,boom=boom)
+for shot,t,kind,g in plan.FX:put(s[shot]+t,KIND[kind](),g)
 put(total+.1,boom(.6))
-# a low cello line, one note a scene, that leaves room to the voices
-for n,f,g in(('table',73.4,.03),('nuit',69.3,.04),('mensonge',65.4,.036),('gpt',73.4,.024),('vote',69.3,.04),('aveu',65.4,.028)):
-    d=dict((a,b) for a,b,*_ in plan.SHOTS)[n];put(s[n],cello(f,d+.8,g));put(s[n]+.4,cello(f*1.5,d+.2,g*.35))
+# a low cello line that leaves room to the voices
+for shot,t,f,d,g in plan.CELLO:
+    put(s[shot]+t,cello(f,d or long[shot]+.8,g))
+    if not d:put(s[shot]+.4,cello(f*1.5,long[shot]+.2,g*.35))
 put(total,cello(73.4,plan.END+.4,.05));put(total,cello(110,plan.END+.4,.03))
 mix*=.9
 room=lambda x:x+sum(np.pad(x,(int(d*R),0))[:len(x)]*g for d,g in((.023,.10),(.041,.07),(.067,.05)))
@@ -46,7 +41,7 @@ for nm,_,voices,_ in plan.SHOTS:
     for t,i in voices:
         with wave.open(plan.V(i)) as w:v=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768
         v=np.pad(v,(0,R//5));v=v/np.abs(v).max()*.62
-        if i==198:v=v+sum(np.pad(v,(int(d*R),0))[:len(v)]*g for d,g in((.09,.2),(.18,.1)))
+        if i in plan.THOUGHTS:v=v+sum(np.pad(v,(int(d*R),0))[:len(v)]*g for d,g in((.09,.2),(.18,.1)))
         put(s[nm]+t,room(v))
 mix=mix[:N];mix[-R//2:]*=np.linspace(1,0,R//2);mix/=max(1,np.abs(mix).max()/.9)
 with wave.open(f'{tmp}/a.wav','wb') as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(R);w.writeframes((mix*32767).astype(np.int16).tobytes())

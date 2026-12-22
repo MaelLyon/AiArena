@@ -137,7 +137,7 @@ export function player(s, lang) {
  * for the name in the match of a player DeepSeek plays; "…" for words left out.
  */
 export function checkQuote(quote, source, seats, item) {
-  const flat = (t) => t.replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
+  const flat = (t) => t.replace(/[’‘]/g, "'").replace(/\s*—\s*/g, "—").replace(/\s+/g, " ").trim();
   const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const pattern = flat(quote.replaceAll("*", ""))
     .split("…").map((part) => part.trim()).filter(Boolean)

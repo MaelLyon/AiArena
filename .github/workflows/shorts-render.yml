@@ -6,6 +6,9 @@ name: Short, frames
 on:
   workflow_dispatch:
     inputs:
+      story:
+        description: Match told (stories/, texts/, voix/)
+        default: "23"
       percent:
         description: Size of the frames, in percent of 1080x1920
         default: "75"
@@ -49,6 +52,7 @@ jobs:
           PCT: ${{ inputs.percent }}
           SPP: ${{ inputs.samples }}
           FROM: ${{ inputs.from }}
+          STORY: ${{ inputs.story }}
           LANG_: ${{ inputs.lang }}
         run: python anim.py ${{ matrix.part }} 16
       - uses: actions/upload-artifact@v4
