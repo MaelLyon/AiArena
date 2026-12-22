@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, useResource } from "../api";
 import { HiddenToggle, Lineup } from "../components/Common";
 import { formatClock } from "../arena";
+import { copyText } from "../clipboard";
 import { gameModule, type GameModule } from "../games";
 import { t, useLang } from "../i18n";
 import type { MatchTimeline } from "../types";
@@ -139,11 +140,10 @@ function ShareButton({ id }: { id: string }) {
     const url = `${location.origin}/r/${id}`;
     try {
       if (navigator.share) await navigator.share({ url, title: document.title });
-      else {
-        await navigator.clipboard.writeText(url);
+      else if (await copyText(url)) {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
-      }
+      } else window.prompt(r.share, url);
     } catch {
       // Closed share sheet: nothing to do.
     }

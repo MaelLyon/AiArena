@@ -264,3 +264,4 @@
 .adm-script-lines li.secret { color: var(--muted); font-style: italic; }
 .adm-script-lines li.moment { font-weight: 700; color: var(--text); font-style: normal; }
 .adm-script-phase { display: inline-block; min-width: 56px; font-size: 0.75rem; color: var(--muted); }
+.adm-manual-copy textarea { width: 100%; font: inherit; font-size: 0.85rem; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.3); color: inherit; }
