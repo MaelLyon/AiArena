@@ -34,15 +34,24 @@ public sealed class TwitchClips(
     private Guid _match;
     private int _seen;
     private int _clips;
+    // Highlights of the match on air clipped already (an earlier airing): a rerun does not clip them again.
+    private HashSet<string> _done = [];
     private DateTimeOffset _lastAt = DateTimeOffset.MinValue;
 
     private bool Active => settings.Clips && api.IsConnected && api.Grants(TwitchConnection.ClipsScope);
 
-    public Task OnAirAsync(MatchOnAir match, CancellationToken ct)
+    public async Task OnAirAsync(MatchOnAir match, CancellationToken ct)
     {
         lock (_lock)
-            (_match, _seen, _clips) = (match.MatchId, 0, 0);
-        return Task.CompletedTask;
+            (_match, _seen, _clips, _done) = (match.MatchId, 0, 0, []);
+        if (!Active || contexts is null || store is null)
+            return;
+        await store.EnsureCreatedAsync(ct);
+        await using var db = await contexts.CreateDbContextAsync(ct);
+        var done = await db.Clips.AsNoTracking().Where(c => c.MatchId == match.MatchId).Select(c => c.Title).ToListAsync(ct);
+        lock (_lock)
+            if (_match == match.MatchId)
+                _done = [.. done];
     }
 
     public Task OffAirAsync(MatchOnAir match, string? outcome, CancellationToken ct) => Task.CompletedTask;
@@ -60,6 +69,8 @@ public sealed class TwitchClips(
             for (var i = _seen; i < progress.Aired && i < progress.Items.Count; i++)
                 if (progress.Items[i].Event is { } e && module.Highlight(e, match.Language) is { } highlight && Allowed(highlight))
                     title = highlight.Title;
+            if (title is not null)
+                _done.Add(Stored(title));
             _seen = Math.Max(_seen, progress.Aired);
             if (title is null)
                 return Task.CompletedTask;
@@ -72,7 +83,11 @@ public sealed class TwitchClips(
 
     /// <summary>A few per match, spaced out; the end of the match always, as its last.</summary>
     private bool Allowed(Highlight highlight) =>
-        highlight.Always || (_clips < settings.ClipsPerMatch && time.GetUtcNow() - _lastAt >= settings.ClipGap);
+        !_done.Contains(Stored(highlight.Title))
+        && (highlight.Always || (_clips < settings.ClipsPerMatch && time.GetUtcNow() - _lastAt >= settings.ClipGap));
+
+    /// <summary>A title as the Clips table keeps it.</summary>
+    private static string Stored(string title) => title.Length <= 100 ? title : title[..100];
 
     private async Task ClipLaterAsync(MatchOnAir match, string title, TimeSpan delay, CancellationToken ct)
     {
@@ -104,7 +119,7 @@ public sealed class TwitchClips(
         var created = (await api.SendAsync(HttpMethod.Post, $"/clips?broadcaster_id={broadcaster}", new JsonObject(), ct))["data"]?[0];
         if (created?["id"]?.GetValue<string>() is not { Length: > 0 } id)
             return null;
-        var clip = new ClipInfo(id, Url(id), match.MatchId, match.Number, title.Length <= 100 ? title : title[..100], time.GetUtcNow().UtcDateTime);
+        var clip = new ClipInfo(id, Url(id), match.MatchId, match.Number, Stored(title), time.GetUtcNow().UtcDateTime);
         logger.LogInformation("Clip of match #{Number}: {Title}.", match.Number, title);
         if (contexts is not null && store is not null)
         {

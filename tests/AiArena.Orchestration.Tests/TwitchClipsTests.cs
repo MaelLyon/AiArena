@@ -75,5 +75,15 @@ public class TwitchClipsTests
         for (var i = 0; i < 100 && fake.Calls.Count(c => c == "POST /helix/chat/messages") < 2; i++)
             await Task.Delay(20);
         Assert.Equal(2, fake.Calls.Count(c => c == "POST /helix/chat/messages"));
+
+        // A rerun of the same match: its moments are clipped already.
+        var rerun = match with { IsReplay = true };
+        await clips.OnAirAsync(rerun, default);
+        for (var aired = 1; aired <= items.Count; aired++)
+            await clips.AiredAsync(rerun, new OnAirProgress(items, aired, _ => TimeSpan.Zero), default);
+        clock.Advance(TimeSpan.FromMinutes(10));
+        await Task.Delay(300);
+        Assert.Equal(2, fake.Calls.Count(c => c == "POST /helix/clips"));
+        Assert.Equal(2, (await clips.RecentAsync(10)).Count);
     }
 }
