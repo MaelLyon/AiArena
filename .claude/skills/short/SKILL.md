@@ -44,6 +44,7 @@ Dans `scripts/shorts/look`, avec `<n>` le numéro de la partie. Partir des fichi
    `gh api -X POST repos/MaelLyon/AiArena/actions/workflows/shorts-render.yml/dispatches -f ref=main -f 'inputs[story]=<n>'`. Attendre avec une commande en arrière-plan. Attendre que le run soit `completed` : avant, la branche contient encore les images du short précédent (comparer leur nombre à `len(plan.frames)`). Le workflow ne garde que le dernier rendu : un seul short à la fois.
 8. `git fetch origin +shorts-frames:refs/remotes/origin/shorts-frames`, `git show origin/shorts-frames:frames.mp4 > frames.mp4`, `STORY=<n> python3 compose.py frames.mp4 short-<n>-en.mp4`. Contrôler des images et le son (volume, transcription), sans prétendre l'avoir écouté.
 9. Envoyer la vidéo avec un titre, une description finissant par le lien Twitch, et des mots-clés. Rappeler de la télécharger : elle n'est pas gardée dans le dépôt. Ajouter la partie au `JOURNAL.md`.
+10. YouTube (en place dès que les trois secrets `YT_…` sont dans GitHub) : titre, description et mots-clés dans `publish/<n>.json`, la vidéo `short-<n>.mp4` sur la branche `shorts-video` (un seul commit, les vidéos pas encore publiées), puis le workflow `shorts-publish.yml` : `action` = `check`, `upload` (avec `story` et `privacy`) ou `stats`. **`public` seulement après un « publie » du propriétaire pour cette vidéo-là**, et une seule fois : vérifier le `JOURNAL.md`, y noter le lien. L'accès ne permet ni de modifier ni de supprimer une vidéo.
 
 ## 3. Retoucher
 

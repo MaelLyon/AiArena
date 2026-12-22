@@ -1,0 +1,57 @@
+# Sends a finished short to the YouTube channel, checks the access or reads the figures. Started by hand;
+# "public" only once the owner has said so for that very video. The video comes from the branch "shorts-video",
+# its title and description from scripts/shorts/look/publish/<story>.json.
+name: Short, YouTube
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        options: [check, upload, stats]
+        default: check
+      story:
+        description: Match told (upload)
+        default: ""
+      privacy:
+        description: Who sees it (upload)
+        type: choice
+        options: [private, unlisted, public]
+        default: private
+
+concurrency:
+  group: shorts-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  youtube:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the video
+        if: inputs.action == 'upload'
+        env:
+          STORY: ${{ inputs.story }}
+        run: |
+          [[ "$STORY" =~ ^[0-9]+$ ]]
+          git fetch -q --depth 1 origin shorts-video
+          git show "FETCH_HEAD:short-$STORY.mp4" > "$RUNNER_TEMP/short.mp4"
+      - name: YouTube
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          ACTION: ${{ inputs.action }}
+          STORY: ${{ inputs.story }}
+          PRIVACY: ${{ inputs.privacy }}
+        run: |
+          case "$ACTION" in
+            upload) python3 scripts/shorts/look/tools/youtube.py upload "$RUNNER_TEMP/short.mp4" "scripts/shorts/look/publish/$STORY.json" "$PRIVACY" ;;
+            *) python3 scripts/shorts/look/tools/youtube.py "$ACTION" ;;
+          esac
