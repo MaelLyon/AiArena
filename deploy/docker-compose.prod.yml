@@ -109,8 +109,8 @@ services:
       Twitch__Followers: ${TWITCH_FOLLOWERS:-true}
       Twitch__FollowGoal: ${TWITCH_FOLLOW_GOAL:-0}
       # Live slots: new matches at fixed times each day ("HH:mm", in LIVE_SLOT_TIMEZONE),
-      # announced on the stream, the site and the Twitch schedule. Empty: none. Spends the budget.
-      LiveSlots__Times__0: ${LIVE_SLOT_0:-}
+      # announced on the stream, the site and the Twitch schedule. 21:00 by default. Spends the budget.
+      LiveSlots__Times__0: ${LIVE_SLOT_0:-21:00}
       LiveSlots__Times__1: ${LIVE_SLOT_1:-}
       LiveSlots__TimeZone: ${LIVE_SLOT_TIMEZONE:-Europe/Paris}
       LiveSlots__Matches: ${LIVE_SLOT_MATCHES:-3}
