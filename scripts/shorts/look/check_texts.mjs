@@ -4,6 +4,8 @@ import { checkQuote, readMatch } from "../story.mjs";
 const text = JSON.parse(readFileSync(process.argv[3], "utf8")), match = readMatch(process.argv[2], text.match);
 for (const [item, thought] of Object.entries(text.quotes)) {
   const i = match.items.find((x) => x.index === +item), source = thought ? i.decision.thought : i.event.text;
-  checkQuote(text.en.lines[item].map((l) => l[0]).join(" ").replace(/[“”]/g, ""), source, match.seats, item);
+  // "aliases": how a player is called when two are played by the same AI; the match must have that very player there.
+  const quote = text.en.lines[item].map((l) => l[0]).join(" ").replace(/[“”]/g, "").replace(/\[([^\]]+)\]/g, (all, who) => text.aliases?.[who] ?? all);
+  checkQuote(quote, source, match.seats, item);
   console.log(`${item}: ok`);
 }

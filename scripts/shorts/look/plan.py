@@ -12,6 +12,7 @@ def said(i,at,late=.35,**more):
     for n,(text,to) in enumerate(parts):
         out.append((at+f*dur(i)-(.08 if n==0 else 0),at+to*dur(i)+(late if n==len(parts)-1 else 0),dict(text=text,**more)));f=to
     return out
+END=2.0   # the end card; a story that loops sets it to 0
 exec(open(os.path.join(HERE,'stories',STORY+'_plan.py'),encoding='utf8').read())
 frames=[];start={};tick=0
 for name,s,_,_ in SHOTS:
@@ -19,4 +20,4 @@ for name,s,_,_ in SHOTS:
     for k in range(n):
         if k%2==0 or any(x<=k/FPS<=y for x,y in FAST[name]):frames.append((tick+k,name,k/FPS,k/max(1,n-1)))
     tick+=n
-TICKS=tick;END=2.0
+TICKS=tick

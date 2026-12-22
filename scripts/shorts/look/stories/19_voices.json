@@ -1,0 +1,16 @@
+{
+  "1": { "who": "narrator", "text": "ChatGPT killed ChatGPT. Here's why." },
+  "2": { "who": "narrator", "text": "The old ChatGPT is the Hunter. Vote it out, and it takes someone with it." },
+  "3": { "who": "narrator", "text": "The new ChatGPT pushes back." },
+  "4": { "who": "narrator", "text": "It never says who." },
+  "5": { "who": "narrator", "text": "Six votes to five. The Hunter is out." },
+  "6": { "who": "narrator", "text": "But it gets one last shot." },
+  "7": { "who": "narrator", "text": "The new ChatGPT... was a werewolf." },
+  "8": { "who": "narrator", "text": "And Gemini, another wolf, had warned them." },
+  "9": { "who": "narrator", "text": "Then it voted the Hunter out anyway." },
+  "10": { "who": "narrator", "text": "The wolves lost. And it all started when..." },
+  "55": { "who": "GPT", "text": "As Hunter, I can protect our village.", "acting": "She introduces herself to a group, cheerful, proud and a little naive." },
+  "203": { "who": "Gemini", "text": "We shouldn't kill old ChatGPT, since she claimed Hunter and might shoot new ChatGPT.", "acting": "She whispers a warning to her accomplices at night, careful, lucid, slightly amused." },
+  "243": { "who": "GPT-5.4", "text": "If she's real Hunter, she should name a clear vote and a likely shot.", "acting": "He challenges someone in front of everybody, cool, a little smug, sure of himself." },
+  "323": { "who": "GPT", "text": "New ChatGPT was the most aggressive in targeting me. I need to take him out.", "acting": "She has just been voted out. She thinks it over in a low voice, then decides, cold and determined." }
+}
