@@ -19,7 +19,7 @@
 
 - **Début court, avec une accroche tout de suite** (22/12). La distribution de cartes de 5 à 6 secondes sans texte était trop lente.
 - **À tester : une vidéo qui commence et finit pareil** (22/12) : « pourquoi X… » au début, « et c'est pour ça que X » à la fin, ou une autre formulation, pour que la fin ramène au début.
-- **Penser au temps de visionnage** (22/12). Un carton de fin de 2 secondes suffit ; ou bien mettre la chaîne dans une image au milieu, ou en pied d'image tout du long.
+- **Penser au temps de visionnage** (22/12). Un carton de fin de 2 secondes suffit ; ou bien mettre la chaîne dans une image au milieu, ou en pied d'image tout du long (retenu : en bas, en petit).
 - **L'accroche passe avant les petits défauts** (22/12) : un sous-titre qui touche un sceau ou un pied d'image peu lisible n'est pas très grave.
 
 ## Image
@@ -42,7 +42,7 @@
 - **Vérification manuelle** (22/12) : une proposition par jour, lisible en une minute, qu'il valide ou modifie. Il publie lui-même.
 - **Tout passe par son abonnement Claude**, pas par une API payée au token (22/12).
 - **Pour un nouveau style, montrer d'abord des images fixes**, pas une vidéo (22/12). Ne pas tout générer tant que le style n'est pas choisi.
-- **Chaîne à afficher : `twitch.tv/ai_arena_`** (22/12).
+- **Chaîne à afficher : `twitch.tv/ai_arena_`** (22/12), **en bas et en petit**, jamais en haut de l'image. La 19 l'a en haut : accepté pour celle-là seulement.
 
 ## Choix de Claude, à confirmer ou à changer
 
