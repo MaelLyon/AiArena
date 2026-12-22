@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./admin.css";
 import type { BudgetStatus } from "../types";
 import { ModelChip } from "../components/Common";
@@ -976,6 +976,14 @@ export function Admin() {
     setTab(next);
   };
 
+  // On a phone the tabs scroll sideways: the current one stays in sight.
+  const strip = useRef<HTMLElement>(null);
+  const loaded = !!status;
+  useEffect(() => {
+    const on = strip.current?.querySelector<HTMLElement>("[aria-selected=true]");
+    if (strip.current && on) strip.current.scrollLeft = on.offsetLeft - (strip.current.clientWidth - on.offsetWidth) / 2;
+  }, [tab, loaded]);
+
   // Back from Twitch ("Connect Twitch"): say how it went, on the bets tab.
   useEffect(() => {
     const [, query = ""] = location.hash.split("?");
@@ -1140,7 +1148,7 @@ export function Admin() {
             </div>
           </div>
 
-          <nav className="adm-tabs" role="tablist">
+          <nav className="adm-tabs" role="tablist" ref={strip}>
             {tabs.map((t) => (
               <button
                 key={t.id}

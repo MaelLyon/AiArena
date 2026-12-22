@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 // First: the games' own styles come after the arena's and refine them.
 import "./styles.css";
@@ -11,6 +11,8 @@ import { Admin, AdminSignInEvent, TokenKey } from "./pages/Admin";
 import { ReportPage } from "./pages/AdminReports";
 import { api, useResource } from "./api";
 import { chooseLang, languages, setDefaultLang, t, useLang } from "./i18n";
+// Last: the site's small-screen rules refine every page's styles.
+import "./mobile.css";
 
 // Hash routes: #/ (live), #/replays, #/replay/{id}[?action=n], #/schedule, #/ranking, #/bettors, #/behavior/{key}?model=…, and #/stream
 // (1920x1080 broadcast scene for OBS, options after "?"), #/admin (operator, not linked), #/report/{id} (admin).
@@ -50,6 +52,13 @@ function Site({ page, id, query }: { page: string; id?: string; query: URLSearch
   useEffect(() => setDefaultLang(channel.data?.language), [channel.data?.language]);
   const n = t().nav;
   const admin = useAdminSignedIn();
+  // On a phone the menu is a strip that scrolls sideways: the current page stays in sight.
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const strip = nav.current;
+    const active = strip?.querySelector<HTMLElement>("a.active");
+    if (strip && active) strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+  }, [page, lang, admin]);
   const links: [string, string][] = [
     ["", n.live],
     ["schedule", n.schedule],
@@ -63,7 +72,7 @@ function Site({ page, id, query }: { page: string; id?: string; query: URLSearch
         <a className="logo" href="#/">
           AI <span>Arena</span>
         </a>
-        <nav>
+        <nav ref={nav}>
           {links.map(([path, label]) => (
             <a key={path} href={`#/${path}`} className={page === path || (page === "replay" && path === "replays") || (page === "behavior" && path === "ranking") ? "active" : ""}>
               {label}
@@ -78,14 +87,14 @@ function Site({ page, id, query }: { page: string; id?: string; query: URLSearch
           <a className="stream-link" href="#/stream" title={n.streamTitle}>
             {n.stream}
           </a>
-          <span className="lang-switch">
-            {languages.map((l) => (
-              <button key={l} className={l === lang ? "active" : ""} onClick={() => chooseLang(l)}>
-                {l.toUpperCase()}
-              </button>
-            ))}
-          </span>
         </nav>
+        <span className="lang-switch">
+          {languages.map((l) => (
+            <button key={l} className={l === lang ? "active" : ""} onClick={() => chooseLang(l)}>
+              {l.toUpperCase()}
+            </button>
+          ))}
+        </span>
       </header>
       <main>
         {page === "" && <Live />}

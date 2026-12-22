@@ -333,7 +333,7 @@ img.avatar-role { background: radial-gradient(circle at 50% 40%, #fffaf0 0%, #ef
 .stats tbody tr:hover { background: var(--panel-2); }
 .lineup tr.won td { color: var(--accent); }
 .lineup-player { display: flex; align-items: center; gap: 8px; }
-.lineup-player img { width: 28px; height: 28px; }
+.lineup-player img { flex-shrink: 0; width: 28px; height: 28px; padding: 4px; }
 .lineup-player small { display: block; color: var(--muted); font-size: 0.72rem; }
 
 .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid; border-radius: 999px; padding: 2px 9px; font-size: 0.74rem; background: rgba(255, 255, 255, 0.03); }

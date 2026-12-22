@@ -1,0 +1,156 @@
+/* Phones and small windows. Loaded by the site only (not by the Twitch extension), and scoped to
+   its header and <main>: #/stream and #/short, scenes of fixed size, sit outside both. */
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* Notch and rounded corners (viewport-fit=cover). Zero on other screens. */
+.top {
+  padding-top: calc(12px + env(safe-area-inset-top));
+  padding-left: max(28px, env(safe-area-inset-left));
+  padding-right: max(28px, env(safe-area-inset-right));
+}
+.site-footer { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.top .logo { white-space: nowrap; }
+.top .lang-switch { margin-left: 0; }
+
+/* Touch screens: fields of at least 16px, or Safari zooms in when one is tapped; targets large enough for a finger. */
+@media (pointer: coarse) {
+  main input:not([type="checkbox"]):not([type="range"]), main select, main textarea { font-size: 16px; min-height: 44px; }
+  main button:not(.adm-icon):not(.eval-cell):not(.scenario-btn) { min-height: 40px; }
+  main .adm-tabs button { min-height: 44px; }
+  main .adm-icon { min-width: 44px; min-height: 44px; }
+  main .scenario-btn { min-height: 36px; }
+  main .toggle, main .adm-switch-line { min-height: 44px; }
+  main .toolbar > a, main p > a, main .rp-nav a { display: inline-block; padding: 10px 0; }
+  main .clips a { display: inline-block; padding: 7px 0; }
+  main .stats td a { display: inline-block; padding: 8px 0; }
+  main input[type="range"] { min-height: 44px; }
+  .top .logo { padding: 8px 0; }
+  .top nav a { padding-top: 10px; padding-bottom: 10px; }
+  .top .lang-switch button { min-width: 40px; min-height: 40px; }
+}
+
+@media (max-width: 960px) {
+  /* The menu scrolls sideways instead of widening every page. */
+  .top { gap: 14px; }
+  .top nav {
+    position: relative; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px calc(100% - 22px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14px calc(100% - 22px), transparent);
+  }
+  .top nav::-webkit-scrollbar { display: none; }
+  .top nav a { flex-shrink: 0; white-space: nowrap; }
+  .top nav a:first-child { margin-left: 10px; }
+  .top nav a.stream-link { margin-right: 18px; }
+
+  /* Wide tables scroll on their own, the first column stays. */
+  main table.stats { display: block; max-width: 100%; overflow-x: auto; }
+  main table.stats th { white-space: nowrap; }
+  main table.stats td:first-child, main table.stats th:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg-2); }
+  main .match-stats { overflow-x: visible; }
+  main .bar { width: 110px; }
+  main .chip { white-space: nowrap; }
+}
+
+@media (max-width: 760px) {
+  .top { flex-wrap: wrap; gap: 6px 14px; padding: calc(8px + env(safe-area-inset-top)) 14px 6px; }
+  /* The logo row scrolls away, the menu stays. */
+  .top { top: -52px; }
+  .top .logo { flex: 1; }
+  .top nav { order: 1; flex: 1 0 100%; margin: 0 -14px; }
+  .top nav a { padding-left: 12px; padding-right: 12px; }
+
+  main { padding: 16px 14px calc(32px + env(safe-area-inset-bottom)); }
+  main h1 { font-size: 1.4rem; margin-bottom: 14px; }
+  main .page.empty, main .empty { padding: 36px 12px; }
+  main .toolbar { gap: 8px 12px; margin-bottom: 12px; }
+
+  /* The table: taller than wide, smaller seats, so every player fits the screen. */
+  main .stage { gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  main .live-grid { grid-template-columns: minmax(0, 1fr); }
+  main .table { aspect-ratio: 0.86; min-height: 0; border-radius: 16px; }
+  main .table-center { width: 40%; padding: 0.5em 0.3em; }
+  main .phase-name { font-size: 1.05rem; }
+  main .phase-clock { font-size: 0.72rem; margin-top: 4px; }
+  main .phase-time { margin-top: 4px; }
+  main .seat { width: 72px; }
+  main .avatar { width: 44px; height: 44px; border-width: 2px; }
+  main .seat-name { font-size: 0.78rem; margin-top: 4px; }
+  main .seat-model { font-size: 0.6rem; max-width: 72px; }
+  main .role { font-size: 0.56rem; padding: 1px 6px; margin-top: 2px; white-space: nowrap; }
+  main .avatar-role { left: -10px; border-width: 2px; }
+  main .avatar .mayor, main .avatar .crow-mark, main .avatar .lover { width: 21px; height: 21px; }
+  main .ready { width: 18px; height: 18px; font-size: 0.6rem; }
+  main .bubble { width: 158px; max-height: 104px; font-size: 0.74rem; padding: 6px 8px; }
+  main .bubble.typing { width: auto; }
+  main .seat.speaks-left .bubble { right: calc(50% + 28px); }
+  main .seat.speaks-right .bubble { left: calc(50% + 28px); }
+  main .table.crowded .avatar { width: 36px; height: 36px; }
+  main .table.crowded .seat-model { display: none; }
+  main .feed { height: min(52vh, 460px); padding: 10px 12px; overscroll-behavior: contain; }
+
+  main .side, main .panel { padding: 2px 12px 12px; }
+  main .match-line .outcome { margin-left: 0; }
+  main .result-panel { padding: 14px 12px; }
+  /* Player, model, role and result; the settings stay on wider screens. */
+  main .lineup th:nth-child(3), main .lineup td:nth-child(3), main .lineup th:nth-child(4), main .lineup td:nth-child(4) { display: none; }
+  main .lineup th, main .lineup td { padding: 8px 4px; }
+  main .lineup .chip { white-space: normal; overflow-wrap: anywhere; }
+
+  main .controls { flex-wrap: wrap; gap: 6px 12px; }
+  main .controls input[type="range"] { order: 1; flex: 1 0 100%; }
+  main .controls .time { flex: 1; text-align: right; }
+
+  main .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+  main .filters > select, main .filters > input { width: 100%; min-width: 0; }
+  main .filters > select:only-of-type { grid-column: 1 / -1; }
+  main .cases .thought { min-width: 260px; }
+
+  /* Administration */
+  main .adm { padding: 4px 0 40px; }
+  main .adm-title { gap: 10px; min-width: 0; }
+  main .adm-title h1 { font-size: 1.2rem; }
+  main .adm-top { gap: 10px; margin-bottom: 16px; }
+  main .adm-card { padding: 16px 14px; }
+  main .adm-tile-value small { white-space: nowrap; font-size: 0.75rem; }
+  main .adm-tabs { scrollbar-width: none; overscroll-behavior-x: contain; position: relative; }
+  main .adm-tabs::-webkit-scrollbar { display: none; }
+  main .adm-row { padding: 12px; gap: 10px; }
+  main .adm-num { min-width: 34px; align-self: flex-start; }
+  main .adm-row-main { flex: 1 1 0; }
+  /* Actions go under the row, full width: beside it, they covered the text. */
+  main .adm-row > .adm-btn, main .adm-row > .adm-inline { flex: 1 0 100%; }
+  main .adm-row > .adm-inline { justify-content: space-between; }
+  main .adm-row .adm-field { width: 100%; }
+  main .adm-actions { flex-wrap: wrap; }
+  main .adm-fields + .adm-actions { margin: 14px 0; }
+  main .adm-model { flex-wrap: wrap; gap: 4px 12px; }
+  main .adm-model code { flex: 1 0 100%; white-space: normal; overflow-wrap: anywhere; }
+  main .adm-model .muted { flex: 1; font-size: 0.8rem; }
+  main .adm-toast { left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: none; }
+
+  /* Map: leaves room around it to scroll the page. */
+  main .map-svg { height: 58vh; }
+  main .map-shapes { margin-left: 0; }
+
+  /* Reports */
+  main .rp-head h1 { font-size: 1.5rem; }
+  main .rp-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  main .rp-stat { padding: 12px; }
+  main .rp-stat-value { font-size: 1.25rem; }
+  main .rp-models { overflow-x: auto; }
+  main .rp-models-head, main .rp-model { min-width: 640px; }
+  main .rp-dumbbell { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 8px 0; }
+  main .rp-dumbbell-track { grid-column: 1 / -1; order: 1; }
+  main .rp-highlights li { padding: 10px; }
+}
+
+/* A phone held sideways: the header scrolls away, the table fits the height. */
+@media (max-height: 500px) and (max-width: 960px) {
+  .top { position: static; }
+  main {
+    padding: 14px max(20px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  }
+  main .table { aspect-ratio: auto; height: 350px; min-height: 0; }
+  main .feed { height: 80vh; }
+}

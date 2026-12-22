@@ -146,21 +146,21 @@ function Seat({ seat, showHidden, showBubble, showThought, style, side, lean }: 
 }
 
 function Feed({ view }: { view: GameView }) {
-  const end = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const last = view.feed.length;
-  // Braces matter: recent browsers return a promise from scrollIntoView, and React would
-  // take any returned value for a cleanup function.
+  // Scrolls the feed only: scrollIntoView would also move the page, away from the table on a phone.
+  // Braces matter: recent browsers return a promise from scrollTo, and React would take any
+  // returned value for a cleanup function.
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+    box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" });
   }, [last]);
   const who = useMemo(() => feedPlayer(view), [view]);
 
   return (
-    <div className="feed">
+    <div className="feed" ref={box}>
       {view.feed.map((entry) => (
         <FeedLine key={entry.key + entry.kind} entry={entry} who={who} />
       ))}
-      <div ref={end} />
     </div>
   );
 }
