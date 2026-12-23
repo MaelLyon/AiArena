@@ -13,5 +13,5 @@ s=Shot('loup','one',tail=.2);s.card('W','wolf','gemini',down=True,enter='down',c
 s=Shot('docteur','one','cold',tail=.5);s.card('D','doctor','gemini',down=True,stones=5,col=W['D']);v=s.say(6);s.flip('D',v('doctor',-.45));s.tear('D',v.end+.1)
 s=Shot('chasseur','duo','night',tail=.25);s.card('H','hunter','gemini',down=True,col=W['H']);s.medal('H');s.card('W','wolf',None,x=-.35,y=8.4,size=.74);v=s.say(7);s.move('W',v('kills',-.3),y=1.9,d=.35,hop=.5);s.flip('H',v('hunter',-.35));s.fear('H',v('kills'),v('hunter'));s.move('W',v('shoots',-.5),y=10.5);s.tear('H',v('dying'))
 s=Shot('dernier','one','thought',tail=.15);s.card('H','hunter','gemini',torn=True,col=W['H']);s.say(494,thought=True)
-s=Shot('tir','one',tail=.6);s.card('K','villager','gemini',down=True,col=W['K']);v=s.say(8,gap=0);s.now=v.end;s.flip('K',.02);s.arrow('K',.95);s.light(1.1,'cold')
+s=Shot('tir','one',tail=1.1);s.card('K','villager','gemini',down=True,col=W['K']);v=s.say(8,gap=0);s.now=v.end;s.flip('K',.02);s.arrow('K',.95);s.light(1.1,'cold')
 s=Shot('fin','six','red',tail=.8);table(s,gone='SDHK',up='W');s.medals.clear();v=s.say(9)
