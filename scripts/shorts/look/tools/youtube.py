@@ -14,7 +14,7 @@ def token():
     keys=('YT_CLIENT_ID','YT_CLIENT_SECRET','YT_REFRESH_TOKEN');missing=[k for k in keys if not os.environ.get(k,'').strip()]
     if missing:sys.exit('Missing secrets: '+', '.join(missing))
     i,s,r=(os.environ[k].strip() for k in keys)
-    return json.loads(call('https://oauth2.googleapis.com/token',urllib.parse.urlencode(dict(client_id=i,client_secret=s,refresh_token=r,grant_type='refresh_token')).encode())[1])['access_token']
+    t=json.loads(call('https://oauth2.googleapis.com/token',urllib.parse.urlencode(dict(client_id=i,client_secret=s,refresh_token=r,grant_type='refresh_token')).encode())[1]);print('Access:',' '.join(sorted(x.split('/')[-1] for x in t.get('scope','').split())));return t['access_token']
 PLAYLIST='AIs play Werewolf 🐺'
 ABOUT='''ChatGPT, Claude, Gemini, DeepSeek and Mistral sit around a table. Some of them are werewolves. All of them talk, and not all of them tell the truth.
 
