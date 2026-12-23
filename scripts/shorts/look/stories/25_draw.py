@@ -28,7 +28,7 @@ def voyante():
     c=group(card('seer',.014));n=name('openai');g=group(card('back',.014));ng=name('gemini');small(g,ng,s=.8)
     glow=light('POINT',(0,3,1.6),(0,0,0),0,'#7fa8ff',.5)
     def draw(i,t,k):
-        lit(i,-2.35,4.5,330,'#ff9f62',.55);look(mix((.1,-8.5,10.7),(.05,-7.9,10.0),k),(0,-1.45,0),45)
+        lit(i,-2.35,4.5,330,'#ff9f62',.55);look(mix((.1,-8.5,10.7),(.05,-7.9,10.0),k),(0,-1.7,0),44)
         u=out(t/.45);at(c,.05,-1.45-7*(1-u),.05,.02);at(n,.05,-1.5-7*(1-u),0)
         # the vision: a blue light, and in it Gemini's card
         v=ease((t-plan.SEE)/.5);x=.55;at(g,x,3.55,.05+1.6*(1-v) if v>0 else -9,-.05,0,.5*(1-v));at(ng,x,3.5,0 if v>.95 else -9);glow.location=(x,3.2,2.3);glow.data.energy=430*v*flicker(i*.4)
