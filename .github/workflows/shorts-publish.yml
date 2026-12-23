@@ -5,14 +5,16 @@ name: Short, YouTube
 
 on:
   schedule:
-    # after the daily release (18:00 in Paris): our first comment under it
+    # after each possible release (18:00, midnight and 14:00 in Paris): our like and first comment under it
     - cron: "23 17 * * *"
+    - cron: "23 23 * * *"
+    - cron: "23 13 * * *"
   workflow_dispatch:
     inputs:
       action:
         description: What to do
         type: choice
-        options: [check, upload, stats, playlist, now, comment]
+        options: [check, upload, stats, playlist, now, plan, comment]
         default: check
       story:
         description: Match told (upload)
@@ -26,7 +28,7 @@ on:
         description: When it becomes public, e.g. 2026-12-24T17:00:00Z (upload); empty, no planning
         default: ""
       video:
-        description: Video id (now)
+        description: Video id (now, plan)
         default: ""
 
 concurrency:
@@ -64,6 +66,7 @@ jobs:
         run: |
           case "$ACTION" in
             upload) python3 scripts/shorts/look/tools/youtube.py upload "$RUNNER_TEMP/short.mp4" "scripts/shorts/look/publish/$STORY.json" "$PRIVACY" "$WHEN" ;;
+            plan) python3 scripts/shorts/look/tools/youtube.py plan "$VIDEO" "$WHEN" ;;
             now) python3 scripts/shorts/look/tools/youtube.py now "$VIDEO" ;;
             *) python3 scripts/shorts/look/tools/youtube.py "$ACTION" ;;
           esac
