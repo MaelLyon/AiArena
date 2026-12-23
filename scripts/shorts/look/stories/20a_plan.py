@@ -6,7 +6,7 @@ for n,(f,w) in enumerate((('wolf','deepseek'),('fox','anthropic'),('witch','open
 v=s.say(3);s.move('p3',v('protects',-.2),x=-.2,y=.55,d=.6,hop=.5);s.flip('p6',v('werewolf',-.4));s.light(v('werewolf'),'red')
 s=Shot('matin','twelve',tail=.3)
 for n,w in enumerate(('deepseek','anthropic','openai','gemini','mistral','mistral','anthropic','openai','gemini','mistral','openai','deepseek')):s.card(f'p{n}','back',w,tag='seal',torn=n==1)
-v=s.say(4);s.focus('p3',v('suspect',-.3),1.25,pull=.8)
+v=s.say(4);s.focus('p3',v('suspect',-.3),1.12,pull=.3)
 s=Shot('question','duo',tail=.9);s.card('a','idiot','deepseek',down=True,enter='down');s.card('d','doctor','gemini',tag='seal',down=True);s.medal('a');s.say(128,'a')
 s=Shot('rien','one','cold',tail=.7,lead=.9);s.card('d','doctor','gemini',down=True);s.say(5)
 s=Shot('ultimatum','oud',tail=.5);s.card('a','wolf','deepseek_2',down=True,enter='down');s.card('d','doctor','gemini',tag='seal',down=True);s.say(134,'a')

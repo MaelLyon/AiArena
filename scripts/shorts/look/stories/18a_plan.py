@@ -8,7 +8,7 @@ s=Shot('repere','one','night',tail=.15);s.card('a','wolf',None);s.say(26,'a',lab
 s=Shot('noms','one','night',tail=.25);s.card('a','wolf',None,turn=.05);s.say(27,'a',label='chat')
 s=Shot('bourde','tri','night',tail=.45);s.card('a','wolf',None);s.card('g','wolf','gemini',down=True);s.card('m','wolf','mistral',down=True);v=s.say(2);s.focus('g',v('names'),1.05,pull=.4)
 s=Shot('espionne','one','cold',tail=.3);s.card('l','girl','deepseek',down=True,enter='down');v=s.say(3);s.flip('l',v('little',-.35))
-s=Shot('nuit','one','night',tail=.35);s.card('l','girl','deepseek');s.card('w','wolf',None,x=.1,y=8.2,size=1,turn=.05);v=s.say(4);s.move('w',v('attack',-.2),y=2.9,d=.35,hop=.5);s.fear('l',v('attack'),v('witch',.2),1.6);s.pour('l',v('witch',-.2),'life',1.3);s.move('w',v('saves'),y=10.5,d=.6);s.light(v('morning',-.2),'warm')
+s=Shot('nuit','duo','night',tail=.35);s.card('l','girl','deepseek');s.card('w','wolf',None,x=-.35,y=8.2,size=.74,turn=.05);v=s.say(4);s.move('w',v('attack',-.2),y=1.9,d=.35,hop=.5);s.fear('l',v('attack'),v('witch',.2),1.6);s.pour('l',v('witch',-.2),'life',1.3);s.move('w',v('saves'),y=10.5,d=.6);s.light(v('morning',-.2),'warm')
 s=Shot('dit','duo','warm',tail=.3);s.card('l','girl','deepseek');s.card('g','wolf','gemini',tag='seal',down=True);v=s.say(167,'l');s.fear('g',v('gemini'))
 s=Shot('non','duo',tail=.12);s.card('a','back','mistral_2',enter='down');s.card('l','girl','deepseek',tag='seal');s.say(143,'a');s.fear('l',.9)
 s=Shot('non2','oud',tail=.15);s.card('a','back','mistral_3',enter='down');s.card('l','girl','deepseek',tag='seal');s.say(149,'a')
