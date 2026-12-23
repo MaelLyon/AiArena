@@ -47,6 +47,7 @@
 - **Claude envoie les vidéos sur la chaîne YouTube « AiArena »** (22/12), à la demande du propriétaire, avec `shorts-publish.yml`. En public seulement après son « publie » pour cette vidéo-là.
 - **Garder le lien `https://twitch.tv/ai_arena_` dans les descriptions** (23/12), même si YouTube ne le rend pas cliquable sous un short : le lien cliquable est celui du profil de la chaîne.
 - **Chaque short va dans la playlist Werewolf** (23/12). `shorts-publish.yml` l'y ajoute à l'envoi : https://www.youtube.com/playlist?list=PLL4OBVUQqyaU
+- **Claude gère la chaîne YouTube** (23/12) : vidéos, titres, playlist, premier commentaire, « j'aime » de la chaîne sous chaque short (`action=comment`, tout seul vers 18 h 25). Restent à la main, YouTube ne l'ouvrant à aucun outil : épingler et aimer le commentaire, photo, @ et liens du profil.
 - **Tout passe par son abonnement Claude**, pas par une API payée au token (22/12).
 - **Pour un nouveau style, montrer d'abord des images fixes**, pas une vidéo (22/12). Ne pas tout générer tant que le style n'est pas choisi.
 - **Chaîne à afficher : `twitch.tv/ai_arena_`** (22/12), **en bas et en petit**, jamais en haut de l'image. La 19 l'a en haut : accepté pour celle-là seulement.

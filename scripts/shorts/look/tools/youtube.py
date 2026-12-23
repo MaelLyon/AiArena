@@ -4,7 +4,7 @@ youtube.py upload <video> <texts.json> <privacy> [time]  sends a short: private,
                                                   with a time (2026-12-24T17:00:00Z), private until then, public after
 youtube.py playlist                               the Werewolf playlist: made if missing, with every public or planned short
 youtube.py now <video id>                         a planned or private video becomes public at once
-youtube.py comment                                the first comment under each public short that has none of ours
+youtube.py comment                                our like on each public short, and the first comment under those that have none of ours
                                                   ("comment" in publish/<match>.json); pinning it stays by hand
 youtube.py stats                                  views and share watched of the latest videos"""
 import glob,json,os,sys,time,urllib.error,urllib.parse,urllib.request,datetime
@@ -52,6 +52,7 @@ def main(what,*a):
         for v in known:
             title=v['snippet']['title']
             if v['status']['privacyStatus']!='public' or title not in words:continue
+            if get(API+'videos/getRating',id=v['id'])['items'][0]['rating']!='like':call(API+'videos/rate?id='+v['id']+'&rating=like',b'',A,'POST');print('Liked:',title)
             ours=[c for c in get(API+'commentThreads',part='snippet',videoId=v['id'],maxResults=100).get('items',[]) if c['snippet']['topLevelComment']['snippet'].get('authorChannelId',{}).get('value')==mine[0]['id']]
             if ours:print('Already ours:',title);continue
             send('commentThreads','snippet',dict(snippet=dict(videoId=v['id'],topLevelComment=dict(snippet=dict(textOriginal=words[title])))));print('Commented:',title)
