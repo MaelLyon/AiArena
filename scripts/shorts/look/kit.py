@@ -32,7 +32,7 @@ class Said:
         w,_,n=w.partition('#');q=flat(w);hits=[j for j in range(len(s.text)) if s.text[j:j+len(q)]==q]
         assert hits,(s.i,w,s.text);return s.t+s.f[hits[int(n or 1)-1]]*s.d+late
 VIEWS=dict(one=[(0,.05,1)],two=[(-1.17,.6,.74),(1.17,.6,.74)],duo=[(.35,-1.2,.92),(-.95,2.75,.74)],oud=[(-.35,-1.2,.92),(1.0,2.75,.74)],
- tri=[(0,2.55,.62),(-1.12,-1.0,.62),(1.12,-1.0,.62)],irt=[(-1.12,2.5,.62),(1.12,2.5,.62),(0,-1.0,.62)],row=[(-1.4,.6,.5),(0,.6,.5),(1.4,.6,.5)],
+ tri=[(0,2.7,.76),(-1.12,-1.15,.62),(1.12,-1.15,.62)],irt=[(-1.15,2.75,.66),(1.15,2.75,.66),(0,-1.05,.76)],row=[(-1.42,.55,.58),(0,.55,.58),(1.42,.55,.58)],
  four=[(-1.12,2.5,.62),(1.12,2.5,.62),(-1.12,-1.0,.62),(1.12,-1.0,.62)],six=[(x,y,.56) for y in(2.45,-1.0) for x in(-1.55,0,1.55)],
  eight=[(x,y,.52) for y in(3.35,.75,-1.85) for x in(-1.5,0,1.5)][:8],twelve=[(x,y,.38) for y in(3.05,.85,-1.35) for x in(-1.68,-.56,.56,1.68)],note=[(0,.2,1)])
 class Shot:
@@ -73,7 +73,7 @@ class Shot:
     def heart(s,id,t):s.cards[id]['hearts'].append(t);s.quick(t,t+.35);s.noise(t+.25,'seal',1.2)
     def fear(s,id,a,b=99,k=1):s.cards[id]['fear'].append((a,b,k))
     def light(s,t,mood):s.moods.append((t,mood))
-    def focus(s,id,t,zoom=1.2,d=.8,pull=.6):s.foc.append((t,d,id,zoom,pull))
+    def focus(s,id,t,zoom=1.12,d=.8,pull=.45):s.foc.append((t,d,id,zoom,pull))
     def pour(s,id,t,kind='poison',d=1.3):
         """The Witch's bottle, over a card."""
         s.pours.append((t,d,id,kind));s.quick(t,t+d+.1);s.noise(t,'long',.7);s.noise(t+.62,'drop',1);s.noise(t+.85,'drop',1)

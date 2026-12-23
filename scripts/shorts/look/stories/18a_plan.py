@@ -1,7 +1,9 @@
 # Game 18, "wiretap": the Little Girl quotes the wolves' chat word for word, and is voted out for it.
 s=Shot('ecoute','row','night',lead=.05,tail=.3)
 for n in range(3):s.card(f'w{n}','wolf',None)
-v=s.say(1);s.fear('w1',v('someone'),k=.5);s.light(v('someone'),'dark')
+v=s.say(1)
+for n in range(3):s.cards[f'w{n}']['talk'].append((.1+n*.55,.62+n*.55));s.noise(.12+n*.55,'tap',.7)
+s.fear('w1',v('someone'),k=.5);s.light(v('someone'),'dark')
 s=Shot('repere','one','night',tail=.15);s.card('a','wolf',None);s.say(26,'a',label='chat')
 s=Shot('noms','one','night',tail=.25);s.card('a','wolf',None,turn=.05);s.say(27,'a',label='chat')
 s=Shot('bourde','tri','night',tail=.45);s.card('a','wolf',None);s.card('g','wolf','gemini',down=True);s.card('m','wolf','mistral',down=True);v=s.say(2);s.focus('g',v('names'),1.05,pull=.4)
