@@ -9,6 +9,7 @@
 - **Donner le contexte** (22/12). Quelqu'un qui n'a pas vu la partie doit savoir qui joue, ce qui s'est passé avant, et quand. Un premier essai allait trop vite.
 - **Expliquer pourquoi un personnage sait ou fait quelque chose** (22/12). « Mistral figures it out » ne suffisait pas : on ne savait pas comment. Dire l'indice en quelques mots et le montrer. S'il n'y a pas de raison dans la partie, ne pas en laisser supposer une.
 - **Dire qui peut savoir quoi, même dans un short sans conteur** (22/12). Dans « La gaffe », il n'a pas compris pourquoi seuls les loups savaient : il manquait que la cible avait été sauvée en secret. Relire chaque réplique en se demandant ce que le spectateur ignore des règles.
+- **Dire le pouvoir d'un rôle en clair** (23/12), pas par image ni par jargon : « Mistral can smell wolves » (le Renard) ne se comprenait pas. Dire ce que le joueur sait grâce à lui.
 - **De vraies phrases** (22/12), pas d'étiquettes : « DeepSeek, alive. » manquait de contexte.
 - **Mais pas de longues explications** (22/12). Le premier style avait trop de texte : le contexte passe par une phrase du conteur et par l'image.
 - **Aller jusqu'au bout** (22/12). Montrer la conséquence : si le menteur est éliminé ensuite, on le voit.
