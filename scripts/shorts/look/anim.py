@@ -6,6 +6,7 @@ PART,PARTS=int(sys.argv[1]),int(sys.argv[2]);EVERY=int(sys.argv[3]) if len(sys.a
 FROM=[f[1] for f in plan.frames].index(os.environ['FROM']) if os.environ.get('FROM') else 0
 todo=[i for i in range(FROM,len(plan.frames),EVERY)]
 todo=todo[PART::PARTS]   # each machine takes its share of the slow shots
+if os.environ.get("ONLY"):todo=[int(x) for x in os.environ["ONLY"].split(",")][PART::PARTS]   # a few frames, to look at them closely
 reset((0,-6,9),(0,0,0),50,f=2.8,focus=(0,-.6,.1),exposure=.25);world(hexc('#1c2838'),.12)
 S=bpy.context.scene;S.render.use_persistent_data=True
 t=wood('t','#120a07','#3a2115','#6a4329',grain=(.6,8,8),rough=.38,bump=.45,scale=1.4)

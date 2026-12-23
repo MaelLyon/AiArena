@@ -59,7 +59,7 @@ class Shot:
         s.cards[id]['moves'].append(dict(t=t,d=d,kind='move',x=x,y=y,dx=dx,dy=dy,turn=turn,hop=hop));s.quick(t,t+d+.05)
         if not quiet:s.noise(t,'long',.8)
     def flip(s,id,t,loud=True):
-        s.cards[id]['flips'].append(t);s.quick(t-.05,t+.62);s.noise(t,'long',1.1);s.noise(t+.5,'tap',1.4)
+        s.cards[id]['flips'].append(t);s.quick(t-.35,t+.62);s.noise(t,'long',1.1);s.noise(t+.5,'tap',1.4)
         if loud:s.noise(t+.5,'boom',1.2)
     def tear(s,id,t):
         s.cards[id]['tear']=t;s.quick(t-.05,t+.55);s.noise(t,'tear',1.1);s.noise(t+.05,'boom',1.2);s.hits.append((t,.09))

@@ -23,6 +23,7 @@ def stones(n):return [(sphere(.25,st.m,(0,0,0),(1.1+random.random()*.25,.95,.52)
 def drop(t):
     f=min(1,max(0,t/.2));u=t/.2;return 4*(1-f**2)+(.16*abs(math.sin((u-1)*2.6))*math.exp(-(u-1)*1.5) if u>1 else 0)
 PILE=[(-.55,1.0),(.5,.85),(-.05,.2),(-.6,-.35),(.55,-.4),(.0,-1.0),(.02,1.15),(-.75,.35),(.72,.2),(-.4,-1.2),(.45,-1.15),(.05,-.35)];AWAY=[(-1.0,1.7),(1.0,1.5),(-1.15,.3),(-1.1,-.7),(1.05,-.6),(.1,-1.9),(.2,1.9),(-1.3,.9),(1.25,.5),(-.7,-1.8),(.8,-1.7),(1.3,-1.1)]
+SIDE=[(s*1.5,1.45-.58*k) for k in range(6) for s in(-1,1)]
 # where the candle stands, and the camera: from, to, looking at (from, to), lens
 CAM=dict(one=((-1.95,3.5),(.2,-7.0,8.9),(.05,-6.3,8.0),(.05,-1.15,0),(.05,-1.15,0),53),two=((0,4.8),(0,-7.5,10.1),(0,-7.0,9.5),(0,.05,0),(0,.05,0),48),
  duo=((1.5,4.0),(.35,-8.0,8.9),(.25,-7.4,8.2),(.1,-1.68,0),(.12,-1.68,0),46),oud=((-1.5,4.0),(-.35,-8.0,8.9),(-.25,-7.4,8.2),(-.1,-1.68,0),(-.12,-1.68,0),46),
@@ -97,8 +98,12 @@ def make(s):
                     at(w,x+sx_*S_,y+sy_*S_,(.06+z+(.03 if not n else 0)) if not torn else -9)
                     if o['dead']:at(o['dead'],x+sx_*S_,y+sy_*S_,(.06+(.03 if not n else 0)) if torn else -9,.4*r)
                 for (g,qz),tt,j in zip(o['stones'],c['stones'],range(99)):
-                    u=t-tt;px,py=PILE[j%12];ax,ay=AWAY[j%12];px,py=mix((px,py),(ax,ay),r);lift=.07*(j//12)
-                    at(g,x+px*S_*1.05,y+py*S_*1.15,.18+lift+o['up']+drop(u)+.5*math.sin(math.pi*r),qz);g.hide_render=u<=0
+                    u=t-tt;px,py=PILE[j%12];ax,ay=AWAY[j%12];lift=.07*(j//12)
+                    # before the card turns, the stones on it roll to its sides, and stay there
+                    turns=[tf for tf in c['flips'] if tf>tt]
+                    if turns:e=ease((t-turns[0]+.3)/.3);px,py=mix((px,py),SIDE[j%12],e);ax,ay=mix((ax,ay),SIDE[j%12],e)
+                    px,py=mix((px,py),(ax,ay),r)
+                    at(g,x+px*S_*1.05,y+py*S_*1.15,.18+lift+(0 if turns and t>turns[0]-.3 else o['up'])+drop(u)+.5*math.sin(math.pi*r),qz);g.hide_render=u<=0
                 for g,tt in zip(o['hearts'],c['hearts']):
                     v=ease((t-tt)/.26);at(g,x-.8*S_,y+1.35*S_,(.09+z+o['up']+3*(1-v)) if v>0 else -9,.15)
             if md:
