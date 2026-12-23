@@ -18,7 +18,7 @@ En cours (23/12, 19 h) : la session « Shorts YouTube » fabrique une série de 
 Demandée d'un coup (« un maximum de vidéos ») ; il fera ses retours sur les numéros. Rien n'est publié.
 
 1. **24a** : le plus long quiproquo : la Voyante répond, ils redemandent. Concept : quiproquo.
-2. **18c** : un Mistral invente une déclaration, trois IA y croient. Concept : la gaffe.
+2. **Abandonnée** (18c, la rumeur de la Voyante) : clarté 5/10 après trois lectures, et la chute « completely wrong reason » était fausse : le Chasseur tirait aussi sur l'avis de la Petite Fille.
 3. **16c** : DeepSeek, loup, et Gemini, villageoise, amoureux. Concept : histoire d’amour.
 4. **21a** : ChatGPT croit avoir sauvé Claude ; c'est lui que le loup avait attaqué. Concept : la vérité à la fin.
 5. **18a** : la Petite Fille cite le chat des loups, personne ne la croit. Concept : sur écoute.

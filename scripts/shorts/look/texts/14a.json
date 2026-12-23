@@ -1,7 +1,7 @@
 {
  "match": 14,
  "quotes": {
-  "474": false
+  "438": false
  },
  "aliases": {},
  "en": {
@@ -18,14 +18,15 @@
     "Innocent."
    ],
    "4": [
-    "That player had voted against another one.",
-    "So now they all follow. Even the werewolf:"
+    "Before the last vote,",
+    "the werewolf gives them some advice:"
    ],
-   "474": [
-    "“I think we have to trust it”"
+   "438": [
+    "“We must be very careful",
+    "with our final vote now.”"
    ],
    "5": [
-    "Second vote…",
+    "Last vote…",
     "Innocent."
    ],
    "6": [
@@ -45,7 +46,7 @@
    ]
   },
   "voices": {
-   "474": [
+   "438": [
     "Gemini 2",
     "Soft, helpful, hiding his satisfaction."
    ]

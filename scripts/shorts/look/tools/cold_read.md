@@ -24,3 +24,5 @@ Demandée par le propriétaire (23/12/2026), avant **chaque** short, avant d'enr
 - Après la réplique drôle, une réaction très courte du conteur (« It's a werewolf, too! », « Oops. Two names. »).
 - Dire à voix haute qui est éliminé : l'image seule ne suffit pas.
 - Garder la vérité pour la fin quand c'est elle qui surprend.
+- Un passage que chaque lecteur trouve flou malgré les corrections : le couper et prendre une autre réplique qui se comprend seule, plutôt que de le réécrire encore.
+- Une chute qui explique le geste d'un joueur (« wrong reason ») : vérifier ses pensées dans la partie, pas seulement ses paroles.
