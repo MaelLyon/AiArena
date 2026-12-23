@@ -1,0 +1,56 @@
+# Sends a finished short to TikTok through Buffer, checks the access or reads the figures. Started by hand.
+# "plan" makes it public: only once the owner has said so for that very video, on TikTok (a "yes" for YouTube does
+# not count). The video comes from the branch "shorts-video", its texts from scripts/shorts/look/publish/<story>.json.
+# How it works and what the owner sets up: scripts/shorts/look/TIKTOK.md.
+name: Short, TikTok
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        options: [check, draft, plan, stats]
+        default: check
+      story:
+        description: Short to send, e.g. 25 or 24a (draft, plan)
+        default: ""
+      when:
+        description: When it becomes public, e.g. 2026-12-28T17:00:00Z (plan)
+        default: ""
+
+concurrency:
+  group: shorts-tiktok
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tiktok:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the video
+        if: inputs.action == 'draft' || inputs.action == 'plan'
+        env:
+          STORY: ${{ inputs.story }}
+        run: |
+          [[ "$STORY" =~ ^[0-9]+[a-z]?$ ]]
+          git fetch -q --depth 1 origin shorts-video
+          git show "FETCH_HEAD:short-$STORY.mp4" > "$RUNNER_TEMP/short.mp4"
+      - name: TikTok
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          ACTION: ${{ inputs.action }}
+          STORY: ${{ inputs.story }}
+          WHEN: ${{ inputs.when }}
+        run: |
+          texts="scripts/shorts/look/publish/$STORY.json"
+          case "$ACTION" in
+            draft) python3 scripts/shorts/look/tools/tiktok.py draft "$RUNNER_TEMP/short.mp4" "$texts" ;;
+            plan) python3 scripts/shorts/look/tools/tiktok.py plan "$RUNNER_TEMP/short.mp4" "$texts" "$WHEN" ;;
+            *) python3 scripts/shorts/look/tools/tiktok.py "$ACTION" ;;
+          esac
