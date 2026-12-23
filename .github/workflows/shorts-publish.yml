@@ -9,7 +9,7 @@ on:
       action:
         description: What to do
         type: choice
-        options: [check, upload, stats]
+        options: [check, upload, stats, playlist, now]
         default: check
       story:
         description: Match told (upload)
@@ -21,6 +21,9 @@ on:
         default: private
       when:
         description: When it becomes public, e.g. 2026-12-24T17:00:00Z (upload); empty, no planning
+        default: ""
+      video:
+        description: Video id (now)
         default: ""
 
 concurrency:
@@ -54,8 +57,10 @@ jobs:
           STORY: ${{ inputs.story }}
           PRIVACY: ${{ inputs.privacy }}
           WHEN: ${{ inputs.when }}
+          VIDEO: ${{ inputs.video }}
         run: |
           case "$ACTION" in
             upload) python3 scripts/shorts/look/tools/youtube.py upload "$RUNNER_TEMP/short.mp4" "scripts/shorts/look/publish/$STORY.json" "$PRIVACY" "$WHEN" ;;
+            now) python3 scripts/shorts/look/tools/youtube.py now "$VIDEO" ;;
             *) python3 scripts/shorts/look/tools/youtube.py "$ACTION" ;;
           esac

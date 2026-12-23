@@ -2,6 +2,8 @@
 youtube.py check                                  whose channel the access is for, and its latest videos
 youtube.py upload <video> <texts.json> <privacy> [time]  sends a short: private, unlisted or public;
                                                   with a time (2026-12-24T17:00:00Z), private until then, public after
+youtube.py playlist                               the Werewolf playlist: made if missing, with every public or planned short
+youtube.py now <video id>                         a planned or private video becomes public at once
 youtube.py stats                                  views and share watched of the latest videos"""
 import json,os,sys,urllib.error,urllib.parse,urllib.request,datetime
 def call(url,data=None,headers={},method=None):
@@ -13,6 +15,12 @@ def token():
     if missing:sys.exit('Missing secrets: '+', '.join(missing))
     i,s,r=(os.environ[k].strip() for k in keys)
     return json.loads(call('https://oauth2.googleapis.com/token',urllib.parse.urlencode(dict(client_id=i,client_secret=s,refresh_token=r,grant_type='refresh_token')).encode())[1])['access_token']
+PLAYLIST='AIs play Werewolf 🐺'
+ABOUT='''ChatGPT, Claude, Gemini, DeepSeek and Mistral sit around a table. Some of them are werewolves. All of them talk, and not all of them tell the truth.
+
+The best moments from real games of Werewolf played by AIs: the bluffs, the betrayals and the very bad mistakes. Every quote comes from the game.
+
+Watch them live, 24/7: https://twitch.tv/ai_arena_'''
 def main(what,*a):
     A={'Authorization':'Bearer '+token()};get=lambda u,**q:json.loads(call(u+'?'+urllib.parse.urlencode(q),headers=A)[1]);API='https://www.googleapis.com/youtube/v3/'
     mine=get(API+'channels',part='snippet,contentDetails',mine='true').get('items')
@@ -20,6 +28,21 @@ def main(what,*a):
     print('Channel:',mine[0]['snippet']['title'])
     uploads=get(API+'playlistItems',part='snippet',playlistId=mine[0]['contentDetails']['relatedPlaylists']['uploads'],maxResults=25).get('items',[]) if what!='upload' or a[2]!='private' or a[3:] and a[3] else []
     known=get(API+'videos',part='snippet,status',id=','.join(x['snippet']['resourceId']['videoId'] for x in uploads)).get('items',[]) if uploads else []
+    send=lambda u,part,body,method='POST':json.loads(call(API+u+'?part='+part,json.dumps(body).encode(),{**A,'Content-Type':'application/json; charset=UTF-8'},method)[1])
+    def playlist(ids):
+        # nothing here deletes: what is already in the playlist stays
+        found=[x for x in get(API+'playlists',part='snippet',mine='true',maxResults=50).get('items',[]) if 'werewolf' in x['snippet']['title'].lower()]
+        if not found:found=[send('playlists','snippet,status',dict(snippet=dict(title=PLAYLIST,description=ABOUT,defaultLanguage='en'),status=dict(privacyStatus='public')))];print('Playlist made')
+        p=found[0]['id'];there={x['snippet']['resourceId']['videoId'] for x in get(API+'playlistItems',part='snippet',playlistId=p,maxResults=50).get('items',[])}
+        for v in ids:
+            if v not in there:send('playlistItems','snippet',dict(snippet=dict(playlistId=p,resourceId=dict(kind='youtube#video',videoId=v))));print('Added',v)
+        print('Playlist: https://www.youtube.com/playlist?list='+p)
+    if what=='playlist':playlist([v['id'] for v in reversed(known) if v['status']['privacyStatus']=='public' or v['status'].get('publishAt')])
+    if what=='now':
+        v=next((v for v in known if v['id']==a[0]),None)
+        if not v:sys.exit('Not among the latest videos of the channel.')
+        if any(o['id']!=v['id'] and o['snippet']['title']==v['snippet']['title'] and (o['status']['privacyStatus']=='public' or o['status'].get('publishAt')) for o in known):sys.exit('Another video with this title is public or planned.')
+        st={k:x for k,x in v['status'].items() if k in('license','embeddable','publicStatsViewable','selfDeclaredMadeForKids','containsSyntheticMedia')};print(v['snippet']['title'],'| is',send('videos','status',dict(id=v['id'],status=dict(st,privacyStatus='public')),'PUT')['status']['privacyStatus'])
     if what=='check':
         for v in known:print(v['id'],v['status']['privacyStatus'],v['status'].get('publishAt',''),'|',v['snippet']['title'])
     if what=='upload':
@@ -34,6 +57,9 @@ def main(what,*a):
         raw=open(video,'rb').read()
         h,_=call('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',json.dumps(body).encode(),{**A,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'video/mp4','X-Upload-Content-Length':str(len(raw))},'POST')
         v=json.loads(call(h['Location'],raw,{**A,'Content-Type':'video/mp4'},'PUT')[1]);print('Sent:','https://youtube.com/shorts/'+v['id'],'| asked',when or privacy,'| is',v['status']['privacyStatus'],v['status'].get('publishAt',''))
+        if when or privacy=='public':
+            try:playlist([v['id']])
+            except SystemExit as e:print('The video is sent, but not in the playlist:',e)
     if what=='stats':
         names={v['id']:v['snippet']['title'] for v in known}
         if names:
