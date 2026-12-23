@@ -11,7 +11,7 @@ But : amener des spectateurs vers https://twitch.tv/ai_arena_. Répondre en fran
 
 **Lire d'abord `scripts/shorts/DECISIONS.md`** : toutes ses décisions, avec leurs raisons. Elles priment sur ce fichier. Dès qu'il fait une remarque qui vaut pour la suite, l'y ajouter, pousser sur `main` et le lui dire en une phrase. Avant d'envoyer une proposition ou une vidéo, la relire règle par règle.
 
-- **Rien n'est fabriqué sans son accord sur l'histoire, rien n'est rendu public sans son « publie »** pour cette vidéo-là.
+- **Le short du jour est fabriqué directement, puis montré fini** (demandé le 23/12). Rien n'est rendu public ni programmé sans son « publie » pour cette vidéo-là.
 - Aucun service payant ni clé d'API : cette session (son abonnement), Qwen3-TTS sur la machine, Blender sur GitHub. Rien sur le VPS.
 - Les répliques des IA sont **mot pour mot** celles de la partie (coupes au bord possibles, `[DeepSeek]` à la place du prénom, `…`). `check_texts.mjs` doit dire `ok` pour chacune. Le narrateur résume, sans rien inventer ni exagérer : relire la partie pour chaque affirmation (qui savait quoi, et comment).
 - **Une IA n'a devant elle que sa vraie carte**, face cachée tant que son rôle n'est pas révélé.
@@ -19,7 +19,7 @@ But : amener des spectateurs vers https://twitch.tv/ai_arena_. Répondre en fran
 - Voix : jeu retenu, naturel, sans accent marqué, débit vif ; pas de théâtre. Gestes rapides fluides (`FAST`).
 - 35 à 45 s. Accroche dès la première image. Lisible sans le son.
 
-## 1. Proposer une histoire (chaque jour)
+## 1. Choisir une histoire (chaque jour)
 
 1. `git pull` sur `main`, puis récupérer les parties diffusées :
    `gh api -X POST repos/MaelLyon/AiArena/actions/workflows/shorts-data.yml/dispatches -f ref=main`, attendre la fin du run, puis `git fetch origin +shorts-data:refs/remotes/origin/shorts-data` et `git archive origin/shorts-data | tar -x -C <dossier temporaire>`.
@@ -27,10 +27,9 @@ But : amener des spectateurs vers https://twitch.tv/ai_arena_. Répondre en fran
 3. Lire en entier les 2 ou 3 parties les plus prometteuses. Une bonne histoire : un seul fil, compréhensible sans connaître les règles, un contraste entre ce qui est dit et ce qui est vrai, une chute. Des IA connues (ChatGPT, Claude, Gemini, Grok, DeepSeek) aident.
 4. Relire l'histoire comme quelqu'un qui n'a rien vu : pour chaque accusation ou retournement, sait-on quand, et pourquoi ? Sinon, ajouter l'indice en une phrase.
 5. Choisir le concept dans `scripts/shorts/VEILLE.md` : jamais le même que le short précédent. Le lundi, y faire d'abord la veille des tendances.
-6. Envoyer au propriétaire **un message court, lisible en une minute** : le titre ; le concept et ce qu'il change ; l'histoire en 5 ou 6 lignes numérotées, avec les répliques exactes en anglais et leur traduction ; ce qui la rend forte ; une solution de rechange en une phrase. Finir par une question. S'il n'y a pas de partie nouvelle ou pas de bonne histoire, le dire en une phrase, sans forcer.
-7. S'arrêter là. Ne rien créer dans le dépôt avant sa réponse.
+6. Passer directement à la fabrication. Avec la vidéo finie, envoyer **un message court, lisible en une minute** : le titre ; le concept ; l'histoire en 3 lignes, avec la traduction des répliques ; la description, les mots-clés et le commentaire à épingler. Finir par une question : publier, ou que changer ? S'il n'y a pas de partie nouvelle ou pas de bonne histoire, le dire en une phrase, sans forcer.
 
-## 2. Fabriquer (après son accord)
+## 2. Fabriquer
 
 Dans `scripts/shorts/look`, avec `<n>` le numéro de la partie. Partir des fichiers de la partie 22 (`stories/22_*`, `texts/22.json`) : ils servent d'exemple pour tout.
 

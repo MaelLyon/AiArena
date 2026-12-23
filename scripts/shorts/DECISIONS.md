@@ -42,7 +42,7 @@
 
 ## Fabrication et publication
 
-- **Vérification manuelle** (22/12) : une proposition par jour, lisible en une minute, qu'il valide ou modifie.
+- **La tâche du matin fabrique la vidéo directement** (23/12) et la lui montre finie. Plus de proposition à valider avant : il juge la vidéo, la fait corriger ou dit « publie ».
 - **Claude envoie les vidéos sur la chaîne YouTube « AiArena »** (22/12), à la demande du propriétaire, avec `shorts-publish.yml`. En public seulement après son « publie » pour cette vidéo-là.
 - **Garder le lien `https://twitch.tv/ai_arena_` dans les descriptions** (23/12), même si YouTube ne le rend pas cliquable sous un short : le lien cliquable est celui du profil de la chaîne.
 - **Chaque short va dans la playlist Werewolf** (23/12). `shorts-publish.yml` l'y ajoute à l'envoi : https://www.youtube.com/playlist?list=PLL4OBVUQqyaU
