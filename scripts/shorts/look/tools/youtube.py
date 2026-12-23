@@ -7,6 +7,7 @@ youtube.py now <video id>                         a planned or private video bec
 youtube.py plan <video id> <time>                 moves the release of a short that is already planned
 youtube.py comment                                our like on each public short, and the first comment under those that have none of ours
                                                   ("comment" in publish/<match>.json); pinning it stays by hand
+youtube.py calendar <file>                        the planned and public shorts, for the administration's Shorts tab
 youtube.py stats                                  views and share watched of the latest videos"""
 import glob,json,os,sys,time,urllib.error,urllib.parse,urllib.request,datetime
 def call(url,data=None,headers={},method=None):
@@ -30,7 +31,7 @@ def main(what,*a):
     mine=get(API+'channels',part='snippet,contentDetails',mine='true').get('items')
     if not mine:sys.exit('No YouTube channel on this account.')
     print('Channel:',mine[0]['snippet']['title'])
-    uploads=get(API+'playlistItems',part='snippet',playlistId=mine[0]['contentDetails']['relatedPlaylists']['uploads'],maxResults=25).get('items',[]) if what!='upload' or a[2]!='private' or a[3:] and a[3] else []
+    uploads=get(API+'playlistItems',part='snippet',playlistId=mine[0]['contentDetails']['relatedPlaylists']['uploads'],maxResults=50 if what=='calendar' else 25).get('items',[]) if what!='upload' or a[2]!='private' or a[3:] and a[3] else []
     known=get(API+'videos',part='snippet,status,statistics',id=','.join(x['snippet']['resourceId']['videoId'] for x in uploads)).get('items',[]) if uploads else []
     send=lambda u,part,body,method='POST':json.loads(call(API+u+'?part='+part,json.dumps(body).encode(),{**A,'Content-Type':'application/json; charset=UTF-8'},method)[1])
     def playlist(ids):
@@ -64,6 +65,12 @@ def main(what,*a):
             send('commentThreads','snippet',dict(snippet=dict(videoId=v['id'],topLevelComment=dict(snippet=dict(textOriginal=words[title])))));print('Commented:',title)
     if what=='check':
         for v in known:print(v['id'],v['status']['privacyStatus'],v['status'].get('publishAt',''),'|',v['snippet']['title'],'|',' '.join(k[:-5]+'s '+n for k,n in v.get('statistics',{}).items() if k in('viewCount','likeCount','commentCount')))
+    if what=='calendar':
+        # read by anyone (the repository is public): private videos without a date are left out
+        story={json.load(open(f,encoding='utf8'))['title']:os.path.basename(f)[:-5] for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','publish','*.json'))}
+        shorts=[dict(id=v['id'],title=v['snippet']['title'],story=story.get(v['snippet']['title']),planned=v['status']['privacyStatus']!='public',at=v['status'].get('publishAt') if v['status']['privacyStatus']!='public' else v['snippet']['publishedAt'],
+            **{k:int(v.get('statistics',{}).get(n,0)) for k,n in(('views','viewCount'),('likes','likeCount'),('comments','commentCount'))}) for v in known if v['status']['privacyStatus']=='public' or v['status'].get('publishAt')]
+        json.dump(dict(updatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),shorts=sorted(shorts,key=lambda s:s['at'])),open(a[0],'w',encoding='utf8'),ensure_ascii=False,indent=1);print(len(shorts),'shorts')
     if what=='upload':
         video,texts,privacy,*when=a;when=when[0] if when and when[0] else None;t=json.load(open(texts,encoding='utf8'));assert privacy in('private','unlisted','public') and len(t['title'])<=100
         body=dict(snippet=dict(title=t['title'],description=t['description'],tags=t['tags'],categoryId='20',defaultLanguage='en',defaultAudioLanguage='en'),status=dict(privacyStatus=privacy,selfDeclaredMadeForKids=False))

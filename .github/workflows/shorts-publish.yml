@@ -70,3 +70,36 @@ jobs:
             now) python3 scripts/shorts/look/tools/youtube.py now "$VIDEO" ;;
             *) python3 scripts/shorts/look/tools/youtube.py "$ACTION" ;;
           esac
+
+  # After each action, and three times a day: what is planned and public, on the branch "shorts-calendar".
+  # The administration's Shorts tab reads it there, so the YouTube access never leaves GitHub.
+  calendar:
+    needs: youtube
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read the channel
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          mkdir "$RUNNER_TEMP/out"
+          python3 scripts/shorts/look/tools/youtube.py calendar "$RUNNER_TEMP/out/calendar.json"
+      - name: Replace the branch
+        run: |
+          # One commit without history: the branch never grows, main is not touched.
+          cd "$RUNNER_TEMP/out"
+          git init -q -b shorts-calendar
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add calendar.json
+          git commit -qm "Calendar of the shorts"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)" \
+            push -qf "https://github.com/${{ github.repository }}.git" shorts-calendar

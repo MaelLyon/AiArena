@@ -8,6 +8,7 @@ import { AdminEvals } from "./AdminEvals";
 import { AdminReports } from "./AdminReports";
 import { AdminMap } from "./AdminMap";
 import { AdminHealth, unreadAlerts } from "./AdminHealth";
+import { ShortCalendar } from "../components/ShortCalendar";
 
 interface QueuedMatch {
   id: string;
@@ -1435,7 +1436,12 @@ export function Admin() {
             </>
           )}
           {current === "twitch" && <TwitchPanel token={token} />}
-          {current === "shorts" && <ShortScriptsPanel token={token} />}
+          {current === "shorts" && (
+            <>
+              <ShortCalendar />
+              <ShortScriptsPanel token={token} />
+            </>
+          )}
           {current === "analysis" && <AnalysisPanel token={token} />}
           {current === "health" && <AdminHealth token={token} onRead={countAlerts} />}
           {current === "map" && <AdminMap token={token} />}

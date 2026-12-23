@@ -267,3 +267,12 @@
 .adm-script-lines li.moment { font-weight: 700; color: var(--text); font-style: normal; }
 .adm-script-phase { display: inline-block; min-width: 56px; font-size: 0.75rem; color: var(--muted); }
 .adm-manual-copy textarea { width: 100%; font: inherit; font-size: 0.85rem; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.3); color: inherit; }
+
+/* Calendar of the shorts: the day, then what comes out. */
+.short-day { align-items: baseline; }
+.short-day.free { border: 1px dashed var(--line); background: none; }
+.short-date { flex: 0 0 170px; font-size: 0.9rem; font-weight: 600; }
+.short-date::first-letter { text-transform: uppercase; }
+.short-releases { flex: 1; min-width: 0; display: grid; gap: 6px; font-size: 0.9rem; overflow-wrap: anywhere; }
+.short-releases > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.short-out { margin: 18px 0 10px; }

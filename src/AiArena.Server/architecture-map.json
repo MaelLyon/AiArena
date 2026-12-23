@@ -45,7 +45,7 @@
       "label": "Admin.tsx",
       "kind": "page",
       "domain": "socle",
-      "description": "Administration : direct, modèles et budget, Twitch, shorts, analyse, santé, carte.",
+      "description": "Administration : direct, modèles et budget, Twitch, shorts, analyse, santé, carte. L'onglet « Shorts » montre aussi le planning YouTube (ShortCalendar), lu sur la branche shorts-calendar que le workflow « Short, YouTube » remplace après chaque action et trois fois par jour.",
       "files": [
         "web/src/pages/Admin.tsx"
       ]

@@ -171,3 +171,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   main .table { aspect-ratio: auto; height: 350px; min-height: 0; }
   main .feed { height: 80vh; }
 }
+
+/* Calendar of the shorts: the day above its releases. */
+@media (max-width: 760px) {
+  main .short-day { gap: 4px; }
+  main .short-date { flex: 1 0 100%; }
+}
+@media (pointer: coarse) {
+  main .short-releases a { padding: 8px 0; }
+}
