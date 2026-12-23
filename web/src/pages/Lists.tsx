@@ -35,7 +35,7 @@ export function Replays() {
       )}
       {error && <p className="warn">{error}</p>}
       {data?.length === 0 && <p className="muted">{t().lists.noFinished}</p>}
-      {data?.map((m) => <MatchLine key={m.id} match={m} href={`#/replay/${m.id}`} />)}
+      {data?.map((m) => <MatchLine key={m.id} match={m} href={`#/replay/${m.id}`} dated />)}
     </div>
   );
 }

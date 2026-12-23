@@ -358,6 +358,7 @@ a.match-line:hover { text-decoration: none; border-color: rgba(244, 193, 101, 0.
 .match-line .kind { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .match-line .kind.ranked { color: var(--accent); }
 .match-line .players { color: var(--muted); }
+.match-line .when { color: var(--muted); font-variant-numeric: tabular-nums; }
 .match-line .models { display: flex; gap: 8px; flex-wrap: wrap; }
 .match-line .outcome { margin-left: auto; color: var(--accent); font-weight: 600; }
 

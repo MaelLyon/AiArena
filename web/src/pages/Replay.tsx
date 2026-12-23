@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, useResource } from "../api";
 import { HiddenToggle, Lineup } from "../components/Common";
-import { formatClock } from "../arena";
+import { formatClock, playedWhen } from "../arena";
 import { copyText } from "../clipboard";
 import { gameModule, type GameModule } from "../games";
 import { t, useLang } from "../i18n";
@@ -64,7 +64,8 @@ function Player({ timeline, game, action }: { timeline: MatchTimeline; game: Gam
       <div className="toolbar">
         <a href="#/replays">{r.back}</a>
         <span>
-          {t().match(timeline.number)} · {timeline.ranked ? t().ranked : t().free} · {t().players(timeline.seats.length)} ·{" "}
+          {t().match(timeline.number)} · {timeline.playedAt && `${playedWhen(timeline.playedAt)} · `}
+          {timeline.ranked ? t().ranked : t().free} · {t().players(timeline.seats.length)} ·{" "}
           {timeline.costUsd.toFixed(4)} USD
         </span>
         <span className="spacer" />

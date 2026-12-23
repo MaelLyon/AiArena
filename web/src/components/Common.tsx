@@ -1,4 +1,4 @@
-import { modelColor, modelIcon, seatLabels, shortModel } from "../arena";
+import { modelColor, modelIcon, playedWhen, seatLabels, shortModel } from "../arena";
 import { outcomeLabel, type GameModule } from "../games";
 import { t, useLang } from "../i18n";
 import type { MatchSummary, TimelineSeat } from "../types";
@@ -23,7 +23,8 @@ export function ModelChip({ model }: { model: string }) {
   );
 }
 
-export function MatchLine({ match, href }: { match: MatchSummary; href?: string }) {
+/** `dated`: with the day and time the match was played. */
+export function MatchLine({ match, href, dated }: { match: MatchSummary; href?: string; dated?: boolean }) {
   useLang();
   const models = Object.entries(
     match.models.reduce<Record<string, number>>((acc, m) => ({ ...acc, [m]: (acc[m] ?? 0) + 1 }), {}),
@@ -31,6 +32,7 @@ export function MatchLine({ match, href }: { match: MatchSummary; href?: string 
   const content = (
     <>
       <span className="num">#{match.number}</span>
+      {dated && match.endedAt && <span className="when">{playedWhen(match.endedAt)}</span>}
       <span className={`kind ${match.ranked ? "ranked" : ""}`}>{match.ranked ? t().ranked : t().free}</span>
       <span className="players">{t().players(match.players)}</span>
       <span className="models">

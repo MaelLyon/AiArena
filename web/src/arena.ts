@@ -112,3 +112,9 @@ export function slotWhen(start: string, timeZone: string) {
   const which = dayOf(date) === today ? s.today : dayOf(date) === tomorrow ? s.tomorrow : new Intl.DateTimeFormat(t().locale, { timeZone: zone, weekday: "long" }).format(date);
   return `${which} ${hour}`;
 }
+
+/** When a match was played, on the visitor's clock: "23 déc. 2026, 11:25". The database's dates are UTC but do not say so. */
+export function playedWhen(iso: string) {
+  const date = new Date(/(Z|[+-]\d\d:\d\d)$/.test(iso) ? iso : `${iso}Z`);
+  return new Intl.DateTimeFormat(t().locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
