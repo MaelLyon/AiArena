@@ -14,7 +14,7 @@ on:
         default: "75"
       samples:
         description: Samples per pixel
-        default: "16"
+        default: "8"
       lang:
         description: Language of the short (texts/*.json, voix/)
         default: en
@@ -34,13 +34,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
+      # GitHub's machines go from one to twice as fast: small shares, so that the fast ones take more of them.
+      # Two of the twenty machines are left to the deployments.
+      max-parallel: 18
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: .github/workflows/shorts-render.yml
       - name: Blender
         run: |
           sudo apt-get update -qq
@@ -54,7 +59,7 @@ jobs:
           FROM: ${{ inputs.from }}
           STORY: ${{ inputs.story }}
           LANG_: ${{ inputs.lang }}
-        run: python anim.py ${{ matrix.part }} 16
+        run: python anim.py ${{ matrix.part }} 40
       - uses: actions/upload-artifact@v4
         with:
           name: frames-${{ matrix.part }}
