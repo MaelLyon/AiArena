@@ -6,7 +6,7 @@ def table(s,gone=(),up=(),**k):
     s.medal('H')
 s=Shot('accroche','six',lead=.05,tail=.35);table(s);v=s.say(1);s.flip('W',v('werewolf',-.4));s.light(v('werewolf'),'red')
 s=Shot('vote','six',tail=.25);table(s,up='W');v=s.say(2);s.stones('S',v('vote',-.1),5,.1)
-s=Shot('voyante','one','cold',tail=.5);s.card('S','seer','gemini',down=True,stones=5);v=s.say(3);s.flip('S',v('seer',-.45));s.tear('S',v.end+.1)
+s=Shot('voyante','one','cold',tail=.5);s.card('S','seer','gemini',down=True,stones=5);v=s.say(3);s.flip('S',v('seer',-.45));s.tear('S',v('the only',-.3))
 s=Shot('indice','two',tail=.25);s.card('S','seer','gemini',torn=True,tag='seal');s.card('D','doctor','gemini',down=True,col=W['D']);v=s.say(4);s.stones('D',v('against'),1);s.fear('D',v('clue'))
 s=Shot('maire','one','warm',tail=.15);s.card('H','hunter','gemini',down=True,enter='down',col=W['H']);s.medal('H');s.say(472,'H')
 s=Shot('loup','one',tail=.2);s.card('W','wolf','gemini',down=True,enter='down',col=W['W']);v=s.say(474,'W');w=s.say(5,gap=.2);s.flip('W',w('wolf',-.45));s.light(w('wolf'),'red')

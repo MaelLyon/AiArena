@@ -11,5 +11,5 @@ s=Shot('question','duo',tail=.9);s.card('a','idiot','deepseek',down=True,enter='
 s=Shot('rien','one','cold',tail=.7,lead=.9);s.card('d','doctor','gemini',down=True);s.say(5)
 s=Shot('ultimatum','oud',tail=.5);s.card('a','wolf','deepseek_2',down=True,enter='down');s.card('d','doctor','gemini',tag='seal',down=True);s.say(134,'a')
 s=Shot('dix','one','cold',tail=.4,lead=1.0);s.card('d','doctor','gemini',down=True);v=s.say(6);s.stones('d',v('ten',-.1),10,.09);s.light(v('ten'),'day')
-s=Shot('perdu','two',tail=.5);s.card('d','doctor','gemini',stones=10);s.card('c','cupid','gemini_2',heart=True);v=s.say(7);s.heart('d',-9);s.tear('d',v('doctor'));s.light(v('doctor'),'cold');s.fear('c',v('lover'));s.tear('c',v('dies'))
+s=Shot('perdu','two',tail=.5);s.card('d','doctor','gemini',stones=10);s.card('c','cupid','gemini_2',heart=True);v=s.say(7);s.heart('d',-9);s.tear('d',v('doctor'));s.light(v('doctor'),'cold');s.fear('c',v('cupid'));s.tear('c',v('dies'))
 s=Shot('fin','two','night',tail=.9);s.card('d','doctor','gemini',torn=True);s.card('w','wolf','anthropic',down=True);v=s.say(8);s.flip('w',v('werewolf',-.4));s.light(v('werewolf'),'red')

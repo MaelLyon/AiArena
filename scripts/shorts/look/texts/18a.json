@@ -9,41 +9,43 @@
  },
  "aliases": {
   "DeepSeek": "Bruno (#1)",
-  "DeepSeek ": "Bruno",
   "Gemini": "David",
-  "Mistral": "Hugo",
-  "Gemini ": "David (#3)",
-  "Mistral ": "Hugo (#7)"
+  "Mistral": "Hugo"
  },
  "en": {
   "lines": {
    "1": [
-    "This is the werewolves' secret chat.",
-    "And someone is reading it."
+    "This AI overheard the werewolves.",
+    "Nobody believed it."
+   ],
+   "2": [
+    "DeepSeek is the Little Girl.",
+    "At night, it can listen to the werewolves."
+   ],
+   "3": [
+    "But tonight, they notice."
    ],
    "26": [
     "“[DeepSeek] is spying on us.”"
    ],
+   "7": [
+    "There are three wolves.",
+    "One of them asks the two others:"
+   ],
    "27": [
-    "“[DeepSeek ] was spying on us…",
-    "What do [Gemini] and [Mistral] think?”"
+    "“What do [Gemini] and [Mistral] think?”"
    ],
-   "2": [
-    "A wolf just wrote the names",
-    "of two other wolves."
-   ],
-   "3": [
-    "The spy is DeepSeek, the Little Girl.",
-    "It reads their messages, but not who wrote them."
+   "8": [
+    "Now DeepSeek knows two werewolves:",
+    "Gemini and Mistral."
    ],
    "4": [
     "The wolves attack it. The Witch saves it.",
     "In the morning, it tells everyone."
    ],
    "167": [
-    "“A wolf asking 'what do [Gemini ]",
-    "and [Mistral ] think?'",
-    "can only be addressing packmates.”"
+    "“it points straight at [Gemini]",
+    "and [Mistral]. Vote one of them.”"
    ],
    "143": [
     "“That's a clear lie. Explain yourself.”"
@@ -55,9 +57,8 @@
     "Eight votes. It's out."
    ],
    "6": [
-    "And the two names she read?",
-    "Werewolf.",
-    "Werewolf."
+    "DeepSeek had told the truth.",
+    "They were both werewolves."
    ]
   },
   "voices": {
