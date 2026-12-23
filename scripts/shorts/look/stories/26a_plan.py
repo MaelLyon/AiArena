@@ -4,7 +4,7 @@ s=Shot('claude','one','warm',tail=.2);s.card('c','seer','anthropic',down=True,en
 s=Shot('gemini','one','warm',tail=.1);s.card('g','wolf','gemini',down=True,enter='right');s.say(82,'g')
 s=Shot('gemini2','duo','warm',tail=.2);s.card('g','wolf','gemini',down=True);s.card('c','seer','anthropic',tag='seal',down=True);s.say(90,'g')
 s=Shot('mistral','irt',tail=.25);s.card('c','seer','anthropic',tag='seal',down=True);s.card('g','wolf','gemini',tag='seal',down=True);s.card('m','elder','mistral',down=True,enter='down');v=s.say(99,'m');s.move('m',v('valid',-.1),dx=.45,turn=-.08)
-s=Shot('compte','two','night',tail=.45);s.card('c','seer','anthropic',down=True);s.card('g','wolf','gemini',down=True);v=s.say(2);s.focus('c',v('claude',-.2),1.12,d=.35)
+s=Shot('compte','two','night',tail=.45);s.card('c','seer','anthropic',down=True);s.card('g','wolf','gemini',down=True);v=s.say(2);s.focus('c',v('claude',-.2),1.04,d=.35)
 for w in('three','two','one'):s.noise(v(w),'stone',1.6);s.noise(v(w),'boom',.7)
 s=Shot('verdict','two','red',tail=.35);s.card('c','seer','anthropic',down=True);s.card('g','wolf','gemini',down=True);v=s.say(3);s.flip('g',.02);s.stones('g',v('werewolf',.1),6,.09)
 s=Shot('hasard','one','thought',tail=.3);s.card('c','seer','anthropic',down=True);v=s.say(4);s.flip('c',v('found',-.2))
