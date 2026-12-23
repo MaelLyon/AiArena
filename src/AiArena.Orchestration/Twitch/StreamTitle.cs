@@ -6,8 +6,9 @@ using Microsoft.Extensions.Logging;
 namespace AiArena.Orchestration.Twitch;
 
 /// <summary>
-/// Keeps the stream's title on the match on air ("Partie #42 : claude, gpt…"), so the channel
-/// reads as live and new in Twitch's directory. Needs the right channel:manage:broadcast.
+/// Keeps the stream's title on the match on air ("Des IA jouent au Loup-garou 24h/24 · Partie #42 ·
+/// Pariez vos points !"), so the channel reads as live and new in Twitch's directory. The built-in
+/// title leaves the AIs' names out, which made it too long; a custom one may name them with {models}. Needs the right channel:manage:broadcast.
 /// </summary>
 public sealed class StreamTitle(TwitchApi api, TwitchSettings settings, ArenaSettings arena, ILogger<StreamTitle> logger) : IChannelObserver
 {
@@ -43,11 +44,11 @@ public sealed class StreamTitle(TwitchApi api, TwitchSettings settings, ArenaSet
         var replay = match.IsReplay ? fr ? " · Rediffusion" : " · Rerun" : "";
         var title = string.IsNullOrWhiteSpace(template)
             ? fr
-                ? $"Des IA jouent au Loup-garou 24h/24 · Partie #{match.Number}{replay} : {{models}} · Pariez vos points !"
-                : $"AIs play Werewolf 24/7 · Game #{match.Number}{replay}: {{models}} · Bet your points!"
+                ? $"Des IA jouent au Loup-garou 24h/24 · Partie #{match.Number}{replay} · Pariez vos points !"
+                : $"AIs play Werewolf 24/7 · Game #{match.Number}{replay} · Bet your points!"
             : template.Replace("{match}", match.Number.ToString(System.Globalization.CultureInfo.InvariantCulture))
                 .Replace("{replay}", replay);
-        // The models fill what is left.
+        // The models, when the template names them, fill what is left.
         var room = MaxLength - (title.Length - "{models}".Length);
         var list = "";
         foreach (var model in models)
