@@ -4,12 +4,15 @@
 name: Short, YouTube
 
 on:
+  schedule:
+    # after the daily release (18:00 in Paris): our first comment under it
+    - cron: "23 17 * * *"
   workflow_dispatch:
     inputs:
       action:
         description: What to do
         type: choice
-        options: [check, upload, stats, playlist, now]
+        options: [check, upload, stats, playlist, now, comment]
         default: check
       story:
         description: Match told (upload)
@@ -53,7 +56,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          ACTION: ${{ inputs.action }}
+          ACTION: ${{ inputs.action || 'comment' }}
           STORY: ${{ inputs.story }}
           PRIVACY: ${{ inputs.privacy }}
           WHEN: ${{ inputs.when }}

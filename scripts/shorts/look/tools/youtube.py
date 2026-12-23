@@ -4,17 +4,20 @@ youtube.py upload <video> <texts.json> <privacy> [time]  sends a short: private,
                                                   with a time (2026-12-24T17:00:00Z), private until then, public after
 youtube.py playlist                               the Werewolf playlist: made if missing, with every public or planned short
 youtube.py now <video id>                         a planned or private video becomes public at once
+youtube.py comment                                the first comment under each public short that has none of ours
+                                                  ("comment" in publish/<match>.json); pinning it stays by hand
 youtube.py stats                                  views and share watched of the latest videos"""
-import json,os,sys,time,urllib.error,urllib.parse,urllib.request,datetime
+import glob,json,os,sys,time,urllib.error,urllib.parse,urllib.request,datetime
 def call(url,data=None,headers={},method=None):
     try:
         with urllib.request.urlopen(urllib.request.Request(url,data,headers,method=method),timeout=300) as r:return r.headers,r.read()
     except urllib.error.HTTPError as e:sys.exit(f'{e.code} {url.split("?")[0]}\n{e.read().decode(errors="replace")[:1500]}')
+SCOPES=set()
 def token():
     keys=('YT_CLIENT_ID','YT_CLIENT_SECRET','YT_REFRESH_TOKEN');missing=[k for k in keys if not os.environ.get(k,'').strip()]
     if missing:sys.exit('Missing secrets: '+', '.join(missing))
     i,s,r=(os.environ[k].strip() for k in keys)
-    t=json.loads(call('https://oauth2.googleapis.com/token',urllib.parse.urlencode(dict(client_id=i,client_secret=s,refresh_token=r,grant_type='refresh_token')).encode())[1]);print('Access:',' '.join(sorted(x.split('/')[-1] for x in t.get('scope','').split())));return t['access_token']
+    t=json.loads(call('https://oauth2.googleapis.com/token',urllib.parse.urlencode(dict(client_id=i,client_secret=s,refresh_token=r,grant_type='refresh_token')).encode())[1]);SCOPES.update(x.split('/')[-1] for x in t.get('scope','').split());print('Access:',' '.join(sorted(x.split('/')[-1] for x in t.get('scope','').split())));return t['access_token']
 PLAYLIST='AIs play Werewolf 🐺'
 ABOUT='''ChatGPT, Claude, Gemini, DeepSeek and Mistral sit around a table. Some of them are werewolves. All of them talk, and not all of them tell the truth.
 
@@ -43,6 +46,15 @@ def main(what,*a):
         if not v:sys.exit('Not among the latest videos of the channel.')
         if any(o['id']!=v['id'] and o['snippet']['title']==v['snippet']['title'] and (o['status']['privacyStatus']=='public' or o['status'].get('publishAt')) for o in known):sys.exit('Another video with this title is public or planned.')
         st={k:x for k,x in v['status'].items() if k in('license','embeddable','publicStatsViewable','selfDeclaredMadeForKids','containsSyntheticMedia')};print(v['snippet']['title'],'| is',send('videos','status',dict(id=v['id'],status=dict(st,privacyStatus='public')),'PUT')['status']['privacyStatus'])
+    if what=='comment':
+        if 'youtube.force-ssl' not in SCOPES:print('No access to comments yet (youtube.force-ssl): nothing written.');return
+        words={t['title']:t['comment'] for t in (json.load(open(f,encoding='utf8')) for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','publish','*.json'))) if t.get('comment')}
+        for v in known:
+            title=v['snippet']['title']
+            if v['status']['privacyStatus']!='public' or title not in words:continue
+            ours=[c for c in get(API+'commentThreads',part='snippet',videoId=v['id'],maxResults=100).get('items',[]) if c['snippet']['topLevelComment']['snippet'].get('authorChannelId',{}).get('value')==mine[0]['id']]
+            if ours:print('Already ours:',title);continue
+            send('commentThreads','snippet',dict(snippet=dict(videoId=v['id'],topLevelComment=dict(snippet=dict(textOriginal=words[title])))));print('Commented:',title)
     if what=='check':
         for v in known:print(v['id'],v['status']['privacyStatus'],v['status'].get('publishAt',''),'|',v['snippet']['title'],'|',' '.join(k[:-5]+'s '+n for k,n in v.get('statistics',{}).items() if k in('viewCount','likeCount','commentCount')))
     if what=='upload':
