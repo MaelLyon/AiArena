@@ -5,7 +5,7 @@ youtube.py upload <video> <texts.json> <privacy> [time]  sends a short: private,
 youtube.py playlist                               the Werewolf playlist: made if missing, with every public or planned short
 youtube.py now <video id>                         a planned or private video becomes public at once
 youtube.py stats                                  views and share watched of the latest videos"""
-import json,os,sys,urllib.error,urllib.parse,urllib.request,datetime
+import json,os,sys,time,urllib.error,urllib.parse,urllib.request,datetime
 def call(url,data=None,headers={},method=None):
     try:
         with urllib.request.urlopen(urllib.request.Request(url,data,headers,method=method),timeout=300) as r:return r.headers,r.read()
@@ -32,7 +32,7 @@ def main(what,*a):
     def playlist(ids):
         # nothing here deletes: what is already in the playlist stays
         found=[x for x in get(API+'playlists',part='snippet',mine='true',maxResults=50).get('items',[]) if 'werewolf' in x['snippet']['title'].lower()]
-        if not found:found=[send('playlists','snippet,status',dict(snippet=dict(title=PLAYLIST,description=ABOUT,defaultLanguage='en'),status=dict(privacyStatus='public')))];print('Playlist made')
+        if not found:found=[send('playlists','snippet,status',dict(snippet=dict(title=PLAYLIST,description=ABOUT,defaultLanguage='en'),status=dict(privacyStatus='public')))];print('Playlist made');time.sleep(45)   # YouTube needs a while to know it
         p=found[0]['id'];there={x['snippet']['resourceId']['videoId'] for x in get(API+'playlistItems',part='snippet',playlistId=p,maxResults=50).get('items',[])}
         for v in ids:
             if v not in there:send('playlistItems','snippet',dict(snippet=dict(playlistId=p,resourceId=dict(kind='youtube#video',videoId=v))));print('Added',v)
