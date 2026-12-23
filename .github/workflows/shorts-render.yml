@@ -14,7 +14,7 @@ on:
         default: "75"
       samples:
         description: Samples per pixel
-        default: "32"
+        default: "16"
       lang:
         description: Language of the short (texts/*.json, voix/)
         default: en

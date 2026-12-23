@@ -23,7 +23,8 @@ def cut(i):
     _,f=starts(i);f=f+[1.0];n=0;out=[]
     for p in parts:n+=len(flat(p));out.append([p,f[min(n,len(f)-1)]])
     out[-1][1]=1;return out
-for _i in LINES:LINES[_i]=[tuple(x) for x in cut(_i)]
+# an alias written with a space before its bracket is another way of writing the same name: the space is not shown
+for _i in LINES:LINES[_i]=[(x[0].replace(' ]',']'),x[1]) for x in cut(_i)]
 class Said:
     def __init__(s,i,t):s.i,s.t,s.d=str(i),t,dur(i);s.end=t+s.d;s.text,s.f=starts(i)
     def __call__(s,w,late=0):
