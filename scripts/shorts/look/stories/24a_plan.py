@@ -1,0 +1,11 @@
+# Game 24: six Claudes, two DeepSeeks. The Seer answers, they keep asking, and the wolf they made mayor breaks the tie.
+s=Shot('accroche','eight',lead=.05,tail=.3)
+for n in range(8):s.card(f'c{n}','wolf' if n in(1,6) else 'back','deepseek' if n in(1,6) else 'anthropic',tag='seal',down=n in(1,6))
+v=s.say(1);s.flip('c1',v('werewolves',-.35));s.flip('c6',v('werewolves',-.15),loud=False);s.light(v('werewolves'),'red')
+s=Shot('maire','one',tail=.45);s.card('w','wolf','deepseek',enter='down');v=s.say(2);s.medal('w',v('werewolf',-.1));s.light(v('werewolf'),'red')
+s=Shot('voyante','duo','thought',tail=.6);s.card('v','seer','anthropic',enter='down');s.card('w','wolf','deepseek',tag='seal',down=True);s.medal('w');v=s.say(3);s.flip('w',v('mayor',.1))
+s=Shot('dit','one','warm',tail=.2);s.card('v','seer','anthropic');s.say(139,'v')
+s=Shot('questions','tri',tail=.15);s.card('v','seer','anthropic');s.card('a','back','claude_2',enter='left');s.card('b','back','claude_3',enter='right',at=.12);v=s.say(140,'a');s.focus('a',v.t-.1,1.12);w=s.say(149,'b');s.focus('b',w.t-.1,1.0,pull=.6)
+s=Shot('encore','tri',tail=.2);s.card('v','seer','anthropic');s.card('a','back','claude_2');s.card('b','back','claude_3');v=s.say(4);s.fear('v',v.t);s.move('a',v('asking',-.2),dy=.35,dx=.1);s.move('b',v('asking',-.05),dy=.35,dx=-.1);s.say(162,'a',gap=.15);s.say(163,'b',gap=.12)
+s=Shot('egalite','two',tail=1.1);s.card('v','seer','anthropic');s.card('w','wolf','deepseek');s.medal('w');v=s.say(5);s.stones('v',.15,3,.26);s.stones('w',.28,3,.26);s.medal('v',v('decides',.1));s.tear('v',v.end+.25);s.light(v.end+.25,'cold')
+s=Shot('fin','tri','cold',tail=.7);s.card('w','wolf','deepseek');s.medal('w');s.card('a','seer','anthropic',torn=True,tag='seal');s.card('b','villager','anthropic',torn=True,tag='seal');v=s.say(6);s.stones('w',.05,4,.12);s.tear('w',v('believe'));s.light(v('believe'),'day');s.focus('a',v('two',-.3),1.12)

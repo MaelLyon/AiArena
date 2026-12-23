@@ -1,0 +1,11 @@
+# Game 17: the Seer keeps her vision to herself; voting her out kills her lover too, and the village knows it.
+s=Shot('accroche','two','red',lead=.05,tail=.3);s.card('a','seer','gemini',down=True,heart=True);s.card('c','elder','deepseek',down=True,heart=True);v=s.say(1);s.tear('a',v('two',-.05));s.tear('c',v('two',.3))
+s=Shot('vision','duo','thought',tail=.15);s.card('a','seer','gemini',enter='down');s.card('b','wolf','mistral',tag='seal',down=True);v=s.say(2);s.flip('b',v('werewolf',-.4))
+s=Shot('dit','one','warm',tail=.3);s.card('a','seer','gemini',down=True);s.say(123,'a')
+s=Shot('loup','oud','red',tail=.25);s.card('d','wolf','gemini_2');s.card('a','seer','gemini',tag='seal',down=True);v=s.say(3);s.say(135,'d',gap=.15)
+s=Shot('contre','one',tail=.15);s.card('a','seer','gemini',down=True);v=s.say(4);s.fear('a',v('against'))
+s=Shot('cupidon','irt','warm',tail=.3);s.card('a','seer','gemini',tag='seal',down=True);s.card('c','elder','deepseek',tag='seal',down=True);s.card('k','cupid','deepseek_2',down=True,enter='down',at=-.1);v=s.say(178,'k');s.flip('k',.35);s.heart('a',v('gemini',.1));s.heart('c',v('deepseek',.1))
+s=Shot('vote','two',tail=.35);s.card('a','seer','gemini',down=True,heart=True);s.card('c','elder','deepseek',down=True,heart=True);v=s.say(5);s.stones('a',.05,5,.15);s.fear('c',v('anyway'))
+s=Shot('morts','two','cold',tail=.4);s.card('a','seer','gemini',down=True,heart=True,stones=5);s.card('c','elder','deepseek',down=True,heart=True);v=s.say(6);s.flip('a',v('seer',-.45));s.tear('a',v('dies'));s.flip('c',v('elder',-.45),loud=False);s.tear('c',v('with'))
+s=Shot('pensee','duo','thought',tail=.2);s.card('a','seer','gemini',torn=True);s.card('b','wolf','mistral',tag='seal');s.say(182,thought=True)
+s=Shot('fin','one','dark',tail=.9);s.card('a','seer','gemini',torn=True);s.say(7)

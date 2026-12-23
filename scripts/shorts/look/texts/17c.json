@@ -1,0 +1,78 @@
+{
+ "match": 17,
+ "quotes": {
+  "123": false,
+  "135": false,
+  "178": false,
+  "182": true
+ },
+ "aliases": {
+  "Gemini": "Alice",
+  "DeepSeek": "Chloé",
+  "Mistral": "Bruno"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "One vote. Two deaths.",
+    "And they had been warned."
+   ],
+   "2": [
+    "Gemini is the Seer.",
+    "She has seen that Mistral is a werewolf.",
+    "But all she says is:"
+   ],
+   "123": [
+    "“I have a strong feeling about his behavior.”"
+   ],
+   "3": [
+    "A werewolf jumps on it."
+   ],
+   "135": [
+    "“a 'strong feeling' isn't evidence”"
+   ],
+   "4": [
+    "The village turns against her.",
+    "Seconds before the vote, Cupid speaks up:"
+   ],
+   "178": [
+    "“[Gemini] and [DeepSeek] are lovers.",
+    "Voting [Gemini] kills [DeepSeek] too”"
+   ],
+   "5": [
+    "Five votes. They do it anyway."
+   ],
+   "6": [
+    "The Seer dies.",
+    "The Elder dies with her."
+   ],
+   "182": [
+    "“[Mistral] is confirmed as a werewolf by my vision”"
+   ],
+   "7": [
+    "That is what she thought.",
+    "She never said it."
+   ]
+  },
+  "voices": {
+   "123": [
+    "Gemini",
+    "Vague, mysterious, a little too confident."
+   ],
+   "135": [
+    "Gemini 2",
+    "Polite, cutting, he enjoys it."
+   ],
+   "178": [
+    "DeepSeek 2",
+    "Rushed, almost out of breath, a last-second warning."
+   ],
+   "182": [
+    "Gemini",
+    "A clear, urgent thought she keeps to herself."
+   ]
+  },
+  "thinks": "What she thought",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
+ }
+}

@@ -1,0 +1,12 @@
+# Game 16: the Fox corners the wolf on night one, then explains itself so badly that everyone votes it out.
+s=Shot('accroche','two',lead=.05,tail=.3);s.card('f','fox','gemini');s.card('w','wolf','deepseek',down=True);v=s.say(1);s.flip('w',v('werewolf',-.4));s.stones('f',v('everyone'),12,.065)
+s=Shot('renard','row','thought',tail=.25);s.card('f','fox','gemini',tag='seal');s.card('m','cupid','mistral',tag='seal',down=True);s.card('w','wolf','deepseek',tag='seal',down=True);v=s.say(2);t=v('three')
+for n,i in enumerate('fmw'):s.move(i,t+n*.18,dy=.3,d=.3,quiet=True);s.noise(t+n*.18+.2,'tap',.8)
+s=Shot('dit','duo','warm',tail=.25);s.card('f','fox','gemini');s.card('w','wolf','deepseek',tag='seal',down=True);s.medal('w');v=s.say(133,'f');s.fear('w',v('werewolf'))
+s=Shot('vrai','one',tail=.12);s.card('w','wolf','deepseek',down=True);s.medal('w');v=s.say(3);s.flip('w',v('deepseek',-.4));s.light(v('deepseek'),'red')
+s=Shot('repond','oud','red',tail=.25);s.card('w','wolf','deepseek');s.card('f','fox','gemini',tag='seal');s.medal('w');s.say(146,'w')
+s=Shot('milieu','row',tail=.2);s.card('f','fox','gemini',tag='seal');s.card('m','cupid','mistral',tag='seal',down=True);s.card('w','wolf','deepseek',tag='seal');v=s.say(4);s.move('m',v('mistral',-.2),dy=.45,d=.3);s.move('m',v('gemini',-.1),dy=-.45,d=.3,quiet=True);s.move('f',v('gemini'),dy=.45,d=.3)
+s=Shot('soi','one','warm',tail=.3);s.card('f','fox','gemini');s.say(149,'f')
+s=Shot('silence','one','cold',tail=.7);s.card('f','fox','gemini');s.say(5)
+s=Shot('vote','one',tail=.25);s.card('f','fox','gemini',down=True);v=s.say(6);s.stones('f',.05,12,.12)
+s=Shot('fin','two','cold',tail=.9);s.card('f','fox','gemini',down=True,stones=12);s.card('w','wolf','deepseek',down=True);v=s.say(7);s.flip('f',v('fox',-.4));s.tear('f',v('fox',.35));s.flip('w',v('wolf',-.4));s.medal('w',v('mayor',-.05));s.light(v('wolf'),'red')

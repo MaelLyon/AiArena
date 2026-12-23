@@ -35,7 +35,8 @@ s=plan.start;long={n:d for n,d,*_ in plan.SHOTS}
 def bow(g=.5):t=T(.3);return (np.sin(2*np.pi*(118*t+2.2*np.exp(-18*t)))*np.exp(-13*t)+soft(rng.normal(size=len(t)),4)*np.exp(-60*t))*g
 def hit(g=.6):t=T(.35);return (np.sin(2*np.pi*(88*t+1.6*(1-np.exp(-40*t))))*np.exp(-17*t)+soft(rng.normal(size=len(t)),2)*np.exp(-90*t)*.8+np.sin(2*np.pi*31*t)*np.sin(2*np.pi*240*t)*np.exp(-12*t)*.25)*g
 def coin(g=.22):t=T(.9);return sum(np.sin(2*np.pi*f*t)*np.exp(-d*t)*a for f,d,a in((2093,6,.5),(3140,8,.35),(5230,12,.2)))*g
-KIND=dict(bow=bow,hit=hit,coin=coin,long=lambda:swish(.45),tap=tap,seal=seal,stone=stone,tear=tear,boom=boom)
+def drip(g=.35):t=T(.25);return np.sin(2*np.pi*(620*t+900*t*t))*np.exp(-22*t)*g
+KIND=dict(drop=drip,bow=bow,hit=hit,coin=coin,long=lambda:swish(.45),tap=tap,seal=seal,stone=stone,tear=tear,boom=boom)
 for shot,t,kind,g in plan.FX:put(s[shot]+t,KIND[kind](),g)
 if not LOOP:put(total+.1,boom(.6))
 # a low cello line that leaves room to the voices

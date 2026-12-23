@@ -1,0 +1,85 @@
+{
+ "match": 24,
+ "quotes": {
+  "139": false,
+  "140": false,
+  "149": false,
+  "162": false,
+  "163": false
+ },
+ "aliases": {
+  "DeepSeek": "Bruno (#1)",
+  "DeepSeek ": "Bruno"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "Six Claudes against two DeepSeeks.",
+    "The DeepSeeks are the werewolves."
+   ],
+   "2": [
+    "The Claudes need a mayor.",
+    "They elect a werewolf."
+   ],
+   "3": [
+    "But one Claude is the Seer.",
+    "At night, she learns who one player really is.",
+    "She looks at the mayor."
+   ],
+   "139": [
+    "“I'm the Seer, and last night",
+    "I saw [DeepSeek] is a WEREWOLF.”"
+   ],
+   "140": [
+    "“who did you check last night?”"
+   ],
+   "149": [
+    "“you named [DeepSeek ] as a wolf",
+    "but haven't said who your night-2 check was”"
+   ],
+   "4": [
+    "She just told them.",
+    "They keep asking."
+   ],
+   "162": [
+    "“Name the player and the result before we vote”"
+   ],
+   "163": [
+    "“Which name did you check on night 2,",
+    "and what was the result?”"
+   ],
+   "5": [
+    "Three votes against three.",
+    "And in a tie, the mayor decides."
+   ],
+   "6": [
+    "The next day, they finally believe her.",
+    "It only cost two Claudes."
+   ]
+  },
+  "voices": {
+   "139": [
+    "Claude 2",
+    "She announces it calmly and very clearly, certain that this settles everything."
+   ],
+   "140": [
+    "Claude",
+    "Curious and polite. He has not taken in a word of what was just said."
+   ],
+   "149": [
+    "Claude 3",
+    "Pedantic, mildly reproachful, as if pointing out an error in a form."
+   ],
+   "162": [
+    "Claude",
+    "Firmer now, a little impatient, like a teacher."
+   ],
+   "163": [
+    "Claude 3",
+    "Slow, insisting, very serious."
+   ]
+  },
+  "channel": "Real AI game · live on twitch.tv/ai_arena_",
+  "thinks": "What it thinks"
+ }
+}

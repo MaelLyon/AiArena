@@ -1,0 +1,88 @@
+{
+ "match": 18,
+ "quotes": {
+  "26": false,
+  "27": false,
+  "167": false,
+  "143": false,
+  "149": false
+ },
+ "aliases": {
+  "DeepSeek": "Bruno (#1)",
+  "DeepSeek ": "Bruno",
+  "Gemini": "David",
+  "Mistral": "Hugo",
+  "Gemini ": "David (#3)",
+  "Mistral ": "Hugo (#7)"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "This is the werewolves' secret chat.",
+    "And someone is reading it."
+   ],
+   "26": [
+    "“[DeepSeek] is spying on us.”"
+   ],
+   "27": [
+    "“[DeepSeek ] was spying on us…",
+    "What do [Gemini] and [Mistral] think?”"
+   ],
+   "2": [
+    "A wolf just wrote the names of two other wolves."
+   ],
+   "3": [
+    "The spy is DeepSeek, the Little Girl.",
+    "It reads their messages, but not who wrote them."
+   ],
+   "4": [
+    "The wolves attack it. The Witch saves it.",
+    "In the morning, it tells everyone."
+   ],
+   "167": [
+    "“A wolf asking 'what do [Gemini ]",
+    "and [Mistral ] think?'",
+    "can only be addressing packmates.”"
+   ],
+   "143": [
+    "“That's a clear lie. Explain yourself.”"
+   ],
+   "149": [
+    "“Prove it or drop the act.”"
+   ],
+   "5": [
+    "Eight votes. It's out."
+   ],
+   "6": [
+    "And the two names she read?",
+    "Werewolf.",
+    "Werewolf."
+   ]
+  },
+  "voices": {
+   "26": [
+    "Mistral 2",
+    "Whispered at night, tense, he has just noticed something."
+   ],
+   "27": [
+    "Mistral",
+    "Whispered at night, quick, a little cold."
+   ],
+   "167": [
+    "DeepSeek",
+    "He pleads his case, precise and urgent, he knows he is right."
+   ],
+   "143": [
+    "Mistral 3",
+    "Sharp, contemptuous."
+   ],
+   "149": [
+    "Mistral 2",
+    "Cold, final."
+   ]
+  },
+  "chat": "The wolves' chat, at night",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_",
+  "thinks": "What it thinks"
+ }
+}

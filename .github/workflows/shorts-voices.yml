@@ -1,0 +1,84 @@
+# Makes the voices of shorts (scripts/shorts/look/tools/voices.py: open models, no key), off the VPS: one machine per short,
+# then all the voices on the branch "shorts-voices", replaced each time. Uses no secret and does not touch the site. Started by hand.
+name: Shorts, voices
+
+on:
+  workflow_dispatch:
+    inputs:
+      stories:
+        description: Shorts to give voices to (names of texts/), separated by commas
+        required: true
+      only:
+        description: Only these lines (their names, separated by commas); empty, those that have no voice yet
+        default: ""
+      takes:
+        description: Tries of each line, the clearest is kept
+        default: "3"
+
+permissions:
+  contents: write
+
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      stories: ${{ steps.s.outputs.stories }}
+    steps:
+      - id: s
+        env:
+          STORIES: ${{ inputs.stories }}
+        run: echo "stories=$(jq -cn --arg s "$STORIES" '$s | split(",") | map(select(test("^[0-9a-z]+$")))')" >> "$GITHUB_OUTPUT"
+
+  speak:
+    needs: list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        story: ${{ fromJSON(needs.list.outputs.stories) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Models
+        run: |
+          command -v ffmpeg > /dev/null && command -v sox > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox)
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet
+          export UV_TORCH_BACKEND=cpu
+          bash scripts/shorts/look/tools/voices_setup.sh "$RUNNER_TEMP/vx"
+      - name: Speak
+        env:
+          STORY: ${{ matrix.story }}
+          ONLY: ${{ inputs.only }}
+          TAKES: ${{ inputs.takes }}
+        run: |
+          "$RUNNER_TEMP/vx/venv/bin/python" -u scripts/shorts/look/tools/voices.py "$RUNNER_TEMP/vx" "$STORY" --takes "$TAKES" ${ONLY:+--only "$ONLY"} | tee "scripts/shorts/look/voix/heard-$STORY.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voices-${{ matrix.story }}
+          path: |
+            scripts/shorts/look/voix/${{ matrix.story }}
+            scripts/shorts/look/voix/heard-${{ matrix.story }}.txt
+          retention-days: 3
+
+  join:
+    needs: speak
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: voices-*
+          merge-multiple: true
+          path: out
+      - name: Join and push
+        run: |
+          cd out
+          git init -q -b shorts-voices
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add . && git commit -qm "Voices of shorts"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)" \
+            push -qf "https://github.com/${{ github.repository }}.git" shorts-voices

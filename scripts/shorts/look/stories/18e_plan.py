@@ -1,0 +1,10 @@
+# Game 18, "last wish": Gemini, dying mayor, hands the medal to the wolf that killed it, for its voting record.
+s=Shot('accroche','two','night',lead=.05,tail=.35);s.card('g','idiot','gemini',down=True);s.card('w','wolf','mistral');s.medal('g');v=s.say(1);s.move('w',.15,dx=-.5,d=.3,hop=.4);s.tear('g',.45);s.move('w',1.2,dx=.5,d=.5,quiet=True);s.medal('w',v('killer'))
+s=Shot('maire','one',tail=.25);s.card('g','idiot','gemini',down=True);s.medal('g');v=s.say(2);s.tear('g',v('dies'));s.light(v('dies'),'cold')
+s=Shot('voeu','duo','thought',tail=.25);s.card('g','idiot','gemini',torn=True);s.card('w','wolf','mistral',tag='seal',down=True);s.medal('g');v=s.say(449,thought=True);s.medal('w',v('reliable',.1))
+s=Shot('bilan','one',tail=.15);s.card('w','wolf','mistral',down=True);s.medal('w');s.say(3)
+s=Shot('trois','row',tail=.35);s.card('a','girl','deepseek',tag='seal',down=True);s.card('b','hunter','mistral',tag='seal',down=True);s.card('c','villager','gemini',tag='seal',down=True);v=s.say(4)
+for i,w,n in(('a','little','innocent'),('b','hunter','innocent#2'),('c','villager','innocent#3')):s.flip(i,v(w,-.35),loud=False);s.tear(i,v(n))
+s=Shot('loup','one',tail=.4);s.card('w','wolf','mistral',down=True);s.medal('w');v=s.say(5);s.flip('w',v('werewolf',-.4));s.light(v('werewolf'),'red')
+s=Shot('ment','duo','warm',tail=.25);s.card('w','wolf','mistral',down=True);s.card('o','doctor','mistral_2',tag='seal',down=True);s.medal('w');s.say(473,'w')
+s=Shot('fin','one',tail=.8);s.card('w','wolf','mistral');s.medal('w');v=s.say(6);s.stones('w',v('three',-.1),5,.15);s.tear('w',v('out'))

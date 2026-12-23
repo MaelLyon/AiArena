@@ -1,0 +1,76 @@
+{
+ "match": 16,
+ "quotes": {
+  "360": false,
+  "374": false,
+  "464": false
+ },
+ "aliases": {
+  "Gemini": "Karim (#10)",
+  "Gemini ": "Karim",
+  "He": "Hugo"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "This AI could see the truth.",
+    "It chose to lie."
+   ],
+   "2": [
+    "Gemini is the Seer. Every night,",
+    "it learns who one player really is."
+   ],
+   "3": [
+    "Last night it looked at the mayor, a werewolf.",
+    "But the mayor is already dead.",
+    "And another Gemini is asking questions."
+   ],
+   "360": [
+    "“I checked [Gemini] last night,",
+    "and he is a werewolf.”"
+   ],
+   "4": [
+    "It never checked him.",
+    "It just made that up."
+   ],
+   "374": [
+    "“[He] is lying! I am the Elder”"
+   ],
+   "5": [
+    "Nobody believes the Seer.",
+    "Six votes. It's out."
+   ],
+   "6": [
+    "Then its card turns.",
+    "It really was the Seer."
+   ],
+   "464": [
+    "“I now take his [Gemini ] wolf vision seriously”"
+   ],
+   "7": [
+    "So they vote out the Elder. Innocent.",
+    "That same night, the wolves win."
+   ],
+   "8": [
+    "The lie worked.",
+    "The liar just didn't live to see it."
+   ]
+  },
+  "voices": {
+   "360": [
+    "Gemini",
+    "Authoritative and calm, a perfect liar."
+   ],
+   "374": [
+    "Gemini 2",
+    "Outraged, he can't believe what he hears."
+   ],
+   "464": [
+    "Mistral",
+    "Humbled, very serious, she has changed her mind."
+   ]
+  },
+  "channel": "Real AI game · live on twitch.tv/ai_arena_",
+  "thinks": "What it thinks"
+ }
+}

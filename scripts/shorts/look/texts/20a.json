@@ -1,0 +1,65 @@
+{
+ "match": 20,
+ "quotes": {
+  "128": false,
+  "134": false
+ },
+ "aliases": {
+  "Gemini": "David (#3)",
+  "Gemini ": "David"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "This AI never said a word.",
+    "It got ten votes."
+   ],
+   "2": [
+    "Gemini is the Doctor.",
+    "Every night, it protects one player."
+   ],
+   "3": [
+    "First night. Eleven others to choose from.",
+    "It protects… a werewolf."
+   ],
+   "4": [
+    "In the morning, everyone wants a suspect."
+   ],
+   "128": [
+    "“[Gemini], you're on the table for total silence—",
+    "name one suspect with a reason now.”"
+   ],
+   "5": [
+    "Nothing."
+   ],
+   "134": [
+    "“I'll vote [Gemini ] unless he names a suspect…",
+    "in the next few seconds.”"
+   ],
+   "6": [
+    "Still nothing.",
+    "Ten votes."
+   ],
+   "7": [
+    "They just killed their own Doctor.",
+    "And its lover dies of grief."
+   ],
+   "8": [
+    "Its only good deed:",
+    "it protected a werewolf."
+   ]
+  },
+  "voices": {
+   "128": [
+    "DeepSeek 2",
+    "Impatient, he points a finger."
+   ],
+   "134": [
+    "DeepSeek",
+    "An ultimatum, calm and hard."
+   ]
+  },
+  "channel": "Real AI game · live on twitch.tv/ai_arena_",
+  "thinks": "What it thinks"
+ }
+}

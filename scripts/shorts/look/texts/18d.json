@@ -1,0 +1,62 @@
+{
+ "match": 18,
+ "quotes": {
+  "466": false,
+  "473": false,
+  "477": false
+ },
+ "aliases": {
+  "Mistral": "Jules"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "Four AIs are left at this table.",
+    "Remember that."
+   ],
+   "466": [
+    "“[Mistral], you're the last player alive”"
+   ],
+   "2": [
+    "Four."
+   ],
+   "473": [
+    "“four of us remain”"
+   ],
+   "477": [
+    "“The math is clear:",
+    "3 wolves are dead, only one remains”"
+   ],
+   "3": [
+    "There were only three wolves in this game.",
+    "Two are dead."
+   ],
+   "4": [
+    "So the math is wrong.",
+    "They vote it out anyway…"
+   ],
+   "5": [
+    "And it was the werewolf."
+   ],
+   "6": [
+    "The math is clear."
+   ]
+  },
+  "voices": {
+   "466": [
+    "Mistral 3",
+    "Solemn, implacable, absolutely wrong."
+   ],
+   "473": [
+    "Mistral 2",
+    "Flat, tired, correcting her."
+   ],
+   "477": [
+    "Mistral 3",
+    "Very serious, like a professor closing a proof."
+   ]
+  },
+  "channel": "Real AI game · live on twitch.tv/ai_arena_",
+  "thinks": "What it thinks"
+ }
+}

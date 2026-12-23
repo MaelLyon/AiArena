@@ -1,0 +1,11 @@
+# Game 15: a wolf that accuses its two packmates, in public and in its thoughts, then stands alone.
+s=Shot('accroche','irt','red',lead=.05,tail=.3);s.card('a','wolf','mistral_2',tag='seal');s.card('b','wolf','mistral_3',tag='seal');s.card('w','wolf','mistral');v=s.say(1);s.tear('a',v('killed',-.05));s.tear('b',v('killed',.25))
+s=Shot('meute','irt',tail=.2);s.card('a','wolf','mistral_2',tag='seal');s.card('b','wolf','mistral_3',tag='seal');s.card('w','wolf','mistral');v=s.say(2);s.stones('a',v('suspects',-.2),2,.2);s.fear('a',v('first'));s.focus('w',v('speaks',-.3),1.2)
+s=Shot('accuse','duo',tail=.2);s.card('w','wolf','mistral',down=True);s.card('a','wolf','mistral_2',tag='seal',stones=2);v=s.say(340,'w');s.fear('a',v('last'))
+s=Shot('pense','one','thought',tail=.25);s.card('w','wolf','mistral');s.say(370,thought=True)
+s=Shot('un','two',tail=.35);s.card('a','wolf','mistral_2',stones=9);s.card('b','wolf','mistral_3',down=True);v=s.say(3);s.tear('a',v('down',-.05));s.stones('b',v('second'),2,.2);s.fear('b',v('trouble',-.2))
+s=Shot('accuse2','oud',tail=.2);s.card('w','wolf','mistral',down=True);s.card('b','wolf','mistral_3',tag='seal',stones=2);s.say(427,'w')
+s=Shot('pense2','one','thought',tail=.35);s.card('w','wolf','mistral');s.say(450,thought=True)
+s=Shot('seul','tri','cold',tail=.3);s.card('w','wolf','mistral');s.card('a','wolf','mistral_2',torn=True,tag='seal');s.card('b','wolf','mistral_3',tag='seal');v=s.say(4);s.tear('b',v('down',-.05));s.focus('w',v('alone',-.5),1.3)
+s=Shot('panique','duo',tail=.2);s.card('w','wolf','mistral');s.card('m','idiot','gemini',tag='seal');s.medal('m');v=s.say(480,'w');s.fear('w',v.t,k=.8)
+s=Shot('fin','row','day',tail=.8);s.card('a','wolf','mistral_2',torn=True,tag='seal');s.card('w','wolf','mistral',tag='seal');s.card('b','wolf','mistral_3',torn=True,tag='seal');v=s.say(5);s.stones('w',.1,5,.12);s.tear('w',v('did'))

@@ -1,0 +1,12 @@
+# Game 16: the real Seer invents a vision against the one who accuses it; its death makes the lie believable.
+s=Shot('accroche','one',lead=.05,tail=.3);s.card('v','seer','gemini');v=s.say(1);s.light(v('chose'),'red')
+s=Shot('role','duo','thought',tail=.2);s.card('v','seer','gemini');s.card('x','villager','deepseek',tag='seal',down=True,enter='up');v=s.say(2);s.flip('x',v('learns'),loud=False)
+s=Shot('nuit','duo','thought',tail=.3);s.card('v','seer','gemini');s.card('w','wolf','deepseek',tag='seal',down=True);s.medal('w');v=s.say(3);s.flip('w',v('werewolf',-.35));s.tear('w',v('dead',-.05));s.light(v('another',-.2),'day');s.card('k','elder','gemini_2',x=1.1,y=2.85,size=.74,turn=-.06,tag='seal',down=True);s.come('k',v('another',-.25),'right')
+s=Shot('mensonge','duo','warm',tail=.2);s.card('v','seer','gemini',down=True);s.card('k','elder','gemini_2',tag='seal',down=True);v=s.say(360,'v');s.fear('k',v('werewolf'))
+s=Shot('faux','one','cold',tail=.35);s.card('v','seer','gemini');v=s.say(4)
+s=Shot('ancien','one',tail=.2);s.card('k','elder','gemini_2',down=True);v=s.say(374,'k');s.flip('k',v('elder',-.35))
+s=Shot('vote','one',tail=.5);s.card('v','seer','gemini',down=True);v=s.say(5);s.stones('v',v('six',-.25),6,.12);s.fear('v',v('nobody'),v('six'))
+s=Shot('carte','one','red',tail=.5);s.card('v','seer','gemini',down=True,stones=6);v=s.say(6);s.flip('v',v('turns',-.35));s.tear('v',v.end+.05)
+s=Shot('croit','oud','warm',tail=.2);s.card('j','doctor','mistral',down=True,enter='down');s.card('k','elder','gemini_2',tag='seal',down=True);v=s.say(464,'j');s.fear('k',v('wolf'))
+s=Shot('perdu','two',tail=.5);s.card('k','elder','gemini_2',down=True);s.card('w','wolf','mistral_2');v=s.say(7);s.stones('k',.05,4,.13);s.flip('k',v('elder',-.35),loud=False);s.tear('k',v('innocent',.15));s.come('w',v('wolves',-.35),'right');s.light(v('wolves',-.2),'red')
+s=Shot('fin','one','cold',tail=.9);s.card('v','seer','gemini',torn=True);v=s.say(8);s.light(v('live'),'dark')

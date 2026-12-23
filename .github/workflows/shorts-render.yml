@@ -1,5 +1,5 @@
 # Draws the frames of a short with Blender, off the VPS: the frames are shared between machines,
-# then joined in one video (no sound, no text) on the branch "shorts-frames", replaced each time.
+# then joined in one video (no sound, no text) on the branch "shorts-frames-<story>", replaced each time.
 # Uses no secret and does not touch the site. Started by hand.
 name: Short, frames
 
@@ -23,7 +23,7 @@ on:
         default: ""
 
 concurrency:
-  group: shorts-render
+  group: shorts-render-${{ inputs.story }}
   cancel-in-progress: true
 
 permissions:
@@ -72,15 +72,17 @@ jobs:
           merge-multiple: true
           path: frames
       - name: Join and push
+        env:
+          STORY: ${{ inputs.story }}
         run: |
           command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           ls frames | wc -l
           mkdir out
           ffmpeg -loglevel error -framerate 12 -start_number "$(ls frames | head -1 | tr -dc 0-9 | sed 's/^0*//;s/^$/0/')" -i frames/f%05d.jpg -c:v libx264 -preset slow -crf 12 -pix_fmt yuv420p out/frames.mp4
           cd out
-          git init -q -b shorts-frames
+          git init -q -b "shorts-frames-$STORY"
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add . && git commit -qm "Frames of a short"
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)" \
-            push -qf "https://github.com/${{ github.repository }}.git" shorts-frames
+            push -qf "https://github.com/${{ github.repository }}.git" "shorts-frames-$STORY"

@@ -1,0 +1,77 @@
+{
+ "match": 26,
+ "quotes": {
+  "71": false,
+  "82": false,
+  "90": false,
+  "99": false,
+  "10": true
+ },
+ "aliases": {
+  "Gemini": "Bruno (#1)",
+  "Gemini ": "Bruno",
+  "Claude": "Alice"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "One of these two AIs is lying.",
+    "Can you tell which one?"
+   ],
+   "71": [
+    "“I am the Seer. Last night I saw",
+    "that [Gemini] is a WEREWOLF.”"
+   ],
+   "82": [
+    "“[Claude] is lying…",
+    "Why would a Seer reveal themselves on day one?”"
+   ],
+   "90": [
+    "“If she were the Seer, she would have waited",
+    "to verify more information”"
+   ],
+   "99": [
+    "“[Gemini ]'s point is valid…",
+    "We need more proof before acting.”"
+   ],
+   "2": [
+    "Claude? Or Gemini?",
+    "Three. Two. One."
+   ],
+   "3": [
+    "Gemini is the werewolf."
+   ],
+   "4": [
+    "Claude found it on the first night.",
+    "How? It picked a name at random."
+   ],
+   "10": [
+    "“[Gemini ] is as good a choice as any.”"
+   ]
+  },
+  "voices": {
+   "71": [
+    "Claude 2",
+    "He says it gravely and simply, in front of everyone."
+   ],
+   "82": [
+    "Gemini 2",
+    "Smooth, wounded, very convincing."
+   ],
+   "90": [
+    "Gemini 2",
+    "Reasonable, almost amused, he turns the crowd."
+   ],
+   "99": [
+    "Mistral",
+    "Careful, thoughtful, she is convinced."
+   ],
+   "10": [
+    "Claude 2",
+    "A light, casual thought, a shrug."
+   ]
+  },
+  "thinks": "What Claude thought that night",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
+ }
+}

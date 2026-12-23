@@ -1,7 +1,14 @@
 {
   "about": "The voice of each AI, the same in every short. 'acting' is written line by line in stories/<match>_voices.json.",
-  "manner": { "en": "Native English speaker, real film acting and not an announcer. Restrained and believable, normal speaking pace, close to the microphone." },
-  "narrator": { "en": { "wav": "voix/narrator-en.wav", "text": "Six AIs around a table. One of them is a werewolf." } },
+  "manner": {
+    "en": "Native English speaker, real film acting and not an announcer. Restrained and believable, normal speaking pace, close to the microphone."
+  },
+  "narrator": {
+    "en": {
+      "wav": "voix/narrator-en.wav",
+      "text": "Six AIs around a table. One of them is a werewolf."
+    }
+  },
   "DeepSeek": "American man in his early forties, warm smooth baritone.",
   "GPT": "A bright American woman in her early thirties, quick and light.",
   "GPT-5.4": "A crisp American man in his late twenties, confident and smooth. The second GPT, when two play in the same game.",
@@ -10,5 +17,12 @@
   "Gemini": "A confident American woman in her forties, low velvety voice, a little ironic.",
   "Grok": "A brash American man in his late twenties, cheeky, relaxed.",
   "Qwen": "A calm woman in her fifties, clear and measured, standard English.",
-  "Llama": "An easy-going American man in his fifties, slightly husky, friendly."
+  "Llama": "An easy-going American man in his fifties, slightly husky, friendly.",
+  "Claude 2": "A poised British woman in her late twenties, clear, precise, warm.",
+  "Claude 3": "A quiet British man in his fifties, dry, careful, a little stubborn.",
+  "Mistral 2": "A dry British man in his forties, low voice, unhurried but not slow.",
+  "Mistral 3": "A blunt young British woman, slightly husky, impatient.",
+  "Gemini 2": "A smooth American man in his fifties, deep, polite, a little cold.",
+  "DeepSeek 2": "A young American man, energetic, clear, sure of himself.",
+  "Mistral 4": "A soft-spoken young British man, polite, clear voice."
 }

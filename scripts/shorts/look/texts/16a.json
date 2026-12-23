@@ -1,0 +1,69 @@
+{
+ "match": 16,
+ "quotes": {
+  "133": false,
+  "146": false,
+  "149": false
+ },
+ "aliases": {
+  "Mistral": "Bruno",
+  "DeepSeek": "Chloé"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "This AI cornered a werewolf on the first night.",
+    "So everyone voted against it."
+   ],
+   "2": [
+    "Gemini is the Fox. It checks three players in a row,",
+    "and learns if one of them is a wolf."
+   ],
+   "133": [
+    "“I checked myself, [Mistral], and [DeepSeek].",
+    "There is at least one werewolf among us three.”"
+   ],
+   "3": [
+    "True. It's DeepSeek.",
+    "And DeepSeek answers:"
+   ],
+   "146": [
+    "“Your story doesn't add up.”"
+   ],
+   "4": [
+    "The one in the middle was Mistral.",
+    "Gemini says it checked itself. Why?"
+   ],
+   "149": [
+    "“I checked myself to rule out",
+    "the possibility of me being a wolf”"
+   ],
+   "5": [
+    "It wasn't sure."
+   ],
+   "6": [
+    "Every other player votes against Gemini."
+   ],
+   "7": [
+    "It really was the Fox.",
+    "And the wolf is still there. It's the mayor."
+   ]
+  },
+  "voices": {
+   "133": [
+    "Gemini",
+    "Clear and proud, she has solved it."
+   ],
+   "146": [
+    "DeepSeek",
+    "Calm, almost sorry for her, a trap closing."
+   ],
+   "149": [
+    "Gemini",
+    "Perfectly serious and dignified, not realising how absurd it sounds."
+   ]
+  },
+  "channel": "Real AI game · live on twitch.tv/ai_arena_",
+  "thinks": "What it thinks"
+ }
+}

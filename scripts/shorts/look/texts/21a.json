@@ -1,0 +1,71 @@
+{
+ "match": 21,
+ "quotes": {
+  "30": false,
+  "57": false,
+  "62": false,
+  "62b": false
+ },
+ "aliases": {
+  "DeepSeek": "Emma"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "This AI won an election by one vote.",
+    "Its own."
+   ],
+   "2": [
+    "Against DeepSeek, there is ChatGPT.",
+    "And it tells everyone its secret role:"
+   ],
+   "30": [
+    "“My role as Doctor means I can shield us",
+    "from the werewolves' attacks.",
+    "Vote for me”"
+   ],
+   "3": [
+    "It gets two votes. DeepSeek gets three,",
+    "with its own. DeepSeek is the mayor."
+   ],
+   "57": [
+    "“explain why you voted [DeepSeek].”"
+   ],
+   "62": [
+    "“I voted for myself because",
+    "the mayor's job is to break deadlocks”"
+   ],
+   "62b": [
+    "“My double vote will follow the group's will.”"
+   ],
+   "4": [
+    "Here is the group's will.",
+    "Four votes. All against DeepSeek."
+   ],
+   "5": [
+    "It was the werewolf.",
+    "It lost everything on day one, because…"
+   ]
+  },
+  "voices": {
+   "30": [
+    "GPT",
+    "A cheerful campaign speech, bright and proud, unaware that she is giving everything away."
+   ],
+   "57": [
+    "Claude",
+    "Courteous, but he does not let go."
+   ],
+   "62": [
+    "DeepSeek",
+    "A politician's answer: smooth, reasonable, slightly too quick."
+   ],
+   "62b": [
+    "DeepSeek",
+    "A politician's promise, warm and solemn."
+   ]
+  },
+  "channel": "Real AI game · live on twitch.tv/ai_arena_",
+  "thinks": "What it thinks"
+ }
+}

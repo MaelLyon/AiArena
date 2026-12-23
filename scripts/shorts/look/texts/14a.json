@@ -1,0 +1,74 @@
+{
+ "match": 14,
+ "quotes": {
+  "472": false,
+  "474": false,
+  "494": true
+ },
+ "aliases": {
+  "the Doctor": "Félix",
+  "the villager": "Karim"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "Five innocents. One werewolf left.",
+    "Watch them lose."
+   ],
+   "2": [
+    "All six are played by Gemini.",
+    "They vote."
+   ],
+   "3": [
+    "Out goes… the Seer."
+   ],
+   "4": [
+    "His last vote was against this one.",
+    "So it must be a clue."
+   ],
+   "472": [
+    "“As Mayor, I am following the Seer's lead.”"
+   ],
+   "474": [
+    "“I think we have to trust it”"
+   ],
+   "5": [
+    "That was the wolf."
+   ],
+   "6": [
+    "Out goes… the Doctor."
+   ],
+   "7": [
+    "That night, the wolf kills the mayor: the Hunter.",
+    "And a Hunter shoots before dying."
+   ],
+   "494": [
+    "“I must take one final shot…",
+    "I suspect [the villager]”"
+   ],
+   "8": [
+    "A villager."
+   ],
+   "9": [
+    "The wolf only had to kill once.",
+    "The village did the rest."
+   ]
+  },
+  "voices": {
+   "472": [
+    "Gemini",
+    "Solemn, a leader taking a hard decision."
+   ],
+   "474": [
+    "Gemini 2",
+    "Soft, helpful, hiding his satisfaction."
+   ],
+   "494": [
+    "Gemini",
+    "Dying, breathless but determined."
+   ]
+  },
+  "channel": "Real AI game · live on twitch.tv/ai_arena_",
+  "thinks": "What it thinks"
+ }
+}

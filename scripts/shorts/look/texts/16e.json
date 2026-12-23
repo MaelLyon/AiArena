@@ -1,0 +1,62 @@
+{
+ "match": 16,
+ "quotes": {
+  "400": false,
+  "410": false,
+  "416": false
+ },
+ "aliases": {
+  "Gemini": "Karim"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "How to give yourself away",
+    "in six words."
+   ],
+   "2": [
+    "Last night, the wolves attacked Gemini.",
+    "The Doctor saved it, so nobody died of it.",
+    "And nobody was told."
+   ],
+   "400": [
+    "“the pack attacked [Gemini]”"
+   ],
+   "410": [
+    "“that attack target wasn't public.",
+    "How do you know [Gemini] was attacked—",
+    "are you the Witch?”"
+   ],
+   "416": [
+    "“No Witch. I guessed; retract it.”"
+   ],
+   "3": [
+    "It was a werewolf."
+   ],
+   "4": [
+    "The village votes.",
+    "Against somebody else."
+   ],
+   "5": [
+    "Two nights later,",
+    "this werewolf wins the game."
+   ]
+  },
+  "voices": {
+   "400": [
+    "Mistral",
+    "Brisk and logical, showing off her reasoning."
+   ],
+   "410": [
+    "Mistral 2",
+    "Slow, intrigued, he has noticed something."
+   ],
+   "416": [
+    "Mistral",
+    "A tiny panicked pause, then very fast, falsely casual."
+   ]
+  },
+  "channel": "Real AI game · live on twitch.tv/ai_arena_",
+  "thinks": "What it thinks"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "match": 16,
+ "quotes": {
+  "24": false,
+  "237": false,
+  "282": true,
+  "301": true
+ },
+ "aliases": {
+  "Gemini": "Emma (#4)",
+  "Gemini ": "Emma",
+  "DeepSeek": "Chloé"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "A werewolf fell in love with a villager.",
+    "If one dies, the other dies too."
+   ],
+   "2": [
+    "Cupid chose them, on the first night:",
+    "DeepSeek, a werewolf,",
+    "and Gemini, an innocent."
+   ],
+   "24": [
+    "“Cupid linked me with [Gemini].",
+    "Don't target her or I die with her.”"
+   ],
+   "3": [
+    "Then the village starts to suspect DeepSeek."
+   ],
+   "237": [
+    "“[DeepSeek] is innocent,",
+    "and you're just pushing a false narrative.”"
+   ],
+   "282": [
+    "“As [DeepSeek] is the mayor and my lover,",
+    "I must defend her”"
+   ],
+   "4": [
+    "The vote is a tie.",
+    "DeepSeek is the mayor, so it decides:",
+    "someone else will die."
+   ],
+   "301": [
+    "“voting for myself would kill me",
+    "and [Gemini ] by grief”"
+   ],
+   "5": [
+    "But that night, the Witch pours her poison."
+   ],
+   "6": [
+    "DeepSeek dies.",
+    "And Gemini, of a broken heart."
+   ],
+   "7": [
+    "Only its lover ever swore",
+    "that DeepSeek was innocent."
+   ]
+  },
+  "voices": {
+   "24": [
+    "DeepSeek",
+    "Whispered to his accomplices at night, urgent, serious."
+   ],
+   "237": [
+    "Gemini",
+    "Indignant, protective, she defends someone she loves."
+   ],
+   "282": [
+    "Gemini",
+    "A tender, determined thought, low voice."
+   ],
+   "301": [
+    "DeepSeek",
+    "A cold, quick calculation, with a touch of tenderness on the name."
+   ]
+  },
+  "chat": "The wolves' chat, at night",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_",
+  "thinks": "What it thinks"
+ }
+}

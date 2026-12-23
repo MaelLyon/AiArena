@@ -1,0 +1,11 @@
+# Game 15: the Doctor tells a wolf it was attacked, and the wolf believes it.
+s=Shot('accroche','one','red',lead=.05,tail=.35);s.card('w','wolf','mistral');v=s.say(1);s.fear('w',v('attacked',-.4))
+s=Shot('protege','duo','night',tail=.3);s.card('d','doctor','mistral_2',enter='down');s.card('w','wolf','mistral',tag='seal',down=True);v=s.say(2);s.move('d',v('protects'),dy=.7,dx=-.35,d=.5);s.flip('w',v('wolf',-.4));s.light(v('wolf'),'red')
+s=Shot('matin','one','warm',tail=.1);s.card('d','doctor','mistral_2');s.say(3)
+s=Shot('dit','duo','warm',tail=.2);s.card('d','doctor','mistral_2');s.card('w','wolf','mistral',tag='seal',down=True);s.say(90,'d')
+s=Shot('faux','two','night',tail=.3);s.card('w','wolf','mistral');s.card('c','cupid','mistral_3',down=True);v=s.say(4);s.move('w',v('attacking',-.15),dx=.55,d=.3,hop=.4);s.tear('c',v('someone'));s.move('w',v('someone',.3),dx=-.55,quiet=True)
+s=Shot('croit','one','thought',tail=.15);s.card('w','wolf','mistral');s.say(92,thought=True);s.fear('w',.1,k=.8);s.say(5,gap=.35)
+s=Shot('victime','one','warm',tail=.2);s.card('w','wolf','mistral',down=True);s.say(101,'w')
+s=Shot('juge','oud','thought',tail=.2);s.card('m','idiot','gemini',down=True);s.medal('m');s.card('d','doctor','mistral_2',tag='seal',down=True);s.say(136,thought=True)
+s=Shot('accuse','two',tail=.6);s.card('d','doctor','mistral_2',down=True);s.card('w','wolf','mistral',down=True);v=s.say(6);s.stones('d',v('blame',-.1),4,.14);s.flip('d',v('doctor#2',-.4));s.tear('d',v.end+.1)
+s=Shot('fin','one','red',tail=.9);s.card('w','wolf','mistral',down=True);v=s.say(7);s.flip('w',v('wolf',-.4))

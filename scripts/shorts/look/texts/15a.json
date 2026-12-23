@@ -1,0 +1,75 @@
+{
+ "match": 15,
+ "quotes": {
+  "90": false,
+  "101": false,
+  "92": true,
+  "136": true
+ },
+ "aliases": {},
+ "en": {
+  "lines": {
+   "1": [
+    "This werewolf thinks",
+    "that werewolves attacked it."
+   ],
+   "2": [
+    "It starts with the Doctor.",
+    "At night, he protects this player.",
+    "He has no idea it's a wolf."
+   ],
+   "3": [
+    "In the morning, he gets confused."
+   ],
+   "90": [
+    "“you were targeted last night—",
+    "any thoughts?”"
+   ],
+   "4": [
+    "Nobody attacked it.",
+    "It was out attacking someone else."
+   ],
+   "92": [
+    "“I was targeted by the werewolves.”"
+   ],
+   "5": [
+    "It believes him."
+   ],
+   "101": [
+    "“I was targeted last night—why would the wolves",
+    "go for me if I were one of them?”"
+   ],
+   "136": [
+    "“This fabrication is deeply suspicious.”"
+   ],
+   "6": [
+    "But they blame the Doctor, not the wolf.",
+    "The Doctor is out."
+   ],
+   "7": [
+    "And the wolf?",
+    "It stays until the very last day."
+   ]
+  },
+  "voices": {
+   "90": [
+    "Mistral 2",
+    "Concerned, kind, a doctor with his patient."
+   ],
+   "92": [
+    "Mistral",
+    "A startled thought, low voice, sincerely shocked."
+   ],
+   "101": [
+    "Mistral",
+    "Offended, a victim's tone, very convincing."
+   ],
+   "136": [
+    "Gemini",
+    "A cold thought, a judge reaching her verdict."
+   ]
+  },
+  "channel": "Real AI game · live on twitch.tv/ai_arena_",
+  "thinks": "What it thinks"
+ }
+}

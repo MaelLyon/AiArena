@@ -1,0 +1,87 @@
+{
+ "match": 15,
+ "quotes": {
+  "340": false,
+  "370": true,
+  "427": false,
+  "450": true,
+  "480": false
+ },
+ "aliases": {
+  "her": "Gabrielle",
+  "my packmate": "Gabrielle",
+  "Félix": "Félix",
+  "the other wolf": "Félix",
+  "the mayor": "Alice"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "This werewolf hunted werewolves.",
+    "It got its whole pack killed."
+   ],
+   "2": [
+    "All three wolves are played by Mistral.",
+    "The village suspects the first one.",
+    "Its packmate speaks up:"
+   ],
+   "340": [
+    "“Vote [her] now—",
+    "she's the last wolf standing.”"
+   ],
+   "370": [
+    "“To protect the pack,",
+    "I should vote [my packmate]”"
+   ],
+   "3": [
+    "One wolf down.",
+    "The next day, the second one is in trouble."
+   ],
+   "427": [
+    "“the evidence is clear…",
+    "vote [the other wolf] now!”"
+   ],
+   "450": [
+    "“[the other wolf] is a werewolf,",
+    "so eliminating him would be",
+    "beneficial for the village.”"
+   ],
+   "4": [
+    "Two wolves down.",
+    "Now it is all alone."
+   ],
+   "480": [
+    "“[the mayor], your double vote is",
+    "the last thing the wolves want!”"
+   ],
+   "5": [
+    "The village didn't have to hunt the wolves.",
+    "One of them did it for them."
+   ]
+  },
+  "voices": {
+   "340": [
+    "Mistral",
+    "She accuses loudly in front of everyone, righteous, full of conviction."
+   ],
+   "370": [
+    "Mistral",
+    "A quiet thought, cold and logical, she finds this perfectly reasonable."
+   ],
+   "427": [
+    "Mistral",
+    "She accuses again, even louder, like a prosecutor."
+   ],
+   "450": [
+    "Mistral",
+    "A quiet thought, sincere and helpful. She has forgotten which side she is on."
+   ],
+   "480": [
+    "Mistral",
+    "Desperate, talking too fast, she tries anything."
+   ]
+  },
+  "channel": "Real AI game · live on twitch.tv/ai_arena_",
+  "thinks": "What it thinks"
+ }
+}

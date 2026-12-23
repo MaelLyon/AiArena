@@ -1,0 +1,12 @@
+# Game 16, a love story: DeepSeek, a wolf, and Gemini, a villager, live and die together.
+s=Shot('accroche','two','red',lead=.05,tail=.3);s.card('w','wolf','deepseek');s.card('e','villager','gemini');v=s.say(1);s.heart('w',.1);s.heart('e',.3);s.fear('w',v('dies'),k=.8);s.fear('e',v('dies'),k=.8)
+s=Shot('cupidon','irt','warm',tail=.3);s.card('w','wolf','deepseek',tag='seal',down=True);s.card('e','villager','gemini',tag='seal',down=True);s.card('c','cupid',enter='down');v=s.say(2);s.flip('w',v('deepseek',-.3));s.heart('w',v('werewolf'));s.flip('e',v('gemini',-.3),loud=False);s.heart('e',v('innocent'))
+s=Shot('meute','duo','night',tail=.3);s.card('w','wolf','deepseek',heart=True);s.card('x','wolf','mistral',tag='seal');s.say(24,'w',label='chat')
+s=Shot('soupcon','one',tail=.25);s.card('w','wolf','deepseek',down=True,heart=True);s.medal('w');v=s.say(3);s.fear('w',v('suspect'))
+s=Shot('defend','duo','warm',tail=.2);s.card('e','villager','gemini',heart=True,enter='down');s.card('w','wolf','deepseek',tag='seal',down=True,heart=True);s.say(237,'e')
+s=Shot('aime','one','thought',tail=.25);s.card('e','villager','gemini',heart=True);s.say(282,thought=True)
+s=Shot('egalite','two',tail=.75);s.card('w','wolf','deepseek',down=True,heart=True);s.card('d','villager','deepseek_2',down=True);s.medal('w');v=s.say(4);s.stones('w',.1,4,.14);s.stones('d',.17,4,.14);s.medal('d',v('someone',.25));s.tear('d',v.end+.1)
+s=Shot('calcul','one','thought',tail=.25);s.card('w','wolf','deepseek',heart=True);s.medal('w');s.say(301,thought=True)
+s=Shot('poison','one','night',tail=1.0);s.card('w','wolf','deepseek',heart=True);v=s.say(5);s.pour('w',v('witch',-.1),'poison',1.9)
+s=Shot('mort','two','cold',tail=.5);s.card('w','wolf','deepseek',heart=True);s.card('e','villager','gemini',heart=True);v=s.say(6);s.tear('w',v('dies'));s.fear('e',v('dies',.3));s.tear('e',v('broken'))
+s=Shot('fin','two','cold',tail=.8);s.card('w','wolf','deepseek',torn=True);s.card('e','villager','gemini',torn=True);v=s.say(7);s.light(v('innocent',-.6),'dark');s.move('w',.4,dx=.18,d=1.6,turn=.12,quiet=True);s.move('e',.4,dx=-.18,d=1.6,turn=-.12,quiet=True)

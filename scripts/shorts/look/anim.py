@@ -80,7 +80,7 @@ def look(p,q,lens):
 def closer(p,q,k):return mix(p,q,k)
 random.seed(3)
 
-exec(open(os.path.join(HERE,'stories',plan.STORY+'_draw.py'),encoding='utf8').read())
+exec(open(os.path.join(HERE,'kit_draw.py') if plan.KITTED else os.path.join(HERE,'stories',plan.STORY+'_draw.py'),encoding='utf8').read())
 
 shot=None
 S.render.image_settings.file_format='JPEG';S.render.image_settings.quality=94
