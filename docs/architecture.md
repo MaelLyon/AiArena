@@ -141,6 +141,7 @@ flowchart LR
 | `MatchStore` | Lecture et écriture des parties, statistiques du classement. |
 | `BudgetGuard` | Dépense du jour et du mois, calculée depuis la base : dit si une partie ou une exécution peut partir. |
 | `BudgetLimitsService` | Plafonds du mois, du jour et par partie, réglables depuis l'administration. |
+| `StreamSoundService` | Volumes de la musique et des bruitages du stream, réglables depuis l'administration. |
 | `RosterService` | Modèles en jeu et leurs poids, réglables. |
 | `ModelProbe` | Vérifie qu'un modèle répond avant de lui confier une place. |
 | `ModelLister` | Liste les modèles proposés par un fournisseur (admin). |
@@ -230,6 +231,7 @@ Administration (en-tête `X-Admin-Token`) :
 | `/api/admin/roster` | Modèles en jeu et leurs poids. |
 | `/api/admin/models` | Modèles proposés par un fournisseur, pour compléter le roster. |
 | `/api/admin/budget` | Plafonds de dépense. |
+| `/api/admin/stream-sound` | Volumes de la musique et des bruitages du stream. |
 | `/api/admin/betting` | État des paris et délai de la vidéo. |
 | `/api/admin/twitch` | Connexion du compte Twitch de la chaîne. |
 | `/api/admin/scenarios` | Scénarios figés : création, supervision, prompt exact. |

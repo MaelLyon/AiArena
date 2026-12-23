@@ -29,6 +29,8 @@ export const werewolf: GameModule<GameView> = {
       })),
   Stage,
   StreamScene,
+  streamMusic: (view) => (view.phase === "night" ? "night" : view.phase === "day" ? "day" : undefined),
+  outcomeEffect: (outcome) => (outcome === "Village" ? "village" : outcome === "Werewolves" ? "wolves" : undefined),
   StreamStatus,
   SeatCard,
   PlayerList,

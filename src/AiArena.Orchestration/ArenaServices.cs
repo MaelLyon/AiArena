@@ -39,6 +39,7 @@ public static class ArenaServices
         services.AddSingleton<BudgetGuard>();
         services.AddSingleton<RosterService>();
         services.AddSingleton<BudgetLimitsService>();
+        services.AddSingleton<StreamSoundService>();
         services.AddSingleton<IModelProbe, ModelProbe>();
         services.AddSingleton(sp => new ModelLister(sp.GetRequiredService<HttpClient>(), pricing));
         services.AddSingleton<ArenaMetrics>();

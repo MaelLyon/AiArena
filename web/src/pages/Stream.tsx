@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api, useChannel, useResource, useTickingView, type LiveChannel } from "../api";
 import { modelColor, modelIcon, seatColor, seatLabels, shortModel, slotWhen } from "../arena";
 import { ModelChip } from "../components/Common";
@@ -6,11 +6,13 @@ import { gameModule, type GameModule } from "../games";
 import type { BaseView } from "../games/types";
 import type { BettorStats, FollowersInfo, LiveSlotInfo, MatchSummary, ModelStats, RecentWin, TimelineSeat } from "../types";
 import { forceLang, t, useLang } from "../i18n";
+import { playEffect, useMusic, type Music } from "../sound";
 import "../stream.css";
 // Broadcast view for Twitch: a fixed 1920x1080 scene, scaled to the window, to capture
 // with an OBS browser source. Options in the hash: #/stream?hidden=0 hides the roles and
 // the players' thoughts (shown by default: viewers enjoy knowing who lies); ?lang=en fixes
 // the language, which otherwise follows the match on air, then the channel's.
+// ?sound=0 mutes the music and the effects, whose volumes are set in the administration.
 // ?layout=vertical draws a 1080x1920 scene for phones (Twitch's vertical video).
 
 export const Width = 1920;
@@ -24,12 +26,27 @@ export function Stream({ query }: { query: URLSearchParams }) {
   const channel = useChannel();
   const stream = useStream(channel, showHidden, query.get("lang"));
   const vertical = query.get("layout") === "vertical";
+  useStreamSound(channel, stream, query.get("sound") !== "0");
   const scale = useScale(vertical);
   return (
     <div className="stream-viewport">
       <StreamFrame channel={channel} stream={stream} showHidden={showHidden} scale={scale} vertical={vertical} />
     </div>
   );
+}
+
+/** The music follows the match; its end is heard once, on arrival at the end screen. */
+function useStreamSound(channel: LiveChannel, { info, game, view }: StreamState, on: boolean) {
+  const live = channel.status === "Live" && game && view;
+  const music: Music = (live && game.streamMusic?.(view)) || "interlude";
+  useMusic(music, on ? info.data?.sound : undefined);
+  const wasLive = useRef(false);
+  useEffect(() => {
+    const ended = wasLive.current && channel.status === "Intermission";
+    wasLive.current = channel.status === "Live";
+    const effect = ended ? gameModule(channel.result?.gameType)?.outcomeEffect?.(channel.result?.outcome) : undefined;
+    if (effect) playEffect(effect);
+  }, [channel.status, channel.result]);
 }
 
 export type StreamState = ReturnType<typeof useStream>;

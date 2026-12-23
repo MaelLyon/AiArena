@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { formatClock, modelIcon, pixelIcon } from "../../arena";
 import { FeedLine, feedPlayer, Table } from "./Stage";
+import { playEffect, type Effect } from "../../sound";
 import { tw } from "./i18n";
 import { roleLabel, rolePortrait, type FeedEntry, type GameView, type SeatView } from "./view";
 
@@ -44,6 +45,7 @@ export function StreamScene({ view, showHidden, matchId, vertical = false }: {
   vertical?: boolean;
 }) {
   const cue = useCues(view, matchId);
+  useVoteKnock(view);
   // Vertical: the table as a square on top, the conversation under it.
   return (
     <div className={`s-body ${vertical ? "vertical" : ""}`}>
@@ -112,10 +114,29 @@ function useCues(view: GameView, matchId: string | undefined) {
 
   useEffect(() => {
     if (!cue) return;
+    const effect = cueEffect(cue);
+    if (effect) playEffect(effect);
     const timer = setTimeout(() => setQueue((old) => old.slice(1)), cue.kind === "power" ? PowerMs : CueMs);
     return () => clearTimeout(timer);
   }, [cue]);
   return cue;
+}
+
+/** The effect heard with a card (silent off the stream page). */
+function cueEffect(cue: Cue): Effect | undefined {
+  if (cue.kind === "death") return "death";
+  if (cue.kind === "phase") return cue.night ? "night" : cue.subtitle ? "day" : undefined;
+  return cue.role === "Werewolf" ? "wolf" : cue.role === "Doctor" ? "protect" : "power";
+}
+
+/** A knock on wood as votes come in: once for votes that land together. */
+function useVoteKnock(view: GameView) {
+  const votes = view.phase === "day" ? view.seats.reduce((sum, s) => sum + s.votesAgainst, 0) : 0;
+  const before = useRef(votes);
+  useEffect(() => {
+    if (votes > before.current) playEffect("vote");
+    before.current = votes;
+  }, [votes]);
 }
 
 function toCue(entry: FeedEntry, view: GameView): Cue {

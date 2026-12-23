@@ -3,7 +3,7 @@
 FROM debian:bookworm-slim
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends chromium xvfb ffmpeg fonts-noto-core fonts-noto-color-emoji ca-certificates curl \
+ && apt-get install -y --no-install-recommends chromium xvfb ffmpeg pulseaudio fonts-noto-core fonts-noto-color-emoji ca-certificates curl \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --create-home streamer \
  && mkdir -p /etc/chromium/policies/managed \

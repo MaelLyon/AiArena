@@ -36,7 +36,8 @@ public sealed record ChannelInfo(
     IReadOnlyList<MatchSummary> Upcoming,
     IReadOnlyList<MatchSummary> Recent,
     BudgetStatus Budget,
-    string Language);
+    string Language,
+    StreamSound Sound);
 
 /// <param name="Ready">Played already and waiting for the channel; false: planned, not played yet.</param>
 public sealed record QueuedMatch(Guid Id, long Number, bool Ready, bool Ranked, IReadOnlyList<string> Models);
@@ -76,7 +77,7 @@ public static class ArenaApi
     {
         var api = app.MapGroup("/api").RequireRateLimiting("api");
 
-        api.MapGet("/channel", async (ChannelState state, MatchStore store, BudgetGuard budget, ArenaSettings settings, CancellationToken ct) =>
+        api.MapGet("/channel", async (ChannelState state, MatchStore store, BudgetGuard budget, ArenaSettings settings, StreamSoundService sound, CancellationToken ct) =>
         {
             var snapshot = state.Snapshot() with { Items = [] };
             // Ready matches air first, then the planned ones.
@@ -87,7 +88,7 @@ public static class ArenaApi
                 .Where(m => m.BroadcastCount > 0 && m.Id != snapshot.Match?.MatchId)
                 .Take(8).Select(m => MatchSummary.Of(m)).ToList();
             // The site and the stream speak the channel's first language when nothing else decides.
-            return new ChannelInfo(snapshot, upcoming, recent, await budget.GetStatusAsync(ct), settings.EffectiveLanguages[0]);
+            return new ChannelInfo(snapshot, upcoming, recent, await budget.GetStatusAsync(ct), settings.EffectiveLanguages[0], sound.Current);
         });
 
         api.MapGet("/matches", async (MatchStore store, int? limit, CancellationToken ct) =>
@@ -264,6 +265,13 @@ public static class ArenaApi
                 : Results.NoContent());
 
         admin.MapGet("/roster", (RosterService roster) => roster.View());
+
+        // Volumes of the stream's music and effects, 0 to 100: the stream page follows within 30 s.
+        admin.MapGet("/stream-sound", (StreamSoundService sound) => sound.Current);
+        admin.MapPut("/stream-sound", async (StreamSound request, StreamSoundService sound, TimeProvider time, CancellationToken ct) =>
+            await sound.SaveAsync(request, time.GetUtcNow().UtcDateTime, ct)
+                ? Results.Ok(sound.Current)
+                : Results.BadRequest(new { message = "Volumes entre 0 et 100." }));
 
         admin.MapGet("/budget", (BudgetLimitsService limits) => limits.Current);
 

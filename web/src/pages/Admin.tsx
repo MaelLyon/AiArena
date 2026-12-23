@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./admin.css";
 import { copyText } from "../clipboard";
-import type { BudgetStatus } from "../types";
+import type { BudgetStatus, StreamSound } from "../types";
 import { ModelChip } from "../components/Common";
 import { anyRoleLabel, gameModule } from "../games";
 import { AdminEvals } from "./AdminEvals";
@@ -930,6 +930,63 @@ function VideoDelay({ token, seconds, onSaved }: { token: string; seconds: numbe
   );
 }
 
+/** Volumes of the stream's music and effects: the stream follows within 30 seconds, nothing restarts. */
+function StreamSoundCard({ token }: { token: string }) {
+  const [saved, setSaved] = useState<StreamSound>();
+  const [value, setValue] = useState<StreamSound>();
+  const [note, setNote] = useState<{ text: string; error?: boolean }>();
+  useEffect(() => {
+    call<StreamSound>(token, "GET", "/api/admin/stream-sound").then(
+      (sound) => {
+        setSaved(sound);
+        setValue(sound);
+      },
+      (e: Error) => setNote({ text: e.message, error: true }),
+    );
+  }, [token]);
+  const save = async () => {
+    const response = await fetch("/api/admin/stream-sound", {
+      method: "PUT",
+      headers: { "X-Admin-Token": token, "Content-Type": "application/json" },
+      body: JSON.stringify(value),
+    });
+    if (response.ok) {
+      setSaved(value);
+      setNote({ text: "Enregistré : le stream suit dans les 30 secondes." });
+    } else setNote({ text: `Échec (${response.status}).`, error: true });
+  };
+  const slider = (key: keyof StreamSound, label: string) =>
+    value && (
+      <label className="adm-field">
+        <span>
+          {label} : {value[key] === 0 ? "coupé" : `${value[key]} %`}
+        </span>
+        <input type="range" min={0} max={100} step={5} value={value[key]} onChange={(e) => setValue({ ...value, [key]: Number(e.target.value) })} />
+      </label>
+    );
+  const changed = !!value && (value.music !== saved?.music || value.effects !== saved?.effects);
+  return (
+    <section className="adm-card">
+      <header className="adm-card-head">
+        <div>
+          <h2>Son du stream</h2>
+          <p className="muted">Musique de fond et bruitages, composés pour la chaîne : aucun droit d'auteur. À 0, le son est coupé.</p>
+        </div>
+      </header>
+      <div className="adm-row">
+        <div className="adm-row-main">
+          {slider("music", "Musique")}
+          {slider("effects", "Bruitages")}
+          {note && !(changed && !note.error) && <span className={note.error ? "adm-alert danger" : "muted"}>{note.text}</span>}
+        </div>
+        <button className="adm-btn primary" onClick={save} disabled={!changed}>
+          Enregistrer
+        </button>
+      </div>
+    </section>
+  );
+}
+
 /** Everything on the Twitch channel: its account first, then the bets. An instance kept off the channel (uat) shows only why. */
 function TwitchPanel({ token }: { token: string }) {
   const [betting, setBetting] = useState<BettingStatus>();
@@ -982,6 +1039,7 @@ function TwitchPanel({ token }: { token: string }) {
         <VideoDelay token={token} seconds={delay} onSaved={setBetting} />
         {state === "paused" && <p className="adm-alert">Ajouter TWITCH_BETTING=true dans deploy/.env du serveur pour ouvrir les paris.</p>}
       </section>
+      <StreamSoundCard token={token} />
       <section className="adm-card">
         <header className="adm-card-head">
           <h2>Derniers paris</h2>

@@ -152,6 +152,12 @@ export interface BudgetStatus {
   remaining: number;
 }
 
+/** Volumes of the stream page, 0 (off) to 100. */
+export interface StreamSound {
+  music: number;
+  effects: number;
+}
+
 export interface ChannelInfo {
   now: ChannelSnapshot;
   upcoming: MatchSummary[];
@@ -159,6 +165,7 @@ export interface ChannelInfo {
   budget: BudgetStatus;
   /** The channel's language: the site's until the visitor picks one. */
   language: string;
+  sound: StreamSound;
 }
 
 export interface ModelStats {

@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { MatchTimeline, TimelineItem, TimelineSeat } from "../types";
 import type { Lang } from "../i18n";
+import type { Effect, Music } from "../sound";
 
 // The contract between the arena's pages and a game. A game lives in games/<type>/, imports
 // only the arena's shared code (never another game), and registers itself in games/index.ts.
@@ -48,6 +49,10 @@ export interface GameModule<V extends BaseView = BaseView> {
    * Stream: the scene between the top bar and the ticker, 1920x1080 or, when `vertical`,
    * 1080x1920 (phones). Vertical leaves about 1080x1660 to the scene.
    */
+  /** The stream's music at this point of the match; none: the interlude. */
+  streamMusic?(view: V): Music | undefined;
+  /** The effect the stream plays when a match ends. */
+  outcomeEffect?(outcome: string | undefined): Effect | undefined;
   StreamScene: ComponentType<{ view: V; showHidden: boolean; matchId?: string; vertical?: boolean }>;
   /** Stream: phase and clock in the top bar. */
   StreamStatus: ComponentType<{ view: V }>;

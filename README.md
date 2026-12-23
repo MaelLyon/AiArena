@@ -108,6 +108,8 @@ Le service `streamer` (`deploy/streamer`) ouvre `#/stream` dans un Chromium sans
 
 **Langues.** `ARENA_LANGUAGE_0` (et `ARENA_LANGUAGE_1`…) dans `deploy/.env` : langues des joueurs, une tirée par partie ; la première est aussi celle du site et de la chaîne, qui ne rediffuse que des parties dans ses langues. Le site a un bouton FR / EN (choix gardé dans le navigateur). Le stream s'affiche dans la langue de la partie à l'antenne ; `#/stream?lang=en` la fixe. Ajouter une langue au site : un dictionnaire dans `web/src/i18n.ts`. Le formulaire de partie de l'admin permet de choisir la langue d'une partie.
 
+**Son.** La page `#/stream` joue une musique (nuit, jour, entracte) et des bruitages (nuit, aube, pouvoirs, votes, morts, victoire). Le streamer les capte sur une carte son virtuelle (PulseAudio). Tout est composé par [make.py](scripts/stream-sound/make.py), sans enregistrement ni échantillon : aucun droit d'auteur. Les volumes se règlent dans l'administration, onglet Twitch (0 coupe le son) ; `#/stream?sound=0` rend la page muette.
+
 Par défaut, il diffuse la chaîne de prd. `STREAM_URL=http://app-uat:8080/#/stream` diffuse celle d'uat (parties simulées en continu). `STREAM_WIDTH`, `STREAM_HEIGHT`, `STREAM_FPS` et `STREAM_BITRATE` changent l'image (1080p : `STREAM_BITRATE=4500k` et plus de processeur). Une scène de jeu de plateau n'a pas besoin de plus de 15 i/s, et le VPS reste ainsi sous la limite d'usage processeur de l'hébergeur (à 30 i/s, Hostinger bridait le processeur).
 ## Commandes
 

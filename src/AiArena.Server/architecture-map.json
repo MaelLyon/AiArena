@@ -287,6 +287,16 @@
       ]
     },
     {
+      "id": "route:/api/admin/stream-sound",
+      "label": "/api/admin/stream-sound",
+      "kind": "route",
+      "domain": "diffusion",
+      "description": "Volumes de la musique et des bruitages du stream.",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
       "id": "route:/api/admin/twitch",
       "label": "/api/admin/twitch",
       "kind": "route",
@@ -757,6 +767,16 @@
       ]
     },
     {
+      "id": "svc:StreamSoundService",
+      "label": "StreamSoundService",
+      "kind": "service",
+      "domain": "diffusion",
+      "description": "Volumes de la musique et des bruitages du stream, réglables depuis l'administration.",
+      "files": [
+        "src/AiArena.Orchestration/StreamSoundService.cs"
+      ]
+    },
+    {
       "id": "svc:StreamTitle",
       "label": "StreamTitle",
       "kind": "service",
@@ -1135,6 +1155,11 @@
     },
     {
       "from": "page:Admin.tsx",
+      "to": "route:/api/admin/stream-sound",
+      "kind": "calls"
+    },
+    {
+      "from": "page:Admin.tsx",
       "to": "route:/api/admin/twitch",
       "kind": "calls"
     },
@@ -1324,6 +1349,11 @@
       "kind": "serves"
     },
     {
+      "from": "route:/api/admin/stream-sound",
+      "to": "svc:StreamSoundService",
+      "kind": "serves"
+    },
+    {
       "from": "route:/api/admin/twitch",
       "to": "svc:TwitchConnection",
       "kind": "serves"
@@ -1356,6 +1386,11 @@
     {
       "from": "route:/api/channel",
       "to": "svc:MatchStore",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/channel",
+      "to": "svc:StreamSoundService",
       "kind": "serves"
     },
     {
@@ -2087,6 +2122,16 @@
       "from": "svc:SignalRChannelPublisher",
       "to": "svc:ChannelHub",
       "kind": "uses"
+    },
+    {
+      "from": "svc:StreamSoundService",
+      "to": "svc:MatchStore",
+      "kind": "uses"
+    },
+    {
+      "from": "svc:StreamSoundService",
+      "to": "table:Settings",
+      "kind": "stores"
     },
     {
       "from": "svc:StreamTitle",
