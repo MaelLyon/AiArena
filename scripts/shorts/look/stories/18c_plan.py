@@ -12,4 +12,4 @@ s=Shot('dehors','one',tail=.35);s.card('f','hunter','mistral_3',down=True);v=s.s
 s=Shot('chasseur','one','red',tail=.2);s.card('f','hunter','mistral_3',down=True,stones=7);v=s.say(4);s.flip('f',v('hunter',-.35));s.tear('f',v('dies'))
 s=Shot('cible','duo','cold',tail=.2);s.card('f','hunter','mistral_3',torn=True);s.card('h','back',H,tag='seal');v=s.say('4b');s.move('h',v('one',-.1),dx=.15,dy=-.3,d=.6)
 s=Shot('pense','duo','thought',tail=.2);s.card('f','hunter','mistral_3',torn=True);s.card('h','back',H,tag='seal',x=-.8,y=2.45);s.say(332,thought=True)
-s=Shot('tir','one',tail=.6);s.card('h','wolf',H,down=True);v=s.say(5);s.arrow('h',.25);s.flip('h',v('werewolf',-.45));s.light(v('werewolf'),'red');s.tear('h',v('right',-.25))
+s=Shot('tir','one',tail=.6);s.card('h','wolf',H,down=True);v=s.say(5);s.flip('h',v('werewolf',-.45));s.light(v('werewolf'),'red');s.arrow('h',v('right',-.1));s.tear('h',v('wrong',-.05))
