@@ -12,3 +12,27 @@ Une partie par ligne : numéro, date, histoire. Une partie déjà racontée n'es
 Programmation : un short par jour à 18 h, heure de Paris ; places prises jusqu'au 26/12 compris, la prochaine libre est le 27/12. La première sortie programmée (la 25, le 23/12) s'est bien faite.
 
 En cours (23/12, 19 h) : la session « Shorts YouTube » fabrique une série de shorts numérotés. D'ici sa fin annoncée, la tâche du matin n'en commence pas d'autre et ne lance pas « Short, frames » ; elle lit les chiffres et vérifie les sorties.
+
+## Série du 23/12/2026, à juger par le propriétaire
+
+Demandée d'un coup (« un maximum de vidéos ») ; il fera ses retours sur les numéros. Rien n'est publié.
+
+1. **24a** : le plus long quiproquo : la Voyante répond, ils redemandent. Concept : quiproquo.
+2. **18c** : un Mistral invente une déclaration, trois IA y croient. Concept : la gaffe.
+3. **16c** : DeepSeek, loup, et Gemini, villageoise, amoureux. Concept : histoire d’amour.
+4. **21a** : élu maire grâce à sa propre voix. Concept : boucle.
+5. **18a** : la Petite Fille cite le chat des loups, personne ne la croit. Concept : sur écoute.
+6. **15c** : un loup fait éliminer ses deux complices. Concept : ce qu’il dit, ce qu’il pense.
+7. **16d** : la vraie Voyante invente une vision, crue après sa mort. Concept : conteur.
+8. **26a** : Claude ou Gemini ?. Concept : qui ment ?.
+9. **14a** : cinq innocents contre un loup, et ils perdent. Concept : compte à rebours.
+10. **18e** : le maire mourant nomme son assassin. Concept : la gaffe.
+11. **16a** : le Renard s’est flairé lui-même. Concept : la gaffe.
+12. **20a** : le Docteur muet. Concept : le silence.
+13. **15a** : un loup croit que les loups l’ont attaqué. Concept : la gaffe.
+14. **17c** : les amoureux, avertis trop tard. Concept : conteur.
+15. **16e** : « I guessed; retract it ». Concept : la gaffe, très court.
+16. **20c** : le vote d’un mort. Concept : conteur.
+17. **18d** : « The math is clear ». Concept : la gaffe, très court.
+
+Vues et laissées de côté : 24, deuxième histoire (DeepSeek se dit Ancien devant le vrai : trop proche de la 23) ; 17, la Petite Fille qui nomme les trois loups (même idée que 18a) ; 14, la Sorcière amoureuse ; 15, la preuve posthume du Renard (trop de logique) ; 20, le Chasseur (même idée que la 19). Parties 4 à 13 : en français, presque que des Gemini.
