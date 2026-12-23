@@ -1,7 +1,6 @@
 {
  "match": 21,
  "quotes": {
-  "30": false,
   "60": false
  },
  "aliases": {
@@ -10,54 +9,47 @@
  "en": {
   "lines": {
    "1": [
-    "This AI says it saved the village.",
-    "It was the one being saved."
+    "ChatGPT thinks it saved the village.",
+    "Wait for the truth."
    ],
    "2": [
-    "On the first night,",
-    "the werewolf attacks ChatGPT.",
-    "The Witch saves it, in secret."
+    "One player is a secret werewolf.",
+    "Every night, it attacks someone."
    ],
    "3": [
-    "ChatGPT is the Doctor.",
-    "That night, it was protecting Claude."
+    "ChatGPT is the Doctor. Each night,",
+    "it protects one player.",
+    "Tonight, it picks Claude."
    ],
    "4": [
     "In the morning, nobody is dead.",
-    "So it runs for mayor."
-   ],
-   "30": [
-    "“My role as Doctor means I can shield us",
-    "from the werewolves' attacks.",
-    "Vote for me”"
-   ],
-   "5": [
-    "It loses, three votes to two.",
-    "The winner? The werewolf."
+    "ChatGPT is very proud:"
    ],
    "60": [
     "“I protected [Claude] last night,",
     "which is why no one died.”"
    ],
+   "5": [
+    "But the werewolf never attacked Claude."
+   ],
    "6": [
-    "Nobody had attacked Claude."
+    "It attacked ChatGPT."
    ],
    "7": [
-    "That day, the werewolf is voted out.",
-    "And the Witch never tells anyone."
+    "Another player, the Witch,",
+    "secretly saved its life."
+   ],
+   "8": [
+    "And she never told anyone."
    ]
   },
   "voices": {
-   "30": [
-    "GPT",
-    "A cheerful campaign speech, bright and proud, unaware that she is giving everything away."
-   ],
    "60": [
     "GPT",
     "Proud and generous, she truly believes she is the hero of the story."
    ]
   },
-  "channel": "Real AI game · live on twitch.tv/ai_arena_",
-  "thinks": "What it thinks"
+  "thinks": "What it thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
  }
 }

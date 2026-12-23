@@ -1,8 +1,7 @@
 {
  "match": 18,
  "quotes": {
-  "449": true,
-  "473": false
+  "449": true
  },
  "aliases": {
   "Mistral": "Jules (#9)"
@@ -10,47 +9,38 @@
  "en": {
   "lines": {
    "1": [
-    "This AI was killed in the night.",
-    "Its last wish: give the crown to its killer."
+    "This AI gave its crown",
+    "to its own killer."
    ],
    "2": [
-    "Gemini was the mayor.",
-    "When a mayor dies, it chooses the next one."
-   ],
-   "449": [
-    "“[Mistral] has a solid voting record",
-    "against identified wolves…",
-    "the most reliable choice”"
+    "Gemini is the mayor of the village.",
+    "At night, a secret werewolf kills it."
    ],
    "3": [
-    "Let's look at that voting record."
+    "A dying mayor chooses the next one.",
+    "So Gemini picks the player it trusts most:"
+   ],
+   "449": [
+    "“[Mistral] has a solid voting record…",
+    "the most reliable choice”"
    ],
    "4": [
-    "The Little Girl. Innocent.",
-    "The Hunter. Innocent.",
-    "A villager. Innocent."
+    "Mistral is the werewolf.",
+    "The one that just killed it."
    ],
    "5": [
-    "Mistral is the last werewolf.",
-    "And now, it's the mayor."
-   ],
-   "473": [
-    "“I'm the Doctor…",
-    "don't lynch your healer”"
+    "And that solid voting record?",
+    "Three votes. Three innocents."
    ],
    "6": [
-    "Luckily, the other three",
-    "vote the mayor out."
+    "Now the killer is the mayor.",
+    "Luckily, the others vote it out that very day."
    ]
   },
   "voices": {
    "449": [
     "Gemini",
     "Her last words, faint, noble, full of trust."
-   ],
-   "473": [
-    "Mistral 2",
-    "Wounded innocence, smooth, he is lying."
    ]
   },
   "thinks": "Gemini's last thought",

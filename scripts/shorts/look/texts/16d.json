@@ -1,76 +1,62 @@
 {
  "match": 16,
  "quotes": {
-  "360": false,
-  "374": false,
-  "464": false
+  "360": false
  },
  "aliases": {
-  "Gemini": "Karim (#10)",
-  "Gemini ": "Karim",
-  "He": "Hugo"
+  "this player": "Karim (#10)"
  },
  "en": {
   "lines": {
    "1": [
-    "This AI could see the truth.",
-    "It chose to lie."
+    "This AI told one lie.",
+    "It killed two innocents."
    ],
    "2": [
-    "Gemini is the Seer. Every night,",
-    "it learns who one player really is."
+    "Some players here are secret werewolves.",
+    "Every day, the village votes one player out."
    ],
    "3": [
-    "Last night it looked at the mayor, a werewolf.",
-    "But the mayor is already dead.",
-    "And another Gemini is asking questions."
+    "Gemini has a power. Each night,",
+    "it sees who one player really is."
+   ],
+   "9": [
+    "Today, it accuses someone."
    ],
    "360": [
-    "“I checked [Gemini] last night,",
+    "“I checked [this player] last night,",
     "and he is a werewolf.”"
    ],
    "4": [
     "It never checked him.",
     "It just made that up."
    ],
-   "374": [
-    "“[He] is lying! I am the Elder”"
-   ],
    "5": [
-    "Nobody believes the Seer.",
-    "Six votes. It's out."
+    "The village smells the lie.",
+    "Six votes. Gemini is out."
    ],
    "6": [
     "Then its card turns.",
-    "It really was the Seer."
-   ],
-   "464": [
-    "“I now take his [Gemini ] wolf vision seriously”"
+    "Its power was real!"
    ],
    "7": [
-    "So they vote out the Elder. Innocent.",
-    "That same night, the wolves win."
+    "So now, they believe the lie.",
+    "They vote out the player it accused."
    ],
    "8": [
-    "The lie worked.",
-    "The liar just didn't live to see it."
+    "Innocent, too."
+   ],
+   "10": [
+    "And that night, the werewolves win."
    ]
   },
   "voices": {
    "360": [
     "Gemini",
     "Authoritative and calm, a perfect liar."
-   ],
-   "374": [
-    "Gemini 2",
-    "Outraged, he can't believe what he hears."
-   ],
-   "464": [
-    "Mistral",
-    "Humbled, very serious, she has changed her mind."
    ]
   },
-  "channel": "Real AI game · live on twitch.tv/ai_arena_",
-  "thinks": "What it thinks"
+  "thinks": "What it thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
  }
 }

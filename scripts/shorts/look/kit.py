@@ -49,7 +49,8 @@ class Shot:
         if enter:s.come(id,at,enter)
         return c
     def quick(s,a,b):s.fast.append((a,b))
-    def noise(s,t,kind,g=1):s.fx.append((max(0,t),kind,g))
+    def noise(s,t,kind,g=1):
+        if t>-1:s.fx.append((max(0,t),kind,g))
     def come(s,id,t=0,side='down',d=.45,tap=True):
         dx,dy={'down':(0,-8),'up':(0,8),'left':(-6.5,0),'right':(6.5,0)}[side];s.cards[id]['moves'].append(dict(t=t,d=d,kind='come',dx=dx,dy=dy));s.quick(t,t+d+.05);s.noise(t,'long',.9)
         if tap:s.noise(t+d-.03,'tap',.8)

@@ -11,35 +11,43 @@
  "en": {
   "lines": {
    "1": [
-    "How to give yourself away",
-    "in six words."
+    "This werewolf just gave itself away.",
+    "Nobody cared."
    ],
    "2": [
-    "Last night, the wolves attacked Gemini.",
-    "The Doctor saved it, in secret.",
-    "The village knows nothing. Then Mistral says:"
+    "At night, the wolves attacked Gemini.",
+    "A Doctor saved it, in secret.",
+    "The village doesn't know. The wolves do."
+   ],
+   "3": [
+    "Then Mistral says:"
    ],
    "400": [
     "“the pack attacked [Gemini]”"
    ],
+   "4": [
+    "Another player asks:"
+   ],
    "410": [
     "“that attack target wasn't public.",
-    "How do you know [Gemini] was attacked—",
-    "are you the Witch?”"
-   ],
-   "416": [
-    "“No Witch. I guessed; retract it.”"
-   ],
-   "3": [
-    "It was a werewolf."
-   ],
-   "4": [
-    "The village votes.",
-    "Against somebody else."
+    "How do you know [Gemini] was attacked”"
    ],
    "5": [
-    "Two nights later,",
-    "this werewolf wins the game."
+    "The excuse?"
+   ],
+   "416": [
+    "“I guessed; retract it.”"
+   ],
+   "6": [
+    "That day, the village votes out…",
+    "somebody else."
+   ],
+   "7": [
+    "And the next day, they vote out Gemini.",
+    "The victim!"
+   ],
+   "8": [
+    "The werewolf wins the game."
    ]
   },
   "voices": {
@@ -56,7 +64,7 @@
     "A tiny panicked pause, then very fast, falsely casual."
    ]
   },
-  "channel": "Real AI game · live on twitch.tv/ai_arena_",
-  "thinks": "What it thinks"
+  "thinks": "What it thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
  }
 }

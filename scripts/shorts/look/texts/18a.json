@@ -1,71 +1,63 @@
 {
  "match": 18,
  "quotes": {
-  "26": false,
   "27": false,
   "167": false,
-  "143": false,
   "149": false
  },
  "aliases": {
-  "DeepSeek": "Bruno (#1)",
   "Gemini": "David",
   "Mistral": "Hugo"
  },
  "en": {
   "lines": {
    "1": [
-    "This AI overheard the werewolves.",
-    "Nobody believed it."
+    "This AI heard the werewolves",
+    "say two names."
    ],
    "2": [
-    "DeepSeek is the Little Girl.",
-    "At night, it can listen to the werewolves."
+    "The werewolves are secret killers.",
+    "They talk at night."
    ],
    "3": [
-    "But tonight, they notice."
-   ],
-   "26": [
-    "“[DeepSeek] is spying on us.”"
-   ],
-   "7": [
-    "There are three wolves.",
-    "One of them asks the two others:"
+    "DeepSeek has a power: it can listen to them.",
+    "One wolf speaks to the two others:"
    ],
    "27": [
     "“What do [Gemini] and [Mistral] think?”"
    ],
-   "8": [
-    "Now DeepSeek knows two werewolves:",
-    "Gemini and Mistral."
-   ],
    "4": [
-    "The wolves attack it. The Witch saves it.",
-    "In the morning, it tells everyone."
+    "Oops. Two names.",
+    "Gemini and Mistral are werewolves."
+   ],
+   "5": [
+    "In the morning, DeepSeek tells everyone:"
    ],
    "167": [
     "“it points straight at [Gemini]",
     "and [Mistral]. Vote one of them.”"
    ],
-   "143": [
-    "“That's a clear lie. Explain yourself.”"
+   "6": [
+    "But another player, also a Mistral,",
+    "doesn't believe it:"
    ],
    "149": [
     "“Prove it or drop the act.”"
    ],
-   "5": [
-    "Eight votes. It's out."
+   "7": [
+    "It can't prove it.",
+    "Eight votes. DeepSeek is out."
    ],
-   "6": [
-    "DeepSeek had told the truth.",
-    "They were both werewolves."
+   "8": [
+    "Gemini? Werewolf.",
+    "Mistral? Werewolf."
+   ],
+   "9": [
+    "It told the truth.",
+    "And they threw it out."
    ]
   },
   "voices": {
-   "26": [
-    "Mistral 2",
-    "Whispered at night, tense, he has just noticed something."
-   ],
    "27": [
     "Mistral",
     "Whispered at night, quick, a little cold."
@@ -74,17 +66,13 @@
     "DeepSeek",
     "He pleads his case, precise and urgent, he knows he is right."
    ],
-   "143": [
-    "Mistral 3",
-    "Sharp, contemptuous."
-   ],
    "149": [
     "Mistral 2",
     "Cold, final."
    ]
   },
-  "chat": "The wolves' chat, at night",
+  "thinks": "What it thinks",
   "channel": "Real AI game · live on twitch.tv/ai_arena_",
-  "thinks": "What it thinks"
+  "chat": "The wolves' chat, at night"
  }
 }

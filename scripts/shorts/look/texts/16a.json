@@ -1,73 +1,50 @@
 {
  "match": 16,
  "quotes": {
-  "133": false,
-  "146": false,
   "149": false
  },
- "aliases": {
-  "Mistral": "Bruno",
-  "DeepSeek": "Chloé"
- },
+ "aliases": {},
  "en": {
   "lines": {
    "1": [
-    "This AI cornered a werewolf",
-    "on the first night.",
-    "So everyone voted against it."
+    "This AI used its power to check…",
+    "itself."
    ],
    "2": [
-    "Gemini is the Fox.",
-    "It checks three players in a row,",
-    "and learns if one of them is a wolf."
-   ],
-   "133": [
-    "“I checked myself, [Mistral],",
-    "and [DeepSeek].",
-    "There is at least one werewolf",
-    "among us three.”"
+    "Some players are secret werewolves.",
+    "Each player only knows their own card."
    ],
    "3": [
-    "True. It's DeepSeek.",
-    "And DeepSeek answers:"
-   ],
-   "146": [
-    "“Your story doesn't add up.”"
+    "Gemini is not a werewolf. It has a power:",
+    "it picks three players, and learns",
+    "if there is a wolf among them."
    ],
    "4": [
-    "The one in the middle was Mistral.",
-    "Gemini says it checked itself. Why?"
+    "It picks two players. And itself. Why?"
    ],
    "149": [
     "“I checked myself to rule out",
     "the possibility of me being a wolf”"
    ],
    "5": [
-    "It wasn't sure."
+    "It could have just looked at its card."
    ],
    "6": [
-    "Every other player votes against Gemini."
+    "Nobody trusts it now.",
+    "Everyone votes against Gemini."
    ],
    "7": [
-    "It really was the Fox.",
-    "And the wolf is still there. It's the mayor."
+    "But there really was a wolf among those three.",
+    "DeepSeek. Still in the game."
    ]
   },
   "voices": {
-   "133": [
-    "Gemini",
-    "Clear and proud, she has solved it."
-   ],
-   "146": [
-    "DeepSeek",
-    "Calm, almost sorry for her, a trap closing."
-   ],
    "149": [
     "Gemini",
     "Perfectly serious and dignified, not realising how absurd it sounds."
    ]
   },
-  "channel": "Real AI game · live on twitch.tv/ai_arena_",
-  "thinks": "What it thinks"
+  "thinks": "What it thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
  }
 }

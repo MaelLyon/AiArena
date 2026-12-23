@@ -1,15 +1,11 @@
-# Game 18, "the rumour": one Mistral makes up that another one claimed to be the Seer; three others repeat it.
-H='mistral_2'
-s=Shot('accroche','one',lead=.05,tail=.2);s.card('i','back','mistral');v=s.say(1);s.fear('i',v('nobody'),k=.6)
-s=Shot('invente','duo',tail=.15);s.card('i','back','mistral');s.card('h','back',H,tag='seal');v=s.say(264,'i');s.fear('h',v('seer'))
-s=Shot('jamais','one','cold',tail=.35);s.card('h','back',H);s.say(2)
-s=Shot('un','oud',tail=.1);s.card('f','back','mistral_3',enter='down');s.card('h','back',H,tag='seal');s.say(273,'f');s.say(276,'h',gap=.2)
-s=Shot('deux','duo',tail=.1);s.card('i','back','mistral',enter='down');s.card('h','back',H,tag='seal');s.say(281,'i')
-s=Shot('prie','tri',tail=.15);s.card('h','back',H);s.card('i','back','mistral');s.card('f','back','mistral_3');w=s.say(294,'h');s.fear('h',w.t);s.move('i',w.t+.5,dy=.35,dx=.15,d=1.2);s.move('f',w.t+.8,dy=.35,dx=-.15,d=1.2)
-s=Shot('prouve','oud',tail=.2);s.card('f','back','mistral_3');s.card('h','back',H,tag='seal');s.say(295,'f');s.fear('h',0)
-s=Shot('vraie','one','warm',tail=.3);s.card('v','seer','gemini',down=True,enter='right');v=s.say(299,'v');s.flip('v',v.t-.1)
-s=Shot('dehors','one',tail=.35);s.card('f','hunter','mistral_3',down=True);v=s.say(3);s.stones('f',v('loudest',-.3),7,.12)
-s=Shot('chasseur','one','red',tail=.2);s.card('f','hunter','mistral_3',down=True,stones=7);v=s.say(4);s.flip('f',v('hunter',-.35));s.tear('f',v('dies'))
-s=Shot('cible','duo','cold',tail=.2);s.card('f','hunter','mistral_3',torn=True);s.card('h','back',H,tag='seal');v=s.say('4b');s.move('h',v('one',-.1),dx=.15,dy=-.3,d=.6)
-s=Shot('pense','duo','thought',tail=.2);s.card('f','hunter','mistral_3',torn=True);s.card('h','back',H,tag='seal',x=-.8,y=2.45);s.say(332,thought=True)
-s=Shot('tir','one',tail=.6);s.card('h','wolf',H,down=True);v=s.say(5);s.flip('h',v('werewolf',-.45));s.light(v('werewolf'),'red');s.arrow('h',v('right',-.1));s.tear('h',v('wrong',-.05))
+# Game 18, the rumour: a power that nobody claimed.
+H='mistral:the accused';A='mistral:a player';F='mistral:the accuser'
+s=Shot('accroche','one',lead=.05,tail=.35);s.card('h','back',H,col='olive');s.say(1)
+s=Shot('pouvoir','duo',tail=.2);s.card('s','seer',None);s.card('h','back',H,tag='seal',col='olive');s.say(2)
+s=Shot('invente','duo',tail=.3);s.card('i','back',A);s.card('h','back',H,tag='seal',col='olive');s.say(264,'i')
+s=Shot('jamais','one','cold',tail=.35);s.card('h','back',H,col='olive');s.say(3);s.say(276,'h')
+s=Shot('croit','oud',tail=.4);s.card('f','back',F,col='rust');s.card('h','back',H,tag='seal',col='olive');s.say(4);s.say(295,'f')
+s=Shot('vraie','one','warm',tail=.4);s.card('v','seer','gemini',down=True);v=s.say(6);w=s.say(299,'v');s.flip('v',w.t-.2)
+s=Shot('dehors','one',tail=.35);s.card('f','hunter',F,down=True,col='rust');v=s.say(5);s.stones('f',v('votes',-.1),7,.1);s.flip('f',v('before',-.1),loud=False);s.tear('f',v.end+.05)
+s=Shot('cible','duo','cold',tail=.35);s.card('f','hunter',F,torn=True,col='rust');s.card('h','back',H,tag='seal',col='olive');s.say(7)
+s=Shot('tir','one',tail=.6);s.card('h','wolf',H,down=True,col='olive');v=s.say(8);s.flip('h',v('werewolf',-.4));s.light(v('werewolf'),'red');s.arrow('h',v('right',-.1));s.tear('h',v('completely',-.05))

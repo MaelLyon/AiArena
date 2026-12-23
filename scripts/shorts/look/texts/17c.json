@@ -2,14 +2,11 @@
  "match": 17,
  "quotes": {
   "123": false,
-  "135": false,
-  "178": false,
-  "182": true
+  "178": false
  },
  "aliases": {
   "Gemini": "Alice",
-  "DeepSeek": "Chloé",
-  "Mistral": "Bruno"
+  "DeepSeek": "Chloé"
  },
  "en": {
   "lines": {
@@ -18,40 +15,34 @@
     "And they had been warned."
    ],
    "2": [
-    "Gemini is the Seer.",
-    "She has seen that Mistral is a werewolf.",
+    "Some players are secret werewolves.",
+    "Every day, the village votes one player out."
+   ],
+   "3": [
+    "Gemini can see who is a werewolf.",
+    "She saw that Mistral is one.",
     "But all she says is:"
    ],
    "123": [
     "“I have a strong feeling about his behavior.”"
    ],
-   "3": [
-    "A werewolf jumps on it."
-   ],
-   "135": [
-    "“a 'strong feeling' isn't evidence”"
-   ],
    "4": [
-    "The village turns against her.",
-    "Seconds before the vote, Cupid speaks up:"
+    "The village finds her suspicious.",
+    "Then Cupid warns them:"
    ],
    "178": [
     "“[Gemini] and [DeepSeek] are lovers.",
     "Voting [Gemini] kills [DeepSeek] too”"
    ],
    "5": [
-    "Five votes. They do it anyway."
+    "They vote her out anyway."
    ],
    "6": [
-    "The Seer dies.",
-    "The Elder dies with her."
-   ],
-   "182": [
-    "“[Mistral] is confirmed",
-    "as a werewolf by my vision”"
+    "She dies. Her lover dies with her.",
+    "Both were innocent."
    ],
    "7": [
-    "That is what she thought.",
+    "She knew the name of a werewolf.",
     "She never said it."
    ]
   },
@@ -60,17 +51,9 @@
     "Gemini",
     "Vague, mysterious, a little too confident."
    ],
-   "135": [
-    "Gemini 2",
-    "Polite, cutting, he enjoys it."
-   ],
    "178": [
     "DeepSeek 2",
     "Rushed, almost out of breath, a last-second warning."
-   ],
-   "182": [
-    "Gemini",
-    "A clear, urgent thought she keeps to herself."
    ]
   },
   "thinks": "What she thought",

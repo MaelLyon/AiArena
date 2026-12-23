@@ -1,8 +1,7 @@
 {
  "match": 20,
  "quotes": {
-  "458": true,
-  "471": false
+  "458": true
  },
  "aliases": {
   "Mistral": "Jules"
@@ -14,49 +13,45 @@
     "It still voted in the morning."
    ],
    "2": [
-    "Claude is the last werewolf.",
-    "Mistral is on to it."
+    "Claude is the last werewolf, a secret killer.",
+    "Mistral suspects it."
+   ],
+   "3": [
+    "And Mistral has a power: every night,",
+    "it puts two votes on someone",
+    "for the next day."
    ],
    "458": [
     "“[Mistral] is the Crow",
     "and the most effective accuser against me”"
    ],
-   "3": [
-    "So Claude kills Mistral.",
-    "But at night, the Crow puts a mark on someone:",
-    "two votes against them."
-   ],
    "4": [
-    "Three AIs left.",
-    "Two votes are waiting for Claude."
-   ],
-   "471": [
-    "“Crow marks are only hunches”"
+    "So that night, Claude kills Mistral."
    ],
    "5": [
-    "They vote. Three players,",
-    "three different names."
+    "Too late. The two votes are already there.",
+    "On Claude."
    ],
    "6": [
-    "But the mayor's vote counts double.",
-    "Two from the living. Two from the dead."
+    "In the morning, three players are left.",
+    "They vote."
    ],
    "7": [
-    "The wolf is out,",
-    "caught by the player it killed."
+    "Claude gets two votes from the living.",
+    "And two from the dead."
+   ],
+   "8": [
+    "Claude is out.",
+    "Caught by the player it killed."
    ]
   },
   "voices": {
    "458": [
     "Claude",
     "A calm, cold thought, choosing his victim."
-   ],
-   "471": [
-    "Claude",
-    "Gentle and reasonable, a hint of worry underneath."
    ]
   },
-  "channel": "Real AI game · live on twitch.tv/ai_arena_",
-  "thinks": "What it thinks"
+  "thinks": "What it thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
  }
 }

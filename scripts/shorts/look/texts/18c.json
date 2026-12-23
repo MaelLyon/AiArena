@@ -2,13 +2,9 @@
  "match": 18,
  "quotes": {
   "264": false,
-  "273": false,
   "276": false,
-  "281": false,
-  "294": false,
   "295": false,
-  "299": false,
-  "332": true
+  "299": false
  },
  "aliases": {
   "Mistral": "Hugo"
@@ -16,56 +12,47 @@
  "en": {
   "lines": {
    "1": [
-    "This AI made something up.",
-    "Then nobody could stop it."
+    "Everyone thinks this AI",
+    "has a secret power. It doesn't."
+   ],
+   "2": [
+    "The power: a Seer can find the werewolves.",
+    "One player makes this up:"
    ],
    "264": [
     "“you claimed to be Seer earlier—",
     "did you use your ability yet?”"
    ],
-   "2": [
-    "That never happened.",
-    "Nobody said that."
-   ],
-   "273": [
-    "“who did you check and what did you learn?”"
+   "3": [
+    "False. It never said that."
    ],
    "276": [
     "“I never claimed to be Seer”"
    ],
-   "281": [
-    "“Did you use your Seer ability yet?”"
-   ],
-   "294": [
-    "“I also never claimed Seer—",
-    "please stop attributing that to me.”"
+   "4": [
+    "Too late. Another player believes it now:"
    ],
    "295": [
     "“prove it: use your Seer ability now”"
    ],
+   "6": [
+    "Then the real Seer speaks:"
+   ],
    "299": [
     "“I am the Seer, not [Mistral].”"
    ],
-   "3": [
-    "The real Seer has had enough.",
-    "The loudest one gets voted out."
-   ],
-   "4": [
-    "Too bad: it's the Hunter.",
-    "When he dies, he shoots someone."
-   ],
-   "332": [
-    "“[Mistral] is the most suspicious player…",
-    "he refuses to use his Seer ability”"
-   ],
    "5": [
-    "That Mistral was never the Seer.",
-    "It was a werewolf.",
-    "Right target. Wrong reason."
+    "The village votes out",
+    "the one who said ‘prove it’.",
+    "He is the Hunter:",
+    "before dying, he can shoot one player."
    ],
-   "4b": [
-    "His target: the one",
-    "he has been questioning all day."
+   "7": [
+    "He shoots the AI he accused."
+   ],
+   "8": [
+    "It was a werewolf.",
+    "Right target. Completely wrong reason."
    ]
   },
   "voices": {
@@ -73,21 +60,9 @@
     "Mistral",
     "Polite and sure of herself, a simple question about something that never happened."
    ],
-   "273": [
-    "Mistral 2",
-    "Stern, like an investigator following up on a known fact."
-   ],
    "276": [
     "Mistral 4",
     "Taken aback, polite, setting the record straight."
-   ],
-   "281": [
-    "Mistral 3",
-    "Pressing, impatient, she has not listened at all."
-   ],
-   "294": [
-    "Mistral 4",
-    "Tired, still polite, close to begging."
    ],
    "295": [
     "Mistral 2",
@@ -96,10 +71,6 @@
    "299": [
     "Gemini",
     "Dry, annoyed, putting an end to it."
-   ],
-   "332": [
-    "Mistral 2",
-    "Thinking to himself, low voice, deeply suspicious, completely wrong and completely sure."
    ]
   },
   "thinks": "What the Hunter thinks",

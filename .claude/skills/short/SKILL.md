@@ -37,6 +37,7 @@ Dans `scripts/shorts/look`, avec `<n>` le nom de l'histoire : le numéro de la p
 
 1. `(cd scripts/shorts && npm install)`.
 2. `texts/<n>.json` : `match`, `quotes` (numéro d'item → `true` si c'est une pensée ; `62b` : un autre morceau de l'item 62), `aliases`, puis `en.lines` (chaque réplique coupée en sous-titres de 43 caractères au plus) et `en.voices` (qui parle, et comment ; sinon le conteur). Vérifier : `node check_texts.mjs <données> texts/<n>.json`.
+   **Puis la relecture à froid, obligatoire : `tools/cold_read.md`.** Pas de voix ni de rendu sans clarté ≥ 8.
 3. Voix, sur les machines de GitHub (25 min, plusieurs histoires à la fois) :
    `gh api -X POST repos/MaelLyon/AiArena/actions/workflows/shorts-voices.yml/dispatches -f ref=main -f 'inputs[stories]=<n>,<m>'`, puis `git fetch origin +shorts-voices:refs/remotes/origin/shorts-voices` et recopier `<n>/` dans `voix/`. `heard-<n>.txt` dit ce qui a été entendu ; une ligne `CHECK` est à relire, et à refaire avec `inputs[only]`. `cast.json` garde la même voix à chaque IA.
 4. `stories/<n>_plan.py`, avec les gestes de `kit.py` : on dit qui est sur la table, qui parle, et ce qui arrive aux cartes au moment où un mot est dit (`s.tear('a',v('killed'))`). Temps, bruitages et sous-titres suivent. Les votes montrés doivent donner le total de la partie : le maire compte double, la marque du Corbeau vaut 2. Un geste qui n'existe pas encore s'ajoute à `kit.py` et `kit_draw.py`.

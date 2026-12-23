@@ -12,18 +12,14 @@
   "lines": {
    "1": [
     "This AI never said a word.",
-    "It got ten votes."
+    "So the village voted it out."
    ],
    "2": [
-    "Gemini is the Doctor.",
-    "Every night, it protects one player."
+    "Some players are secret werewolves.",
+    "Every day, everyone must name a suspect."
    ],
    "3": [
-    "First night. Eleven others to choose from.",
-    "It protects… a werewolf."
-   ],
-   "4": [
-    "In the morning, everyone wants a suspect."
+    "Gemini says nothing at all."
    ],
    "128": [
     "“[Gemini], you're on the table for total silence—",
@@ -42,12 +38,15 @@
     "Ten votes."
    ],
    "7": [
-    "They just killed their own Doctor.",
-    "And Cupid, in love with it, dies of grief."
+    "And who was Gemini?",
+    "The Doctor. Their own Doctor."
    ],
    "8": [
-    "Its only good deed:",
-    "it protected a werewolf."
+    "At night, a Doctor protects one player.",
+    "Gemini had time to protect just one."
+   ],
+   "9": [
+    "A werewolf."
    ]
   },
   "voices": {
@@ -60,7 +59,7 @@
     "An ultimatum, calm and hard."
    ]
   },
-  "channel": "Real AI game · live on twitch.tv/ai_arena_",
-  "thinks": "What it thinks"
+  "thinks": "What it thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
  }
 }

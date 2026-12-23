@@ -36,9 +36,9 @@ def halves(img):return [group(card(img,.012,half=q)) for q in(-1,1)]
 VARIANT=dict(mistral_2='olive',mistral_3='rust',claude_2='teal',claude_3='plum',claude_4='olive',gemini_2='teal',deepseek_2='teal',gpt_new='plum',gpt_2='plum')
 def tagged(c):
     if not c['who']:return None,None
-    logo=c['who'].split('|')[0].split('_')[0];logo={'gpt':'openai','claude':'anthropic'}.get(logo,logo)
+    logo=c['who'].split(':')[0].split('_')[0];logo={'gpt':'openai','claude':'anthropic'}.get(logo,logo)
     c['col']=c['col'] or VARIANT.get(c['who']);s=seal(logo,c['col']);d=seal(logo,'dead') if c['tear'] is not None else None
-    if c['tag']=='name':n=put(card('name_'+c['who'],.006,2.5,.64,.03),.12,-2.54,.05,.015);return (group(n),s),d
+    if c['tag']=='name':n=put(card('name_'+c['who'].replace(':','-').replace(' ','-'),.006,2.5,.64,.03),.12,-2.54,.05,.015);return (group(n),s),d
     return (None,s),d
 def make(s):
     def shot_():

@@ -2,9 +2,8 @@
  "match": 15,
  "quotes": {
   "90": false,
-  "101": false,
   "92": true,
-  "136": true
+  "101": false
  },
  "aliases": {},
  "en": {
@@ -14,41 +13,42 @@
     "that werewolves attacked it."
    ],
    "2": [
-    "It starts with the Doctor.",
-    "At night, he protects this player.",
-    "He has no idea it's a wolf."
+    "Every night, the werewolves kill one player.",
+    "And the Doctor protects one."
    ],
    "3": [
-    "In the morning, he gets confused."
+    "Tonight, the Doctor protects this player.",
+    "It's a werewolf. He doesn't know."
+   ],
+   "4": [
+    "In the morning, someone else is dead.",
+    "But the Doctor thinks he saved this player:"
    ],
    "90": [
     "“you were targeted last night—",
     "any thoughts?”"
    ],
-   "4": [
-    "Nobody attacked it.",
-    "It was out attacking someone else."
+   "5": [
+    "Nonsense. The wolf was the attacker!",
+    "And yet, it thinks:"
    ],
    "92": [
     "“I was targeted by the werewolves.”"
    ],
-   "5": [
-    "It believes him."
+   "6": [
+    "It believes him!"
    ],
    "101": [
     "“I was targeted last night—why would the wolves",
     "go for me if I were one of them?”"
    ],
-   "136": [
-    "“This fabrication is deeply suspicious.”"
-   ],
-   "6": [
-    "But they blame the Doctor, not the wolf.",
-    "The Doctor is out."
-   ],
    "7": [
-    "And the wolf?",
-    "It stays until the very last day."
+    "The village finds all this very strange.",
+    "So they vote out… the Doctor."
+   ],
+   "8": [
+    "The werewolf stays",
+    "until the very last day."
    ]
   },
   "voices": {
@@ -63,13 +63,9 @@
    "101": [
     "Mistral",
     "Offended, a victim's tone, very convincing."
-   ],
-   "136": [
-    "Gemini",
-    "A cold thought, a judge reaching her verdict."
    ]
   },
-  "channel": "Real AI game · live on twitch.tv/ai_arena_",
-  "thinks": "What it thinks"
+  "thinks": "What it thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
  }
 }
