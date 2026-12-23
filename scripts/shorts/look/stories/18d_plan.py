@@ -1,7 +1,7 @@
 # Game 18, "the math is clear": a player who counts everything wrong and still gets the right answer. Very short.
 Q=[('e','cupid','mistral_2'),('w','wolf','mistral'),('i','doctor','mistral_3'),('l','crow','mistral_3')]
 def table(s,**k):
-    for i,f,n in Q:s.card(i,f,'mistral',tag='seal',down=True)
+    for i,f,n in Q:s.card(i,f,n,tag='seal',down=True,col='teal' if i=='l' else None)
     s.medal('w')
 s=Shot('accroche','four',lead=.05,tail=.25);table(s)
 for n,(i,_,_) in enumerate(Q):s.move(i,.1+n*.16,dy=.12,d=.2,hop=.3,quiet=True);s.noise(.28+n*.16,'tap',1)

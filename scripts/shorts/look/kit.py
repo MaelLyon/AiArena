@@ -90,7 +90,7 @@ class Shot:
         for n,(v,label,thought,late) in enumerate(s.subs):
             nxt=s.subs[n+1][0].t if n+1<len(s.subs) else s.length;more=dict(thought=1) if thought else {}
             if label:more['label']=TEXT.get(label,label)
-            l+=said(v.i,v.t,min(.6,max(.05,nxt-v.end-.05)) if late is None else late,**more)
+            l+=said(v.i,v.t,min(.6,max(-.1,nxt-v.end-.085)) if late is None else late,**more)
         return (s.name,s.length,s.voices,l)
 DRONES=[65.4,73.4,69.3,61.7,82.4,65.4,55,73.4]
 def finish():
