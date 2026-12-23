@@ -1,0 +1,21 @@
+{
+  "match": 25,
+  "quotes": { "92": true, "99": false, "104": false },
+  "aliases": { "Gemini": "Bruno" },
+  "en": {
+    "lines": {
+      "1": [["This AI told one bad lie.", 0.5], ["And it got itself killed.", 1]],
+      "2": [["GPT is the Seer.", 0.3], ["In a vision at night, it saw that Gemini is innocent.", 1]],
+      "3": [["Mistral can smell wolves.", 0.35], ["It has two suspects left:", 0.62], ["GPT, or the other GPT.", 1]],
+      "4": [["If the wolf learns who the Seer is, she's next.", 0.66], ["So GPT hides it.", 1]],
+      "5": [["Six votes.", 0.3], ["The village kills its own Seer.", 1]],
+      "6": [["The wolf was the other GPT.", 0.45], ["And Mistral was about to vote for it.", 1]],
+      "7": [["The next day, it's the only suspect left.", 0.62], ["The village wins.", 1]],
+      "92": [["“I need to avoid outing as Seer”", 1]],
+      "99": [["“I'm not claiming Seer.", 0.33], ["[Gemini] is just my village read", 0.72], ["from my vision”", 1]],
+      "104": [["“if you aren't the Seer,", 0.42], ["how did you get a 'vision'?”", 1]]
+    },
+    "thinks": "What GPT thinks", "says": "What GPT says",
+    "channel": "Real AI game · live on twitch.tv/ai_arena_"
+  }
+}

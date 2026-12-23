@@ -4,7 +4,7 @@
   "narrator": { "en": { "wav": "voix/narrator-en.wav", "text": "Six AIs around a table. One of them is a werewolf." } },
   "DeepSeek": "American man in his early forties, warm smooth baritone.",
   "GPT": "A bright American woman in her early thirties, quick and light.",
-  "GPT-5.4": "A crisp American man in his late twenties, confident and smooth. The newer of two GPTs in the same game.",
+  "GPT-5.4": "A crisp American man in his late twenties, confident and smooth. The second GPT, when two play in the same game.",
   "Mistral": "A sharp British woman in her thirties, lively, direct.",
   "Claude": "A thoughtful British man in his thirties, soft-spoken, gentle, precise.",
   "Gemini": "A confident American woman in her forties, low velvety voice, a little ironic.",

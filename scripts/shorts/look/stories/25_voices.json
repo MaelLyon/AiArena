@@ -1,0 +1,12 @@
+{
+  "1": { "who": "narrator", "text": "This AI told one bad lie. And it got itself killed." },
+  "2": { "who": "narrator", "text": "GPT is the Seer. In a vision at night, it saw that Gemini is innocent." },
+  "3": { "who": "narrator", "text": "Mistral can smell wolves. It has two suspects left: GPT, or the other GPT." },
+  "4": { "who": "narrator", "text": "If the wolf learns who the Seer is, she's next. So GPT hides it." },
+  "5": { "who": "narrator", "text": "Six votes. The village kills its own Seer." },
+  "6": { "who": "narrator", "text": "The wolf was the other GPT. And Mistral was about to vote for it." },
+  "7": { "who": "narrator", "text": "The next day, it's the only suspect left. The village wins." },
+  "92": { "who": "GPT", "text": "I need to avoid outing as Seer.", "acting": "She thinks in a low voice, careful, a little tense, very sure of her plan." },
+  "99": { "who": "GPT", "text": "I'm not claiming Seer. Gemini is just my village read... from my vision.", "acting": "She answers in front of everyone, falsely casual, a bit too fast. She does not notice that she has just given herself away with the last word." },
+  "104": { "who": "Gemini", "text": "If you aren't the Seer, how did you get a vision?", "acting": "She has caught the contradiction at once: calm, dry, amused, with a stress on the word vision." }
+}
