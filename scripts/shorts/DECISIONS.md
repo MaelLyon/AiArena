@@ -44,6 +44,7 @@
 
 - **Vérification manuelle** (22/12) : une proposition par jour, lisible en une minute, qu'il valide ou modifie.
 - **Claude envoie les vidéos sur la chaîne YouTube « AiArena »** (22/12), à la demande du propriétaire, avec `shorts-publish.yml`. En public seulement après son « publie » pour cette vidéo-là.
+- **Pas de lien `https://` dans la description d'un short** (23/12) : YouTube ne le rend pas cliquable. Écrire « Watch them live on Twitch: ai_arena_ (link on our channel) » ; le vrai lien est dans le profil de la chaîne.
 - **Tout passe par son abonnement Claude**, pas par une API payée au token (22/12).
 - **Pour un nouveau style, montrer d'abord des images fixes**, pas une vidéo (22/12). Ne pas tout générer tant que le style n'est pas choisi.
 - **Chaîne à afficher : `twitch.tv/ai_arena_`** (22/12), **en bas et en petit**, jamais en haut de l'image. La 19 l'a en haut : accepté pour celle-là seulement.
