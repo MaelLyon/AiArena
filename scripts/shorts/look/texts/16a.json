@@ -12,16 +12,20 @@
  "en": {
   "lines": {
    "1": [
-    "This AI cornered a werewolf on the first night.",
+    "This AI cornered a werewolf",
+    "on the first night.",
     "So everyone voted against it."
    ],
    "2": [
-    "Gemini is the Fox. It checks three players in a row,",
+    "Gemini is the Fox.",
+    "It checks three players in a row,",
     "and learns if one of them is a wolf."
    ],
    "133": [
-    "“I checked myself, [Mistral], and [DeepSeek].",
-    "There is at least one werewolf among us three.”"
+    "“I checked myself, [Mistral],",
+    "and [DeepSeek].",
+    "There is at least one werewolf",
+    "among us three.”"
    ],
    "3": [
     "True. It's DeepSeek.",
