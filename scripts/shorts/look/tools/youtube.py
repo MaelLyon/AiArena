@@ -27,7 +27,7 @@ def main(what,*a):
     if not mine:sys.exit('No YouTube channel on this account.')
     print('Channel:',mine[0]['snippet']['title'])
     uploads=get(API+'playlistItems',part='snippet',playlistId=mine[0]['contentDetails']['relatedPlaylists']['uploads'],maxResults=25).get('items',[]) if what!='upload' or a[2]!='private' or a[3:] and a[3] else []
-    known=get(API+'videos',part='snippet,status',id=','.join(x['snippet']['resourceId']['videoId'] for x in uploads)).get('items',[]) if uploads else []
+    known=get(API+'videos',part='snippet,status,statistics',id=','.join(x['snippet']['resourceId']['videoId'] for x in uploads)).get('items',[]) if uploads else []
     send=lambda u,part,body,method='POST':json.loads(call(API+u+'?part='+part,json.dumps(body).encode(),{**A,'Content-Type':'application/json; charset=UTF-8'},method)[1])
     def playlist(ids):
         # nothing here deletes: what is already in the playlist stays
@@ -44,7 +44,7 @@ def main(what,*a):
         if any(o['id']!=v['id'] and o['snippet']['title']==v['snippet']['title'] and (o['status']['privacyStatus']=='public' or o['status'].get('publishAt')) for o in known):sys.exit('Another video with this title is public or planned.')
         st={k:x for k,x in v['status'].items() if k in('license','embeddable','publicStatsViewable','selfDeclaredMadeForKids','containsSyntheticMedia')};print(v['snippet']['title'],'| is',send('videos','status',dict(id=v['id'],status=dict(st,privacyStatus='public')),'PUT')['status']['privacyStatus'])
     if what=='check':
-        for v in known:print(v['id'],v['status']['privacyStatus'],v['status'].get('publishAt',''),'|',v['snippet']['title'])
+        for v in known:print(v['id'],v['status']['privacyStatus'],v['status'].get('publishAt',''),'|',v['snippet']['title'],'|',' '.join(k[:-5]+'s '+n for k,n in v.get('statistics',{}).items() if k in('viewCount','likeCount','commentCount')))
     if what=='upload':
         video,texts,privacy,*when=a;when=when[0] if when and when[0] else None;t=json.load(open(texts,encoding='utf8'));assert privacy in('private','unlisted','public') and len(t['title'])<=100
         body=dict(snippet=dict(title=t['title'],description=t['description'],tags=t['tags'],categoryId='20',defaultLanguage='en',defaultAudioLanguage='en'),status=dict(privacyStatus=privacy,selfDeclaredMadeForKids=False))
