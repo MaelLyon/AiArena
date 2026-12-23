@@ -20,7 +20,7 @@ Demandée d'un coup (« un maximum de vidéos ») ; il fera ses retours sur les 
 1. **24a** : le plus long quiproquo : la Voyante répond, ils redemandent. Concept : quiproquo.
 2. **Abandonnée** (18c, la rumeur de la Voyante) : clarté 5/10 après trois lectures, et la chute « completely wrong reason » était fausse : le Chasseur tirait aussi sur l'avis de la Petite Fille.
 3. **16c** : DeepSeek, loup, et Gemini, villageoise, amoureux. Concept : histoire d’amour.
-4. **21a** : ChatGPT croit avoir sauvé Claude ; c'est lui que le loup avait attaqué. Concept : la vérité à la fin.
+4. **21a** : ChatGPT croit avoir sauvé Claude ; c'est lui que le loup avait attaqué. Concept : la vérité à la fin. **Validée** (deuxième version, 23/12), pas publiée.
 5. **18a** : la Petite Fille cite le chat des loups, personne ne la croit. Concept : sur écoute.
 6. **15c** : un loup fait éliminer ses deux complices. Concept : ce qu’il dit, ce qu’il pense.
 7. **16d** : la vraie Voyante invente une vision, crue après sa mort. Concept : conteur.
