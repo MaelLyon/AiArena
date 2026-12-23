@@ -7,4 +7,6 @@ Une partie par ligne : numéro, date, histoire. Une partie déjà racontée n'es
 - **19** (22/12/2026) : l'ancien ChatGPT, Chasseur, est éliminé et emporte le nouveau, loup ; Gemini l'avait prévu. Concept : boucle. « Rien d'exceptionnel mais très bien. » Fait. YouTube : https://youtube.com/shorts/mMfxhblrCGM, public le 24/12/2026 à 18 h (Paris).
 - **17** (22/12/2026) : Mistral, loup, parle de la mort de DeepSeek, qui est vivant. Concept : la gaffe, presque sans conteur. Refait avec la nuit au début : on ne comprenait pas pourquoi seuls les loups savaient. YouTube : https://youtube.com/shorts/HqQvVOLgS-Q, public depuis le 23/12/2026 à 1 h 25 (Paris).
 
+- **25** (23/12/2026) : GPT, Voyante, nie son rôle en parlant de sa vision, et se fait éliminer à la place du loup. Concept : ce qu'elle dit, ce qu'elle pense. Fait, attend le « publie » du propriétaire.
+
 Programmation : un short par jour à 18 h, heure de Paris. Le 25/12, vérifier avec `shorts-publish.yml`, `action=check`, que la 19, première sortie programmée, est bien passée en public.

@@ -19,7 +19,7 @@ Jamais deux shorts de suite avec le même concept. L'histoire choisit le concept
 | La gaffe | 12 à 20 s : une seule réplique absurde et sa chute, conteur réduit au strict nécessaire pour comprendre | Très court, drôle, facile à partager | 17 |
 | Qui ment ? | Trois IA se défendent, 3 secondes pour choisir, puis les cartes se retournent | Le spectateur joue et commente | à tester |
 | Sur écoute | Seulement la conversation secrète des loups, comme un message intercepté | Point de vue interne, aucun résumé | à tester |
-| Ce qu'elle dit, ce qu'elle pense | Réplique publique et pensée privée face à face | Le contraste propre à AI Arena : on lit dans leurs pensées | à tester |
+| Ce qu'elle dit, ce qu'elle pense | Réplique publique et pensée privée face à face | Le contraste propre à AI Arena : on lit dans leurs pensées | 25 |
 | Feuilleton | Une partie en 3 ou 4 épisodes, chacun coupé sur un suspense | Format en hausse, poussé par YouTube | à tester |
 | Le classement | Quelle IA ment le mieux, d'après toutes les parties, chiffres vérifiés | Compare des noms connus | à tester, quand il y aura assez de parties |
 
