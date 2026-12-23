@@ -55,12 +55,17 @@
     "When he dies, he shoots someone."
    ],
    "332": [
-    "“he refuses to use his Seer ability",
-    "to clear his name”"
+    "“[Mistral] is the most suspicious player…",
+    "he refuses to use his Seer ability”"
    ],
    "5": [
-    "And it really was a werewolf.",
+    "That Mistral was never the Seer.",
+    "It was a werewolf.",
     "Right target. Wrong reason."
+   ],
+   "4b": [
+    "His target: the one",
+    "he has been questioning all day."
    ]
   },
   "voices": {

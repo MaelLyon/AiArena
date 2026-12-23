@@ -2,49 +2,49 @@
  "match": 21,
  "quotes": {
   "30": false,
-  "57": false,
-  "62": false,
-  "62b": false
+  "60": false
  },
  "aliases": {
-  "DeepSeek": "Emma"
+  "Claude": "Alice"
  },
  "en": {
   "lines": {
    "1": [
-    "This AI won an election by one vote.",
-    "Its own."
+    "This AI says it saved the village.",
+    "It was the one being saved."
    ],
    "2": [
-    "Against DeepSeek, there is ChatGPT.",
-    "And it tells everyone its secret role:"
+    "On the first night,",
+    "the werewolf attacks ChatGPT.",
+    "The Witch saves it, in secret."
+   ],
+   "3": [
+    "ChatGPT is the Doctor.",
+    "That night, it was protecting Claude."
+   ],
+   "4": [
+    "In the morning, nobody is dead.",
+    "So it runs for mayor."
    ],
    "30": [
     "“My role as Doctor means I can shield us",
     "from the werewolves' attacks.",
     "Vote for me”"
    ],
-   "3": [
-    "It gets two votes. DeepSeek gets three,",
-    "with its own. DeepSeek is the mayor."
-   ],
-   "57": [
-    "“explain why you voted [DeepSeek].”"
-   ],
-   "62": [
-    "“I voted for myself because",
-    "the mayor's job is to break deadlocks”"
-   ],
-   "62b": [
-    "“My double vote will follow the group's will.”"
-   ],
-   "4": [
-    "Here is the group's will.",
-    "Four votes. All against DeepSeek."
-   ],
    "5": [
-    "It was the werewolf.",
-    "It lost everything on day one, because…"
+    "It loses, three votes to two.",
+    "The winner? The werewolf."
+   ],
+   "60": [
+    "“I protected [Claude] last night,",
+    "which is why no one died.”"
+   ],
+   "6": [
+    "Nobody had attacked Claude."
+   ],
+   "7": [
+    "That day, the werewolf is voted out.",
+    "And the Witch never tells anyone."
    ]
   },
   "voices": {
@@ -52,17 +52,9 @@
     "GPT",
     "A cheerful campaign speech, bright and proud, unaware that she is giving everything away."
    ],
-   "57": [
-    "Claude",
-    "Courteous, but he does not let go."
-   ],
-   "62": [
-    "DeepSeek",
-    "A politician's answer: smooth, reasonable, slightly too quick."
-   ],
-   "62b": [
-    "DeepSeek",
-    "A politician's promise, warm and solemn."
+   "60": [
+    "GPT",
+    "Proud and generous, she truly believes she is the hero of the story."
    ]
   },
   "channel": "Real AI game · live on twitch.tv/ai_arena_",

@@ -52,7 +52,7 @@ for nm,_,voices,_ in plan.SHOTS:
         v=np.pad(v,(0,R//5));v=v/np.abs(v).max()*.62
         if i in plan.THOUGHTS:v=v+sum(np.pad(v,(int(d*R),0))[:len(v)]*g for d,g in((.09,.2),(.18,.1)))
         put(s[nm]+t,room(v))
-mix=mix[:N];q=R//20 if LOOP else R//2;mix[-q:]*=np.linspace(1,0,q);mix/=max(1,np.abs(mix).max()/.9)
+mix=mix[:N];SOFT=getattr(plan,'KITTED',False);q=int(R*.9) if SOFT else R//20 if LOOP else R//2;mix[-q:]*=np.linspace(1,0,q);mix/=max(1,np.abs(mix).max()/.9)
 with wave.open(f'{tmp}/a.wav','wb') as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(R);w.writeframes((mix*32767).astype(np.int16).tobytes())
 # ---- picture
 if os.path.isdir(src):inp=['-framerate','12','-i',f'{src}/f%05d.jpg']
@@ -66,6 +66,7 @@ for f in range(int(full*FPS)):
         b=rd.stdout.read(W*H*3);seen+=1
         if len(b)==W*H*3:frame=Image.frombytes('RGB',(W,H),b)
     o=frame.copy()
+    if SOFT and t>=full-.5:o=Image.blend(o,Image.new('RGB',(W,H)),min(1,(t-full+.5)/.45))
     if not LOOP and t>=total-.35:o=Image.blend(o,Image.new('RGB',(W,H)),min(.9,(t-total+.35)/.6))
     for (a,b,_),im in zip(subs,imgs):
         if a<=t<b:o.paste(im,(0,0),im)

@@ -51,7 +51,7 @@ class Shot:
     def quick(s,a,b):s.fast.append((a,b))
     def noise(s,t,kind,g=1):s.fx.append((max(0,t),kind,g))
     def come(s,id,t=0,side='down',d=.45,tap=True):
-        dx,dy={'down':(0,-8),'up':(0,8),'left':(-6.5,1),'right':(6.5,1)}[side];s.cards[id]['moves'].append(dict(t=t,d=d,kind='come',dx=dx,dy=dy));s.quick(t,t+d+.05);s.noise(t,'long',.9)
+        dx,dy={'down':(0,-8),'up':(0,8),'left':(-6.5,0),'right':(6.5,0)}[side];s.cards[id]['moves'].append(dict(t=t,d=d,kind='come',dx=dx,dy=dy));s.quick(t,t+d+.05);s.noise(t,'long',.9)
         if tap:s.noise(t+d-.03,'tap',.8)
     def go(s,id,t,side='up',d=.6):
         dx,dy={'down':(0,-9),'up':(0,9),'left':(-7,1),'right':(7,1)}[side];s.move(id,t,dx=dx,dy=dy,d=d)
@@ -94,5 +94,6 @@ class Shot:
         return (s.name,s.length,s.voices,l)
 DRONES=[65.4,73.4,69.3,61.7,82.4,65.4,55,73.4]
 def finish():
-    g=globals();g['SHOTS']=[s.close() for s in KIT];g['FAST']={s.name:s.fast for s in KIT};g['FX']=[(s.name,t,k,v) for s in KIT for t,k,v in s.fx if t<s.length]
+    KIT[-1].tail+=.8;g=globals();   # time to take in the last words before the picture fades
+    g['SHOTS']=[s.close() for s in KIT];g['FAST']={s.name:s.fast for s in KIT};g['FX']=[(s.name,t,k,v) for s in KIT for t,k,v in s.fx if t<s.length]
     g['CELLO']=[(s.name,0,s.drone or DRONES[n%8],0,.045 if s.mood in('night','cold') else .036) for n,s in enumerate(KIT)];g['THOUGHTS']=[int(v.i) if v.i.isdigit() else v.i for s in KIT for v,_,th,_ in s.subs if th]

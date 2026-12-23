@@ -26,8 +26,8 @@ PILE=[(-.55,1.0),(.5,.85),(-.05,.2),(-.6,-.35),(.55,-.4),(.0,-1.0),(.02,1.15),(-
 # where the candle stands, and the camera: from, to, looking at (from, to), lens
 CAM=dict(one=((-1.95,3.5),(.2,-7.0,8.9),(.05,-6.3,8.0),(.05,-1.15,0),(.05,-1.15,0),53),two=((0,4.8),(0,-7.5,10.1),(0,-7.0,9.5),(0,.05,0),(0,.05,0),48),
  duo=((1.5,4.0),(.35,-8.0,8.9),(.25,-7.4,8.2),(.1,-1.68,0),(.12,-1.68,0),46),oud=((-1.5,4.0),(-.35,-8.0,8.9),(-.25,-7.4,8.2),(-.1,-1.68,0),(-.12,-1.68,0),46),
- tri=((-1.75,3.9),(0,-7.9,10.6),(0,-7.3,9.9),(0,-.3,0),(0,-.3,0),45),irt=((0,4.6),(0,-7.9,10.6),(0,-7.3,9.9),(0,-.5,0),(0,-.5,0),45),row=((0,3.6),(0,-7.5,10.1),(0,-7.0,9.5),(0,-.2,0),(0,-.2,0),50),
- four=((0,4.75),(0,-7.9,10.6),(0,-7.3,9.9),(0,-.1,0),(0,-.1,0),45),six=((0,4.9),(0,-7.6,10.6),(0,-7.0,9.9),(0,-.1,0),(0,-.1,0),45),eight=((1.5,-1.75),(0,-7.6,10.6),(0,-7.0,9.9),(0,-.6,0),(0,-.6,0),43),twelve=((0,4.9),(0,-7.6,10.6),(0,-7.0,9.9),(0,.05,0),(0,.05,0),45),note=((-2.1,3.4),(.2,-6.6,9.2),(.05,-6.0,8.4),(.05,-.7,0),(.05,-.7,0),50))
+ tri=((-2.15,4.1),(0,-7.9,10.6),(0,-7.3,9.9),(0,-.3,0),(0,-.3,0),45),irt=((0,5.4),(0,-7.9,10.6),(0,-7.3,9.9),(0,-.5,0),(0,-.5,0),45),row=((0,3.6),(0,-7.5,10.1),(0,-7.0,9.5),(0,-.2,0),(0,-.2,0),50),
+ four=((0,4.75),(0,-7.9,10.6),(0,-7.3,9.9),(0,-.1,0),(0,-.1,0),45),six=((0,4.9),(0,-7.6,10.6),(0,-7.0,9.9),(0,-.1,0),(0,-.1,0),45),eight=((1.75,-1.95),(0,-7.6,10.6),(0,-7.0,9.9),(0,-.6,0),(0,-.6,0),43),twelve=((0,4.9),(0,-7.6,10.6),(0,-7.0,9.9),(0,.05,0),(0,.05,0),45),note=((-2.1,3.4),(.2,-6.6,9.2),(.05,-6.0,8.4),(.05,-.7,0),(.05,-.7,0),50))
 # candle power and colour, side light, right light and its colour
 MOOD=dict(day=(440,'#ffb46c',1.05,1,'#cfdcf0'),warm=(470,'#ffd09a',1.3,1,'#cfdcf0'),night=(530,'#ff8a4c',.42,1,'#cfdcf0'),red=(560,'#ff6a30',.5,1,'#cfdcf0'),cold=(230,'#ffae5c',.7,1.9,'#8fb0e0'),thought=(110,'#ffbe78',.42,2.4,'#7fa4e8'),dark=(120,'#ff9a58',.3,1.2,'#7fa4e8'))
 def halves(img):return [group(card(img,.012,half=q)) for q in(-1,1)]
@@ -37,7 +37,7 @@ def tagged(c):
     if not c['who']:return None,None
     logo=c['who'].split('|')[0].split('_')[0];logo={'gpt':'openai','claude':'anthropic'}.get(logo,logo)
     c['col']=c['col'] or VARIANT.get(c['who']);s=seal(logo,c['col']);d=seal(logo,'dead') if c['tear'] is not None else None
-    if c['tag']=='name':n=put(card('name_'+c['who'],.006,2.5,.64,.03),.12,-2.42,.05,.015);return (group(n),s),d
+    if c['tag']=='name':n=put(card('name_'+c['who'],.006,2.5,.64,.03),.12,-2.54,.05,.015);return (group(n),s),d
     return (None,s),d
 def make(s):
     def shot_():
@@ -79,20 +79,20 @@ def make(s):
                 c=o['c'];S_=c['s'];x,y,turn,z=place(id,t);h=ti=0
                 for ta,tb in c['talk']:
                     e=ease((t-ta)/.15)*(1-ease((t-tb+.1)/.2))
-                    if e>0:h+=e*abs(math.sin((t-ta)*4.6))*.13;ti+=e*.03*math.sin((t-ta)*5.5)
+                    if e>0:h+=e*abs(math.sin((t-ta)*3.4))*.055;ti+=e*.01*math.sin((t-ta)*3.4)
                 for ta,tb,kk in c['fear']:
-                    e=ease((t-ta)/.25)*(1-ease((t-tb)/.25));x+=.022*kk*e*math.sin(i*2.6);ti+=.02*kk*e*math.sin(i*2.1)
+                    e=ease((t-ta)/.25)*(1-ease((t-tb)/.25));x+=.009*kk*e*math.sin(i*1.9);ti+=.007*kk*e*math.sin(i*1.5)
                 T=t-c['tear'] if c['tear'] is not None else -1
                 if c['was_torn']:T=9
                 torn=T>=0;r=out(T/.45) if torn else 0;f=0 if c['down'] else 1;hop=0;aa=0
                 for n,tf in enumerate(c['flips']):
-                    e=ease((t-tf)/.55);hop+=1.25*math.sin(math.pi*e);f=f+(1-2*f)*e if f in(0,1) else f
-                o['up']=h*1.9*(0 if torn else 1)+2.3*S_*min(1,hop/1.25)
+                    e=ease((t-tf)/.55);hop+=1.7*math.sin(math.pi*e);f=f+(1-2*f)*e if f in(0,1) else f
+                o['up']=h*1.9*(0 if torn else 1)+2.9*S_*min(1,hop/1.7)
                 if o['body']:at(o['body'],x,y,(.06+z+h+hop*S_) if not torn else -9,turn+ti,-.4*h,math.pi*(1-f))
                 if o['half']:
                     for g,dx,dy,an in((o['half'][0],-.22,.1,.09),(o['half'][1],.24,-.04,-.1)):at(g,x+dx*r*S_,y+dy*r*S_,(.06+.25*math.sin(math.pi*r)+z) if torn else -9,turn+an*r)
                 if o['tag']:
-                    n,w=o['tag'];sx_,sy_=(-1.12,-2.42) if n else (-.75,-1.75)
+                    n,w=o['tag'];sx_,sy_=(-1.12,-2.54) if n else (-.75,-1.75)
                     if n:at(n,x,y-.05,z)
                     at(w,x+sx_*S_,y+sy_*S_,(.06+z+(.03 if not n else 0)) if not torn else -9)
                     if o['dead']:at(o['dead'],x+sx_*S_,y+sy_*S_,(.06+(.03 if not n else 0)) if torn else -9,.4*r)

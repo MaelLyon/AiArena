@@ -1,9 +1,10 @@
-# Game 21: a wolf elects itself mayor by one vote, its own, and that vote is what gives it away. The end leads back to the beginning.
-s=Shot('accroche','one',lead=.05,tail=.25);s.card('w','wolf','deepseek',down=True);v=s.say(1);s.medal('w',v('election'));s.stones('w',v('own',-.15),1)
-s=Shot('rival','two',tail=.15);s.card('w','wolf','deepseek',down=True);s.card('d','doctor','gpt_old',down=True,enter='right');v=s.say(2);s.focus('d',v('tells'),1.15)
-s=Shot('campagne','one','warm',tail=.25);s.card('d','doctor','gpt_old',down=True);v=s.say(30,'d');s.flip('d',v('doctor',-.25))
-s=Shot('election','two',tail=.5);s.card('w','wolf','deepseek',down=True);s.card('d','doctor','gpt_old');v=s.say(3);s.stones('d',.1,2,.25);s.stones('w',v('deepseek'),2,.2);s.stones('w',v('own',-.2),1);s.medal('w',v('mayor'))
-s=Shot('question','duo',tail=.15);s.card('a','back','anthropic',enter='down');s.card('w','wolf','deepseek',tag='seal',down=True);s.medal('w');v=s.say(57,'a');s.fear('w',v.end-.4)
-s=Shot('reponse','one',tail=.35);s.card('w','wolf','deepseek',down=True);s.medal('w');s.say(62,'w');s.say('62b','w')
-s=Shot('volonte','one',tail=.45);s.card('w','wolf','deepseek',down=True);s.medal('w');v=s.say(4);s.stones('w',v('four',-.15),4,.24);s.fear('w',v('all'))
-s=Shot('loup','one','day',tail=.12);s.card('w','wolf','deepseek',down=True,stones=4);s.medal('w');v=s.say(5);s.flip('w',v('werewolf',-.45));s.light(v('werewolf'),'red');s.tear('w',v('lost'));s.light(v('lost'),'day')
+# Game 21: ChatGPT, the Doctor, thinks it saved Claude. The wolf had attacked ChatGPT itself, and the Witch saved it.
+G='gpt_old'
+s=Shot('accroche','one',lead=.05,tail=.3);s.card('d','doctor',G);v=s.say(1);s.light(v('one',-.2),'cold')
+s=Shot('nuit','duo','night',tail=.45);s.card('d','doctor',G);s.card('w','wolf',None,x=-.5,y=8.4,size=.74);v=s.say(2);s.move('w',v('attacks',-.2),y=1.95,d=.35,hop=.5);s.fear('d',v('attacks'),v('witch'));s.pour('d',v('witch',-.2),'life',1.4);s.move('w',v('saves'),y=10.8,d=.6)
+s=Shot('protege','two','night',tail=.35);s.card('d','doctor',G);s.card('c','villager','anthropic',down=True);v=s.say(3);s.move('d',v('protecting',-.1),dx=.42,d=.5)
+s=Shot('campagne','one','warm',tail=.3);s.card('d','doctor',G);s.say(4);s.say(30,'d')
+s=Shot('election','two',tail=.6);s.card('w','wolf','deepseek',down=True);s.card('d','doctor',G);v=s.say(5);s.stones('w',v('three',-.2),3,.18);s.stones('d',v('two',-.1),2,.18);s.medal('w',v('winner'));s.flip('w',v('werewolf',-.4));s.light(v('werewolf'),'red')
+s=Shot('merite','duo','warm',tail=.35);s.card('d','doctor',G);s.card('c','villager','anthropic',tag='seal',down=True);s.say(60,'d')
+s=Shot('faux','one','cold',tail=.6);s.card('c','villager','anthropic',down=True);s.say(6)
+s=Shot('fin','two',tail=.7);s.card('w','wolf','deepseek');s.card('s','witch','deepseek_2');s.medal('w');v=s.say(7);s.stones('w',.1,4,.14);s.tear('w',v('out'));s.flip('s',v('never',-.3),loud=False);s.light(v('witch'),'night')

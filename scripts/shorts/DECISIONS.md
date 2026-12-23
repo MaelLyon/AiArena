@@ -17,12 +17,15 @@
 - **Varier la narration** (22/12). Les shorts ne doivent pas tous raconter de la même façon. Tester beaucoup de concepts nouveaux, nourris par une veille régulière des tendances : `scripts/shorts/VEILLE.md`.
 - **Claude choisit le concept** (22/12), dans la liste de la veille, en alternant avec des shorts plus classiques. Le propriétaire fait confiance : lui dire ce qui est choisi, sans le lui redemander.
 - **La 19 : « rien d'exceptionnel mais très bien »** (22/12). Viser plus surprenant.
+- **Une IA qui fait ce que tout joueur ferait n'est pas surprenant** (23/12) : « DeepSeek vote pour lui-même » ne l'étonnait pas, c'est normal. Se demander, avant de fabriquer : qu'est-ce qu'un humain n'aurait pas fait ?
+- **Dire et montrer de qui on parle** (23/12). « He shoots someone », puis une pensée sur « his Seer ability » : il a cru que le Chasseur tirait sur la Voyante. Nommer la cible, et l'avoir à l'image.
 
 ## Accroche et rythme
 
 - **Début court, avec une accroche tout de suite** (22/12). La distribution de cartes de 5 à 6 secondes sans texte était trop lente.
 - **À tester : une vidéo qui commence et finit pareil** (22/12) : « pourquoi X… » au début, « et c'est pour ça que X » à la fin, ou une autre formulation, pour que la fin ramène au début.
 - **Penser au temps de visionnage** (22/12). Un carton de fin de 2 secondes suffit ; ou bien mettre la chaîne dans une image au milieu, ou en pied d'image tout du long (retenu : en bas, en petit).
+- **Une vidéo ne s'arrête pas brusquement** (23/12), même en boucle : laisser environ une seconde après le dernier mot, puis un fondu de l'image et du son.
 - **L'accroche passe avant les petits défauts** (22/12) : un sous-titre qui touche un sceau ou un pied d'image peu lisible n'est pas très grave.
 
 ## Image
@@ -32,6 +35,8 @@
 - **Rien qui fasse « AI slop »** (22/12). Refusés : robots, néons et dégradés violets, 3D lisse, montages de texte animé.
 - **Un personnage n'a devant lui que sa vraie carte** (22/12). Un loup avec la carte du Docteur portait à confusion. Rôle inconnu : carte face cachée.
 - **Mouvements fluides** (22/12). La distribution des cartes était saccadée.
+- **Des cartes plus calmes** (23/12) : elles bougeaient parfois beaucoup. Petits balancements quand une IA parle, pas de tremblement vif.
+- **Rien ne se traverse** (23/12) : une carte qui se retourne ou qui arrive passe au-dessus du sceau et à côté de la bougie.
 - **L'action doit se suivre** : la lisibilité du jeu était sa réserve sur le style des cartes (22/12).
 
 ## Voix et langue
