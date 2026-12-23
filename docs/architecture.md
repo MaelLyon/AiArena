@@ -246,7 +246,7 @@ Administration (en-tête `X-Admin-Token`) :
 | `Lists.tsx` | `#/schedule`, `#/replays`, `#/ranking`, `#/bettors`, `#/behavior/{indicateur}` | Programmation, replays et clips, classement, parieurs, décisions derrière un indicateur. |
 | `Replay.tsx` | `#/replay/{id}` | Un replay, éventuellement ouvert à une décision. |
 | `Stream.tsx` | `#/stream` | La scène 16:9 filmée par le streamer. |
-| `Admin.tsx` | `#/admin` | Administration : direct, modèles et budget, Twitch, analyse, carte. |
+| `Admin.tsx` | `#/admin` | Administration : direct, modèles et budget, Twitch, shorts, analyse, santé, carte. |
 | `AdminEvals.tsx` | onglet « Analyse », « Évaluations » | Scénarios et exécutions. |
 | `AdminReports.tsx` | onglet « Analyse », « Rapports », `#/report/{id}` | Rapports et leur infographie. |
 | `AdminHealth.tsx` | onglet « Santé » | Alertes de la surveillance et tableau des erreurs par modèle et par type, chaque chiffre menant aux décisions. |

@@ -148,7 +148,7 @@ export const TokenKey = "arena-admin-token";
 export const AdminSignInEvent = "arena-admin-sign-in";
 const TabKey = "arena-admin-tab";
 
-type AdminTab = "live" | "players" | "twitch" | "analysis" | "health" | "map";
+type AdminTab = "live" | "players" | "twitch" | "shorts" | "analysis" | "health" | "map";
 
 async function call<T>(token: string, method: "GET" | "POST" | "DELETE", url: string): Promise<T> {
   const response = await fetch(url, { method, headers: { "X-Admin-Token": token } });
@@ -999,7 +999,6 @@ function TwitchPanel({ token }: { token: string }) {
           </div>
         ))}
       </section>
-      <ShortScriptsPanel token={token} />
     </>
   );
 }
@@ -1169,6 +1168,7 @@ export function Admin() {
     { id: "live", label: "Direct", badge: status ? status.queue.length + status.stopped.length : undefined },
     { id: "players", label: "Modèles et budget" },
     { id: "twitch", label: "Twitch" },
+    { id: "shorts", label: "Shorts" },
     { id: "analysis", label: "Analyse" },
     { id: "health", label: "Santé", badge: alerts || undefined },
     { id: "map", label: "Carte" },
@@ -1377,6 +1377,7 @@ export function Admin() {
             </>
           )}
           {current === "twitch" && <TwitchPanel token={token} />}
+          {current === "shorts" && <ShortScriptsPanel token={token} />}
           {current === "analysis" && <AnalysisPanel token={token} />}
           {current === "health" && <AdminHealth token={token} onRead={countAlerts} />}
           {current === "map" && <AdminMap token={token} />}
