@@ -16,6 +16,18 @@ Par Buffer (offre gratuite), avec `.github/workflows/shorts-tiktok.yml` et `tool
 
 La clé expire au bout d'un an au plus : en refaire une et remplacer le secret.
 
+## Le compte
+
+`aiarena85`. TikTok et Buffer n'ouvrent le profil à aucun outil : il se remplit à la main, dans l'application (Profil, « Modifier le profil »).
+
+- Nom : AI Arena. Identifiant : `ai_arena_`, sinon `ai_arena_live`.
+- Photo : `docs/youtube-assets/avatar-800x800.png`, la même que YouTube.
+- Bio : « AIs lie. AIs vote. Only one side survives. 🔴 24/7 on Twitch: ai_arena_ »
+
+## Calendrier
+
+Un short sort sur TikTok à la même heure que sur YouTube (18 h, Paris). Les shorts déjà sortis sur YouTube avant l'ouverture du compte sont rattrapés à minuit, un par jour, soit deux par jour le temps du rattrapage (demande du propriétaire, 24/12).
+
 ## Le workflow
 
 `gh api -X POST repos/MaelLyon/AiArena/actions/workflows/shorts-tiktok.yml/dispatches -f ref=main -f 'inputs[action]=check'`
@@ -25,7 +37,7 @@ La clé expire au bout d'un an au plus : en refaire une et remplacer le secret.
 - `plan` avec `story` et `when` : **publique sur TikTok** à cette heure-là. Seulement après le « publie » du propriétaire pour cette vidéo, sur TikTok ; celui de YouTube ne compte pas.
 - `stats` : les chiffres, relevés par Buffer une fois par jour.
 
-La vidéo est `short-<n>.mp4` sur la branche `shorts-video`, comme pour YouTube. Déplacer ou annuler une sortie se fait dans Buffer.
+La vidéo est `short-<n>.mp4`, cherchée sur la branche `shorts-tiktok`, puis sur `shorts-video` (vidée à chaque envoi YouTube ; `shorts-tiktok` garde les fichiers). Déplacer ou annuler une sortie se fait dans Buffer.
 
 ## Légende
 

@@ -1,6 +1,7 @@
 # Sends a finished short to TikTok through Buffer, checks the access or reads the figures. Started by hand.
 # "plan" makes it public: only once the owner has said so for that very video, on TikTok (a "yes" for YouTube does
-# not count). The video comes from the branch "shorts-video", its texts from scripts/shorts/look/publish/<story>.json.
+# not count). The video comes from the branch
+# "shorts-tiktok", else "shorts-video"; its texts from scripts/shorts/look/publish/<story>.json.
 # How it works and what the owner sets up: scripts/shorts/look/TIKTOK.md.
 name: Short, TikTok
 
@@ -39,8 +40,11 @@ jobs:
           STORY: ${{ inputs.story }}
         run: |
           [[ "$STORY" =~ ^[0-9]+[a-z]?$ ]]
-          git fetch -q --depth 1 origin shorts-video
-          git show "FETCH_HEAD:short-$STORY.mp4" > "$RUNNER_TEMP/short.mp4"
+          for branch in shorts-tiktok shorts-video; do
+            git fetch -q --depth 1 origin "$branch" || continue
+            if git show "FETCH_HEAD:short-$STORY.mp4" > "$RUNNER_TEMP/short.mp4"; then echo "From $branch"; exit 0; fi
+          done
+          exit 1
       - name: TikTok
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
