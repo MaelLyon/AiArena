@@ -50,7 +50,7 @@ jobs:
         env:
           STORY: ${{ inputs.story }}
         run: |
-          [[ "$STORY" =~ ^[0-9]+$ ]]
+          [[ "$STORY" =~ ^[0-9]+[a-z]?$ ]]
           git fetch -q --depth 1 origin shorts-video
           git show "FETCH_HEAD:short-$STORY.mp4" > "$RUNNER_TEMP/short.mp4"
       - name: YouTube
