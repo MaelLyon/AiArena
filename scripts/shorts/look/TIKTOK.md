@@ -28,7 +28,7 @@ La clé expire au bout d'un an au plus : en refaire une et remplacer le secret.
 
 Un short sort sur TikTok à la même heure que sur YouTube (18 h, Paris). Les shorts déjà sortis sur YouTube avant l'ouverture du compte sont rattrapés à minuit, un par jour, soit deux par jour le temps du rattrapage (demande du propriétaire, 24/12).
 
-Envoyés le 24/12 : la 25 tout de suite (« Tu peux déjà en publier une ») ; programmés, heure de Paris : 19 le 24/12 à 18 h, 17 le 25/12 à minuit (nuit du 24 au 25), 23 le 25/12 à 18 h, 22 le 26/12 à 18 h. Puis, comme sur YouTube, à 18 h : 24a le 27, 16c le 28, 21a le 29, 18a le 30, 15c le 31. Ensuite, `tiktok_plan.json` (« Programmer les neuf », 24/12) : heures UTC, les mêmes que sur YouTube.
+Envoyés le 24/12 : la 25 tout de suite (« Tu peux déjà en publier une ») ; programmés, heure de Paris : 19 le 24/12 à 18 h, 17 le 25/12 à minuit (nuit du 24 au 25), 23 le 25/12 à 18 h, 22 le 26/12 à 18 h. Puis, resserré comme sur YouTube (24/12) : les dates sont celles de `JOURNAL.md`, à minuit et à 18 h. Ensuite, `tiktok_plan.json` (« Programmer les neuf », 24/12) : heures UTC, les mêmes que sur YouTube.
 
 Buffer gratuit garde 10 vidéos programmées au plus : deux fois par jour, le workflow (`fill`) envoie les suivantes de `tiktok_plan.json` dès qu'il y a de la place. N'y inscrire qu'une vidéo dont le propriétaire a accepté la sortie sur TikTok, avec son fichier sur `shorts-tiktok`.
 
