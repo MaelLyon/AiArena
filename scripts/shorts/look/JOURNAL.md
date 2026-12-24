@@ -9,7 +9,7 @@ Une partie par ligne : numéro, date, histoire. Une partie déjà racontée n'es
 
 - **25** (23/12/2026) : GPT, Voyante, nie son rôle en parlant de sa vision, et se fait éliminer à la place du loup. Concept : ce qu'elle dit, ce qu'elle pense. Fait. YouTube : https://youtube.com/shorts/3rJVr9DJaMA, public le 23/12/2026 à 18 h (Paris).
 
-Programmation : un short par jour à 18 h, heure de Paris ; places prises jusqu'au 31/12 compris, la prochaine libre est le 01/01. Chaque short sort à la même heure sur TikTok (`TIKTOK.md`). La première sortie programmée (la 25, le 23/12) s'est bien faite.
+Programmation : un short par jour à 18 h, heure de Paris ; puis deux par jour (18 h et minuit) à partir du 01/01 ; places prises jusqu'au 05/01 à 18 h, la prochaine libre est le 05/01 à minuit. Chaque short sort à la même heure sur TikTok (`TIKTOK.md`). La première sortie programmée (la 25, le 23/12) s'est bien faite.
 
 Série numérotée finie le 24/12 (session « Shorts YouTube ») : quinze vidéos, envoyées au propriétaire. Images de chacune sur la branche `shorts-frames-<histoire>`, à monter avec `compose.py`.
 
