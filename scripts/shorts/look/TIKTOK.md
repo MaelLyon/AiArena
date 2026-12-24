@@ -53,5 +53,5 @@ La mention « fait par IA » est toujours envoyée : TikTok l'exige pour les voi
 
 ## Reste à vérifier au premier envoi
 
-- Le bas de l'image : la légende de TikTok couvre sans doute le pied `twitch.tv/ai_arena_` (y = 1745) et une partie des sous-titres (à partir de y = 1490). Les mesures publiées vont de 370 à 660 pixels cachés en bas. Regarder sur un téléphone ; remonter les textes seulement avec l'accord du propriétaire.
+- Le bas de l'image : la légende de TikTok cache bien les sous-titres (vu par le propriétaire, 24/12). Une version plus petite et remontée lui a été montrée ; il a choisi de garder le même cadrage que YouTube. L'outil d'essai est dans l'historique (`tools/tiktok_frame.py`, commit 4a4df3b).
 - Le nombre de vues donné par Buffer pour TikTok.
