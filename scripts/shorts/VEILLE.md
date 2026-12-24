@@ -33,3 +33,10 @@ Lu dans les résumés de recherche seulement : les pages elles-mêmes étaient b
 - **Feuilletons.** YouTube annonce 6,5 milliards de vues de microdrames au premier semestre 2026 et a lancé en septembre les séries de Shorts, réservées aux chaînes du programme partenaire. Il cite l'histoire influencée par les commentaires parmi les pratiques. (blog.youtube)
 - **Première seconde.** Tous les guides y voient le moment décisif, avec la part « regardé / balayé ». Leurs seuils (60 à 90 %) se contredisent et ne viennent pas de YouTube.
 - **Voisins.** Le projet public Werewolf-Video-Pipeline fait la même chose (IA au Loup-garou, village animé, voix). Dwarkesh Patel a fait jouer 386 parties de Blood on the Clocktower à des IA. Le sujet intéresse ; il faut donc un ton à nous.
+
+## Chiffres
+
+| Relevé | Short | Concept | En ligne depuis | Vues | J'aime | Moyenne regardée |
+|---|---|---|---|---|---|---|
+| 24/12, 8 h 50 | 25 | ce qu'elle dit, ce qu'elle pense | 15 h | 621 | 8 | pas encore donnée |
+| 24/12, 8 h 50 | 17 | la gaffe | 31 h | 121 | 3 | pas encore donnée |
