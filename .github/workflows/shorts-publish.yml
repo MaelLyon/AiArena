@@ -5,10 +5,12 @@ name: Short, YouTube
 
 on:
   schedule:
-    # after each possible release (18:00, midnight and 14:00 in Paris): our like and first comment under it
+    # Our like and first comment under each release. GitHub starts these hours late: the first two start early
+    # and wait for the next planned release (see "Wait for the release"), the others catch up what was missed.
+    - cron: "23 13 * * *"
+    - cron: "23 19 * * *"
     - cron: "23 17 * * *"
     - cron: "23 23 * * *"
-    - cron: "23 13 * * *"
   workflow_dispatch:
     inputs:
       action:
@@ -32,7 +34,8 @@ on:
         default: ""
 
 concurrency:
-  group: shorts-publish
+  # a job that waits for a release never holds back what is started by hand
+  group: shorts-publish-${{ github.event_name }}
   cancel-in-progress: false
 
 permissions:
@@ -42,9 +45,15 @@ jobs:
   youtube:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: ${{ github.event_name == 'schedule' && 350 || 15 }}
     steps:
       - uses: actions/checkout@v4
+      - name: Wait for the release
+        if: github.event_name == 'schedule'
+        run: |
+          git fetch -q --depth 1 origin shorts-calendar
+          git show FETCH_HEAD:calendar.json > "$RUNNER_TEMP/calendar.json"
+          sleep "$(python3 scripts/shorts/look/tools/until_release.py "$RUNNER_TEMP/calendar.json")"
       - name: Fetch the video
         if: inputs.action == 'upload'
         env:
