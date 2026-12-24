@@ -9,7 +9,7 @@ Une partie par ligne : numéro, date, histoire. Une partie déjà racontée n'es
 
 - **25** (23/12/2026) : GPT, Voyante, nie son rôle en parlant de sa vision, et se fait éliminer à la place du loup. Concept : ce qu'elle dit, ce qu'elle pense. Fait. YouTube : https://youtube.com/shorts/3rJVr9DJaMA, public le 23/12/2026 à 18 h (Paris).
 
-Programmation : un short par jour à 18 h, heure de Paris ; places prises jusqu'au 26/12 compris, la prochaine libre est le 27/12. La première sortie programmée (la 25, le 23/12) s'est bien faite.
+Programmation : un short par jour à 18 h, heure de Paris ; places prises jusqu'au 31/12 compris, la prochaine libre est le 01/01. Chaque short sort à la même heure sur TikTok (`TIKTOK.md`). La première sortie programmée (la 25, le 23/12) s'est bien faite.
 
 Série numérotée finie le 24/12 (session « Shorts YouTube ») : quinze vidéos, envoyées au propriétaire. Images de chacune sur la branche `shorts-frames-<histoire>`, à monter avec `compose.py`.
 
@@ -17,12 +17,12 @@ Série numérotée finie le 24/12 (session « Shorts YouTube ») : quinze vidéo
 
 Demandée d'un coup (« un maximum de vidéos ») ; il fera ses retours sur les numéros. Rien n'est publié.
 
-1. **24a** : le plus long quiproquo : la Voyante répond, ils redemandent. Concept : quiproquo. **Validée** (23/12), pas publiée.
+1. **24a** : le plus long quiproquo : la Voyante répond, ils redemandent. Concept : quiproquo. **Validée** (23/12). Public le 27/12/2026 à 18 h (Paris) sur YouTube (https://youtube.com/shorts/Hj-rIrU1xII) et TikTok.
 2. **Abandonnée** (18c, la rumeur de la Voyante) : clarté 5/10 après trois lectures, et la chute « completely wrong reason » était fausse : le Chasseur tirait aussi sur l'avis de la Petite Fille.
-3. **16c** : DeepSeek, loup, et Gemini, villageoise, amoureux. Concept : histoire d’amour. **Validée** (23/12), pas publiée.
-4. **21a** : ChatGPT croit avoir sauvé Claude ; c'est lui que le loup avait attaqué. Concept : la vérité à la fin. **Validée** (deuxième version, 23/12), pas publiée.
-5. **18a** : la Petite Fille cite le chat des loups, personne ne la croit. Concept : sur écoute. **Validée** (deuxième version, 24/12), pas publiée.
-6. **15c** : un loup fait éliminer ses deux complices. Concept : ce qu’il dit, ce qu’il pense. **Validée** (24/12), pas publiée.
+3. **16c** : DeepSeek, loup, et Gemini, villageoise, amoureux. Concept : histoire d’amour. **Validée** (23/12). Public le 28/12/2026 à 18 h (Paris) sur YouTube (https://youtube.com/shorts/YbiK55srnUU) et TikTok.
+4. **21a** : ChatGPT croit avoir sauvé Claude ; c'est lui que le loup avait attaqué. Concept : la vérité à la fin. **Validée** (deuxième version, 23/12). Public le 29/12/2026 à 18 h (Paris) sur YouTube (https://youtube.com/shorts/P0EqTCOCshY) et TikTok.
+5. **18a** : la Petite Fille cite le chat des loups, personne ne la croit. Concept : sur écoute. **Validée** (deuxième version, 24/12). Public le 30/12/2026 à 18 h (Paris) sur YouTube (https://youtube.com/shorts/dDcEvWbvCTM) et TikTok.
+6. **15c** : un loup fait éliminer ses deux complices. Concept : ce qu’il dit, ce qu’il pense. **Validée** (24/12). Public le 31/12/2026 à 18 h (Paris) sur YouTube (https://youtube.com/shorts/9OD6brLcK5g) et TikTok.
 7. **16d** : la vraie Voyante invente une vision, crue après sa mort. Concept : conteur.
 8. **26a** : Claude ou Gemini ?. Concept : qui ment ?.
 9. **14a** : cinq innocents contre un loup, et ils perdent. Concept : compte à rebours.

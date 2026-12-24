@@ -28,7 +28,7 @@ La clé expire au bout d'un an au plus : en refaire une et remplacer le secret.
 
 Un short sort sur TikTok à la même heure que sur YouTube (18 h, Paris). Les shorts déjà sortis sur YouTube avant l'ouverture du compte sont rattrapés à minuit, un par jour, soit deux par jour le temps du rattrapage (demande du propriétaire, 24/12).
 
-Envoyés le 24/12 : la 25 tout de suite (« Tu peux déjà en publier une ») ; programmés, heure de Paris : 19 le 24/12 à 18 h, 17 le 25/12 à minuit (nuit du 24 au 25), 23 le 25/12 à 18 h, 22 le 26/12 à 18 h. Prochaine place : le 27/12 à 18 h.
+Envoyés le 24/12 : la 25 tout de suite (« Tu peux déjà en publier une ») ; programmés, heure de Paris : 19 le 24/12 à 18 h, 17 le 25/12 à minuit (nuit du 24 au 25), 23 le 25/12 à 18 h, 22 le 26/12 à 18 h. Puis, comme sur YouTube, à 18 h : 24a le 27, 16c le 28, 21a le 29, 18a le 30, 15c le 31. Prochaine place : le 01/01 à 18 h. Buffer gratuit garde 10 vidéos programmées au plus.
 
 ## Le workflow
 
