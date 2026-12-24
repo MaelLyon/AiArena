@@ -35,9 +35,10 @@ Un short sort sur TikTok à la même heure que sur YouTube (18 h, Paris). Les sh
 - `check` : le compte relié, les brouillons, les vidéos programmées et sorties.
 - `draft` avec `story` : un brouillon dans Buffer. Rien n'arrive sur TikTok.
 - `plan` avec `story` et `when` : **publique sur TikTok** à cette heure-là. Seulement après le « publie » du propriétaire pour cette vidéo, sur TikTok ; celui de YouTube ne compte pas.
+- `move` avec `story` et `when` : déplace un short déjà programmé ; `when=now` le sort tout de suite.
 - `stats` : les chiffres, relevés par Buffer une fois par jour.
 
-La vidéo est `short-<n>.mp4`, cherchée sur la branche `shorts-tiktok`, puis sur `shorts-video` (vidée à chaque envoi YouTube ; `shorts-tiktok` garde les fichiers). Déplacer ou annuler une sortie se fait dans Buffer.
+La vidéo est `short-<n>.mp4`, cherchée sur la branche `shorts-tiktok`, puis sur `shorts-video` (vidée à chaque envoi YouTube ; `shorts-tiktok` garde les fichiers). Annuler une sortie se fait dans Buffer.
 
 ## Légende
 
