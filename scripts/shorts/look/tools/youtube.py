@@ -4,7 +4,7 @@ youtube.py upload <video> <texts.json> <privacy> [time]  sends a short: private,
                                                   with a time (2026-12-24T17:00:00Z), private until then, public after
 youtube.py playlist                               the Werewolf playlist: made if missing, with every public or planned short
 youtube.py now <video id>                         a planned or private video becomes public at once
-youtube.py plan <video id> <time>                 moves the release of a short that is already planned
+youtube.py plan <video id> <time>                 moves the release of a short that is already planned (several: a,b and t,u)
 youtube.py comment                                our like on each public short, and the first comment under those that have none of ours
                                                   ("comment" in publish/<match>.json); pinning it stays by hand
 youtube.py calendar <file>                        the planned and public shorts, for the administration's Shorts tab
@@ -49,10 +49,12 @@ def main(what,*a):
         if any(o['id']!=v['id'] and o['snippet']['title']==v['snippet']['title'] and (o['status']['privacyStatus']=='public' or o['status'].get('publishAt')) for o in known):sys.exit('Another video with this title is public or planned.')
         st={k:x for k,x in v['status'].items() if k in('license','embeddable','publicStatsViewable','selfDeclaredMadeForKids','containsSyntheticMedia')};print(v['snippet']['title'],'| is',send('videos','status',dict(id=v['id'],status=dict(st,privacyStatus='public')),'PUT')['status']['privacyStatus'])
     if what=='plan':
-        v=next((v for v in known if v['id']==a[0]),None)
-        if not v or not v['status'].get('publishAt'):sys.exit('Not a planned video of the channel.')
-        assert datetime.datetime.fromisoformat(a[1].replace('Z','+00:00'))>datetime.datetime.now(datetime.timezone.utc),'This time is past.'
-        st={k:x for k,x in v['status'].items() if k in('license','embeddable','publicStatsViewable','selfDeclaredMadeForKids','containsSyntheticMedia')};print(v['snippet']['title'],'| was',v['status']['publishAt'],'| is',send('videos','status',dict(id=v['id'],status=dict(st,privacyStatus='private',publishAt=a[1])),'PUT')['status'].get('publishAt'))
+        moves=list(zip(a[0].split(','),a[1].split(',')));assert len(moves)==a[0].count(',')+1==a[1].count(',')+1,'As many times as videos.'
+        for i,w in moves:   # all checked before the first one moves
+            if not any(v['id']==i and v['status'].get('publishAt') for v in known):sys.exit(i+': not a planned video of the channel.')
+            assert datetime.datetime.fromisoformat(w.replace('Z','+00:00'))>datetime.datetime.now(datetime.timezone.utc),'This time is past.'
+        for i,w in moves:
+            v=next(v for v in known if v['id']==i);st={k:x for k,x in v['status'].items() if k in('license','embeddable','publicStatsViewable','selfDeclaredMadeForKids','containsSyntheticMedia')};print(v['snippet']['title'],'| was',v['status']['publishAt'],'| is',send('videos','status',dict(id=i,status=dict(st,privacyStatus='private',publishAt=w)),'PUT')['status'].get('publishAt'))
     if what=='comment':
         if 'youtube.force-ssl' not in SCOPES:print('No access to comments yet (youtube.force-ssl): nothing written.');return
         words={t['title']:t['comment'] for t in (json.load(open(f,encoding='utf8')) for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','publish','*.json'))) if t.get('comment')}
