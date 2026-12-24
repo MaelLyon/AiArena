@@ -28,6 +28,8 @@ La clé expire au bout d'un an au plus : en refaire une et remplacer le secret.
 
 Un short sort sur TikTok à la même heure que sur YouTube (18 h, Paris). Les shorts déjà sortis sur YouTube avant l'ouverture du compte sont rattrapés à minuit, un par jour, soit deux par jour le temps du rattrapage (demande du propriétaire, 24/12).
 
+Envoyés le 24/12 : la 25 tout de suite (« Tu peux déjà en publier une ») ; programmés, heure de Paris : 19 le 24/12 à 18 h, 17 le 25/12 à minuit (nuit du 24 au 25), 23 le 25/12 à 18 h, 22 le 26/12 à 18 h. Prochaine place : le 27/12 à 18 h.
+
 ## Le workflow
 
 `gh api -X POST repos/MaelLyon/AiArena/actions/workflows/shorts-tiktok.yml/dispatches -f ref=main -f 'inputs[action]=check'`
@@ -48,6 +50,5 @@ La mention « fait par IA » est toujours envoyée : TikTok l'exige pour les voi
 
 ## Reste à vérifier au premier envoi
 
-- L'outil n'a été essayé que contre un faux serveur : commencer par `check`, puis `draft`.
 - Le bas de l'image : la légende de TikTok couvre sans doute le pied `twitch.tv/ai_arena_` (y = 1745) et une partie des sous-titres (à partir de y = 1490). Les mesures publiées vont de 370 à 660 pixels cachés en bas. Regarder sur un téléphone ; remonter les textes seulement avec l'accord du propriétaire.
 - Le nombre de vues donné par Buffer pour TikTok.
