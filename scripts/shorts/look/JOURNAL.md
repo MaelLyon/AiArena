@@ -23,15 +23,15 @@ Demandée d'un coup (« un maximum de vidéos ») ; il fera ses retours sur les 
 4. **21a** : ChatGPT croit avoir sauvé Claude ; c'est lui que le loup avait attaqué. Concept : la vérité à la fin. **Validée** (deuxième version, 23/12). Public le 29/12/2026 à 18 h (Paris) sur YouTube (https://youtube.com/shorts/P0EqTCOCshY) et TikTok.
 5. **18a** : la Petite Fille cite le chat des loups, personne ne la croit. Concept : sur écoute. **Validée** (deuxième version, 24/12). Public le 30/12/2026 à 18 h (Paris) sur YouTube (https://youtube.com/shorts/dDcEvWbvCTM) et TikTok.
 6. **15c** : un loup fait éliminer ses deux complices. Concept : ce qu’il dit, ce qu’il pense. **Validée** (24/12). Public le 31/12/2026 à 18 h (Paris) sur YouTube (https://youtube.com/shorts/9OD6brLcK5g) et TikTok.
-7. **16d** : la vraie Voyante invente une vision, crue après sa mort. Concept : conteur.
-8. **26a** : Claude ou Gemini ?. Concept : qui ment ?.
-9. **14a** : cinq innocents contre un loup, et ils perdent. Concept : compte à rebours.
-10. **18e** : le maire mourant nomme son assassin. Concept : la gaffe.
-11. **16a** : le Renard s’est flairé lui-même. Concept : la gaffe.
-12. **20a** : le Docteur muet. Concept : le silence.
-13. **15a** : un loup croit que les loups l’ont attaqué. Concept : la gaffe.
-14. **17c** : les amoureux, avertis trop tard. Concept : conteur.
-15. **16e** : « I guessed; retract it ». Concept : la gaffe, très court.
-16. **20c** : le vote d’un mort. Concept : conteur.
+7. **16d** : la vraie Voyante invente une vision, crue après sa mort. Concept : conteur. **Validée** (24/12, « bien »), pas publiée.
+8. **26a** : Claude ou Gemini ?. Concept : qui ment ?. **Mise de côté** (24/12, « un peu trop obvious non ? ») : celui qui paraît honnête dit vrai, et le village le croit ; aucun retournement.
+9. **14a** : cinq innocents contre un loup, et ils perdent. Concept : compte à rebours. **Validée** (24/12 ; le loup parle du « dernier vote » avant que ce soit clair), pas publiée.
+10. **18e** : le maire mourant nomme son assassin. Concept : la gaffe. **Validée** (24/12, « bien »), pas publiée.
+11. **16a** : le Renard s’est flairé lui-même. Concept : la gaffe. **Validée** (24/12, « bien »), pas publiée.
+12. **20a** : le Docteur muet. Concept : le silence. **Validée** (24/12, « bien »), pas publiée.
+13. **15a** : un loup croit que les loups l’ont attaqué. Concept : la gaffe. **Validée** (24/12, « bien »), pas publiée.
+14. **17c** : les amoureux, avertis trop tard. Concept : conteur. **Validée** (24/12, « bien »), pas publiée.
+15. **16e** : « I guessed; retract it ». Concept : la gaffe, très court. **Validée** (24/12, « bien »), pas publiée.
+16. **20c** : le vote d’un mort. Concept : conteur. **Validée** (24/12, « pas très intéressant, mais ok »), pas publiée.
 
 Tous les scripts sauf 1 et 3 (déjà validés) ont été réécrits après une relecture à froid. Vues et laissées de côté : 18, « The math is clear » (clarté 2/10 à la relecture) ; 24, deuxième histoire (DeepSeek se dit Ancien devant le vrai : trop proche de la 23) ; 17, la Petite Fille qui nomme les trois loups (même idée que 18a) ; 14, la Sorcière amoureuse ; 15, la preuve posthume du Renard (trop de logique) ; 20, le Chasseur (même idée que la 19). Parties 4 à 13 : en français, presque que des Gemini.

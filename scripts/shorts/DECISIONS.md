@@ -20,6 +20,9 @@
 - **Claude choisit le concept** (22/12), dans la liste de la veille, en alternant avec des shorts plus classiques. Le propriétaire fait confiance : lui dire ce qui est choisi, sans le lui redemander.
 - **La 19 : « rien d'exceptionnel mais très bien »** (22/12). Viser plus surprenant.
 - **Une IA qui fait ce que tout joueur ferait n'est pas surprenant** (23/12) : « DeepSeek vote pour lui-même » ne l'étonnait pas, c'est normal. Se demander, avant de fabriquer : qu'est-ce qu'un humain n'aurait pas fait ?
+- **Une devinette doit vraiment faire hésiter** (24/12). « Claude ou Gemini, qui ment ? » était trop évidente. Ne garder ce concept que si la réponse évidente est fausse, ou si le village s'est trompé.
+- **Une astuce de règle ne suffit pas** (24/12). « Le vote d'un mort » : « pas très intéressant, mais ok ». Préférer une IA qui se trompe, ment mal ou se croit maligne.
+- **Un personnage ne parle pas de quelque chose que le spectateur ignore encore** (24/12). Dans la 9, le loup commente « le dernier vote » avant qu'on sache que c'est le dernier.
 - **Dire et montrer de qui on parle** (23/12). « He shoots someone », puis une pensée sur « his Seer ability » : il a cru que le Chasseur tirait sur la Voyante. Nommer la cible, et l'avoir à l'image.
 
 ## Accroche et rythme
