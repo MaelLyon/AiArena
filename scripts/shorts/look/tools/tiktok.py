@@ -5,6 +5,7 @@ tiktok.py text <texts.json>             the caption, without sending anything
 tiktok.py draft <video> <texts.json>              a draft in Buffer: nothing reaches TikTok
 tiktok.py plan <video> <texts.json> <time>        public on TikTok at that time (2026-12-28T17:00:00Z)
 tiktok.py move <texts.json> <time>       another time for a short already planned; "now", public at once
+tiktok.py fill <folder of short-<n>.mp4>          sends what tiktok_plan.json lists while Buffer has room (10 planned, free plan)
 tiktok.py stats                         the figures of the shorts already out"""
 import base64,datetime,json,os,sys,urllib.error,urllib.request
 def call(url,data,**headers):
@@ -76,10 +77,22 @@ def send(video,texts,when=None):
     r=ask('mutation($i:CreatePostInput!){createPost(input:$i)'+RESULT+'}',i=i)['createPost']
     if 'post' in r and when and twin:print('Its draft stays in Buffer, to delete there:',', '.join(p['id'] for p in twin))
     done(r)
+def fill(folder):
+    look=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');plan=json.load(open(look+'/tiktok_plan.json'));late=[]
+    org,c=account();known=posts(org,c['id'],['draft','scheduled','sending','sent','error']);room=10-sum(p['status'] in('scheduled','sending') for p in known);titles={first(p) for p in known}
+    print('TikTok account:',c['name'],'| room for',room)
+    for n,when in sorted(plan.items(),key=lambda x:x[1]):
+        texts=f'{look}/publish/{n}.json';title=caption(json.load(open(texts,encoding='utf8'))).split('\n')[0]
+        if title in titles:continue
+        if datetime.datetime.fromisoformat(when.replace('Z','+00:00'))<=datetime.datetime.now(datetime.timezone.utc):late.append(n);continue
+        if room<1:print('Waits for room:',n,when);continue
+        print(n,title);send(f'{folder}/short-{n}.mp4',texts,when);room-=1
+    if late:sys.exit('Never sent, and their time is past: '+', '.join(late))
 def main(what,*a):
     if what=='text':print(caption(json.load(open(a[0],encoding='utf8'))))
     elif what=='draft':send(a[0],a[1])
     elif what=='plan':send(a[0],a[1],a[2])
+    elif what=='fill':fill(a[0])
     elif what=='move':move(a[0],a[1])
     elif what in('check','stats'):
         org,c=account();print('TikTok account:',c['name'])

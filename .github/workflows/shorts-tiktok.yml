@@ -6,12 +6,16 @@
 name: Short, TikTok
 
 on:
+  schedule:
+    # after each release (18:00 and midnight in Paris): the next ones of tiktok_plan.json take the room in Buffer
+    - cron: "41 17 * * *"
+    - cron: "41 23 * * *"
   workflow_dispatch:
     inputs:
       action:
         description: What to do
         type: choice
-        options: [check, draft, plan, move, stats]
+        options: [check, draft, plan, move, fill, stats]
         default: check
       story:
         description: Short to send, e.g. 25 or 24a (draft, plan, move)
@@ -45,10 +49,18 @@ jobs:
             if git show "FETCH_HEAD:short-$STORY.mp4" > "$RUNNER_TEMP/short.mp4"; then echo "From $branch"; exit 0; fi
           done
           exit 1
+      - name: Fetch the videos of the plan
+        if: github.event_name == 'schedule' || inputs.action == 'fill'
+        run: |
+          git fetch -q --depth 1 origin shorts-tiktok
+          mkdir "$RUNNER_TEMP/plan"
+          for n in $(python3 -c 'import json;print(*json.load(open("scripts/shorts/look/tiktok_plan.json")))'); do
+            git show "FETCH_HEAD:short-$n.mp4" > "$RUNNER_TEMP/plan/short-$n.mp4"
+          done
       - name: TikTok
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          ACTION: ${{ inputs.action }}
+          ACTION: ${{ inputs.action || 'fill' }}
           STORY: ${{ inputs.story }}
           WHEN: ${{ inputs.when }}
         run: |
@@ -57,5 +69,6 @@ jobs:
             draft) python3 scripts/shorts/look/tools/tiktok.py draft "$RUNNER_TEMP/short.mp4" "$texts" ;;
             plan) python3 scripts/shorts/look/tools/tiktok.py plan "$RUNNER_TEMP/short.mp4" "$texts" "$WHEN" ;;
             move) python3 scripts/shorts/look/tools/tiktok.py move "$texts" "$WHEN" ;;
+            fill) python3 scripts/shorts/look/tools/tiktok.py fill "$RUNNER_TEMP/plan" ;;
             *) python3 scripts/shorts/look/tools/tiktok.py "$ACTION" ;;
           esac

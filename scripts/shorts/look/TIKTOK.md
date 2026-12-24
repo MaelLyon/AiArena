@@ -28,7 +28,9 @@ La clé expire au bout d'un an au plus : en refaire une et remplacer le secret.
 
 Un short sort sur TikTok à la même heure que sur YouTube (18 h, Paris). Les shorts déjà sortis sur YouTube avant l'ouverture du compte sont rattrapés à minuit, un par jour, soit deux par jour le temps du rattrapage (demande du propriétaire, 24/12).
 
-Envoyés le 24/12 : la 25 tout de suite (« Tu peux déjà en publier une ») ; programmés, heure de Paris : 19 le 24/12 à 18 h, 17 le 25/12 à minuit (nuit du 24 au 25), 23 le 25/12 à 18 h, 22 le 26/12 à 18 h. Puis, comme sur YouTube, à 18 h : 24a le 27, 16c le 28, 21a le 29, 18a le 30, 15c le 31. Prochaine place : le 01/01 à 18 h. Buffer gratuit garde 10 vidéos programmées au plus.
+Envoyés le 24/12 : la 25 tout de suite (« Tu peux déjà en publier une ») ; programmés, heure de Paris : 19 le 24/12 à 18 h, 17 le 25/12 à minuit (nuit du 24 au 25), 23 le 25/12 à 18 h, 22 le 26/12 à 18 h. Puis, comme sur YouTube, à 18 h : 24a le 27, 16c le 28, 21a le 29, 18a le 30, 15c le 31. Ensuite, `tiktok_plan.json` (« Programmer les neuf », 24/12) : heures UTC, les mêmes que sur YouTube.
+
+Buffer gratuit garde 10 vidéos programmées au plus : deux fois par jour, le workflow (`fill`) envoie les suivantes de `tiktok_plan.json` dès qu'il y a de la place. N'y inscrire qu'une vidéo dont le propriétaire a accepté la sortie sur TikTok, avec son fichier sur `shorts-tiktok`.
 
 ## Le workflow
 
@@ -38,6 +40,7 @@ Envoyés le 24/12 : la 25 tout de suite (« Tu peux déjà en publier une ») ; 
 - `draft` avec `story` : un brouillon dans Buffer. Rien n'arrive sur TikTok.
 - `plan` avec `story` et `when` : **publique sur TikTok** à cette heure-là. Seulement après le « publie » du propriétaire pour cette vidéo, sur TikTok ; celui de YouTube ne compte pas.
 - `move` avec `story` et `when` : déplace un short déjà programmé ; `when=now` le sort tout de suite.
+- `fill` : complète Buffer d'après `tiktok_plan.json`.
 - `stats` : les chiffres, relevés par Buffer une fois par jour.
 
 La vidéo est `short-<n>.mp4`, cherchée sur la branche `shorts-tiktok`, puis sur `shorts-video` (vidée à chaque envoi YouTube ; `shorts-tiktok` garde les fichiers). Annuler une sortie se fait dans Buffer.
