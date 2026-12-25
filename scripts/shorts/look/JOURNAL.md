@@ -8,6 +8,7 @@ Une partie par ligne : numéro, date, histoire. Une partie déjà racontée n'es
 - **17** (22/12/2026) : Mistral, loup, parle de la mort de DeepSeek, qui est vivant. Concept : la gaffe, presque sans conteur. Refait avec la nuit au début : on ne comprenait pas pourquoi seuls les loups savaient. YouTube : https://youtube.com/shorts/HqQvVOLgS-Q, public depuis le 23/12/2026 à 1 h 25 (Paris).
 
 - **25** (23/12/2026) : GPT, Voyante, nie son rôle en parlant de sa vision, et se fait éliminer à la place du loup. Concept : ce qu'elle dit, ce qu'elle pense. Fait. YouTube : https://youtube.com/shorts/3rJVr9DJaMA, public le 23/12/2026 à 18 h (Paris).
+- **27a** (25/12/2026) : ChatGPT, Corbeau, avait bien marqué Claude, tuée la même nuit ; il l'oublie, passe pour un menteur et se fait éliminer. Concept : la vérité à la fin. Vidéo finie, envoyée au propriétaire le 25/12, **en attente de son avis**. Première relecture 8/6,5, réécrit, seconde 8/7.
 
 Programmation, resserrée le 24/12 à la demande du propriétaire (« pourquoi pas au plus tôt ? ») : deux par jour, 18 h et minuit (Paris), dès le 25/12. **Ce calendrier remplace les dates écrites plus bas.** 24/12 18 h : 19. 25 : 23, 24a. 26 : 22, 16c. 27 : 15c, 21a. 28 : 18a, 16e. 29 : 20a, 17c. 30 : 15a, 14a. 31 : 18e, 16d. 01/01 : 16a, 20c (18 h, puis minuit, chaque jour). Restent à envoyer le 25/12 : 14a, 16d, 16a, 20c. Prochaine place libre : 02/01 à 18 h. Même heure sur TikTok (`TIKTOK.md`). La première sortie programmée (la 25, le 23/12) s'est bien faite.
 

@@ -20,6 +20,7 @@ Jamais deux shorts de suite avec le même concept. L'histoire choisit le concept
 | Qui ment ? | Trois IA se défendent, 3 secondes pour choisir, puis les cartes se retournent | Le spectateur joue et commente | à tester |
 | Sur écoute | Seulement la conversation secrète des loups, comme un message intercepté | Point de vue interne, aucun résumé | à tester |
 | Ce qu'elle dit, ce qu'elle pense | Réplique publique et pensée privée face à face | Le contraste propre à AI Arena : on lit dans leurs pensées | 25 |
+| La vérité à la fin | On suit l'erreur du village, puis une pensée privée montre ce qui s'était vraiment passé | Une révélation garde jusqu'au bout | 21a, 27a |
 | Feuilleton | Une partie en 3 ou 4 épisodes, chacun coupé sur un suspense | Format en hausse, poussé par YouTube | à tester |
 | Le classement | Quelle IA ment le mieux, d'après toutes les parties, chiffres vérifiés | Compare des noms connus | à tester, quand il y aura assez de parties |
 
@@ -40,3 +41,6 @@ Lu dans les résumés de recherche seulement : les pages elles-mêmes étaient b
 |---|---|---|---|---|---|---|
 | 24/12, 8 h 50 | 25 | ce qu'elle dit, ce qu'elle pense | 15 h | 621 | 8 | pas encore donnée |
 | 24/12, 8 h 50 | 17 | la gaffe | 31 h | 121 | 3 | pas encore donnée |
+| 25/12, 8 h 50 | 25 | ce qu'elle dit, ce qu'elle pense | 39 h | 634 | 8 | pas encore donnée |
+| 25/12, 8 h 50 | 17 | la gaffe | 55 h | 127 | 3 | 292 % sur 22 vues, trop peu pour conclure |
+| 25/12, 8 h 50 | 19 | boucle | 15 h | 80 | 3 | pas encore donnée |
