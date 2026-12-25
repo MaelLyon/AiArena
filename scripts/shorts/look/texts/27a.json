@@ -1,0 +1,82 @@
+{
+ "match": 27,
+ "quotes": {
+  "69": false,
+  "74": false,
+  "11": true
+ },
+ "aliases": {
+  "Claude": "Alice"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "ChatGPT dies in this game.",
+    "For the dumbest reason."
+   ],
+   "2": [
+    "Each night, a secret werewolf kills.",
+    "Each day, the village votes someone out."
+   ],
+   "3": [
+    "ChatGPT is innocent. It is the Crow:",
+    "every night, it marks one suspect.",
+    "In the morning, everyone sees the mark."
+   ],
+   "4": [
+    "But this morning, there is no mark.",
+    "DeepSeek wants to know why:"
+   ],
+   "69": [
+    "“if you're the Crow,",
+    "where's last night's mark?”"
+   ],
+   "74": [
+    "“I haven't marked anyone yet;",
+    "my power activates starting tonight.”"
+   ],
+   "5": [
+    "Wrong! The Crow can mark",
+    "from the very first night.",
+    "The village thinks ChatGPT is lying,",
+    "and votes it out."
+   ],
+   "6": [
+    "Now, the truth.",
+    "This is ChatGPT, that very night:"
+   ],
+   "11": [
+    "“I suspect [Claude] might be a werewolf…",
+    "so I'll mark her for now.”"
+   ],
+   "7": [
+    "So it DID mark someone: Claude!"
+   ],
+   "8": [
+    "But that same night,",
+    "the werewolf killed Claude.",
+    "And a dead player's mark is never shown."
+   ],
+   "9": [
+    "ChatGPT had the perfect excuse.",
+    "It just forgot."
+   ]
+  },
+  "voices": {
+   "69": [
+    "DeepSeek",
+    "Calm and dry, he has found a hole in someone's story and asks in front of everybody."
+   ],
+   "74": [
+    "GPT",
+    "Cheerful and completely sure of herself. She has no idea that what she says is false."
+   ],
+   "11": [
+    "GPT",
+    "She thinks in a low voice at night, light and quick, making a small decision."
+   ]
+  },
+  "thinks": "What ChatGPT thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
+ }
+}
