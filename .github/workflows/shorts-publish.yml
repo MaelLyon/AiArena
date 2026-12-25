@@ -5,12 +5,9 @@ name: Short, YouTube
 
 on:
   schedule:
-    # Our like and first comment under each release. GitHub starts these hours late: the first two start early
-    # and wait for the next planned release (see "Wait for the release"), the others catch up what was missed.
-    - cron: "23 13 * * *"
-    - cron: "23 19 * * *"
-    - cron: "23 17 * * *"
-    - cron: "23 23 * * *"
+    # Our like and first comment under each release. GitHub starts these up to four hours late or more:
+    # many tries, and each waits for the next planned release if it is near (see "Wait for the release").
+    - cron: "23 9-23/2 * * *"
   workflow_dispatch:
     inputs:
       action:
