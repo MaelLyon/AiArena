@@ -38,7 +38,12 @@ def build(awaike, signals, saved=None):
         """Awaike's debate network with our inputs instead of its nine signals."""
 
         def __init__(s):
-            s.key = hashlib.sha256(json.dumps([[x["name"], x["effect"]] for x in signals]).encode()).hexdigest()
+            # A saved network is used again only with the same signals and the same version of the engine.
+            s.key = hashlib.sha256(json.dumps([[x["name"], x["effect"]] for x in signals]).encode())
+            for module in (moteur, veille):
+                with open(module.__file__, "rb") as f:
+                    s.key.update(f.read())
+            s.key = s.key.hexdigest()
             veille.Reseau.__init__(s, {"entrees": {x["name"]: {"effet": "baisse" if x["effect"] == "down" else "hausse"} for x in signals}}, [16])
 
         def _pre(s):
@@ -50,21 +55,6 @@ def build(awaike, signals, saved=None):
             if saved:
                 np.savez(saved, key=s.key, **p)
             return p, replay
-
-        def _tirage(s, g, N):
-            """Same rule as Awaike's (one strong signal is enough), on other random situations. Awaike draws
-            30 % of the signals and even importances: with some forty signals nearly every example would be a
-            wake-up, and the network would answer yes even at rest. Here the share of active signals and the
-            spread of the importances vary from one example to the next."""
-            share = g.uniform(0, 0.8, (N, 1))
-            X = np.where(g.random((N, s.n)) < share, g.random((N, s.n)), 0)
-            X[g.random((N, s.n)) < share * 0.3] = 1
-            A = 0.05 + 0.95 * g.random((N, s.n)) ** g.uniform(1, 8, (N, 1))
-            S, up = g.random(N), s.signe > 0
-            r = 1 - np.prod(1 - (X * A)[:, up], 1)
-            for j in np.flatnonzero(~up):
-                r = r * (1 - X[:, j] * np.minimum(1, 1.1 * A[:, j]))
-            return X, np.ones((N, s.n)), A, S, 1 / (1 + np.exp(-12 * (r - (0.8 - 0.6 * S))))
 
     return Network()
 
@@ -140,6 +130,7 @@ class Match:
 class Service:
     def __init__(s, awaike, signals, saved=None):
         s.labels, s.matches, s.lock = [x.get("label", x["name"]) for x in signals], {}, threading.Lock()
+        s.importances = [x["importance"] for x in signals]
         s.signals = [(x["name"], x["effect"]) for x in signals]
         s.network = build(awaike, signals, saved)
 
@@ -185,7 +176,7 @@ class Service:
                 return {"ok": True, "version": 0, "retours": 0, "parties": len(s.matches)}
             if path == "/reseau":
                 p, layers = s.network.p, len(s.network.couches)
-                return {"version": 0, "versions": [0], "oui": 0, "non": 0, "minimum": 20, "signaux": {n: label for (n, _), label in zip(s.signals, s.labels)}, "signe": s.network.signe.tolist(),
+                return {"version": 0, "versions": [0], "oui": 0, "non": 0, "minimum": 20, "signaux": {n: label for (n, _), label in zip(s.signals, s.labels)}, "importances": s.importances, "signe": s.network.signe.tolist(),
                         "p": {"U": [p[f"U{i}"].tolist() for i in range(layers)], "u": [p[f"u{i}"].tolist() for i in range(layers)], "V": p["V"].tolist(), "v": float(p["v"])}}
             if path == "/parties":
                 # Real matches first: the page follows the first one still being played.
