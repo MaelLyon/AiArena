@@ -1,0 +1,91 @@
+{
+ "match": 35,
+ "quotes": {
+  "11": true,
+  "161": false,
+  "181": true
+ },
+ "aliases": {
+  "DeepSeek": "Emma",
+  "DeepSeek ": "Bruno",
+  "ChatGPT": "David"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "Never let ChatGPT play Cupid."
+   ],
+   "2": [
+    "Each night, a secret werewolf kills.",
+    "Each day, the village votes someone out."
+   ],
+   "3": [
+    "ChatGPT is Cupid.",
+    "It picks two players to fall in love.",
+    "If one dies, the other dies too."
+   ],
+   "4": [
+    "First pick: DeepSeek, an innocent.",
+    "For its partner, ChatGPT is careful:"
+   ],
+   "11": [
+    "“I should pick a partner",
+    "who is less likely to be the werewolf”"
+   ],
+   "5": [
+    "And it picks another DeepSeek…",
+    "the werewolf!"
+   ],
+   "6": [
+    "Soon, only four players are left.",
+    "The Seer finds the werewolf,",
+    "and tells everyone."
+   ],
+   "7": [
+    "But the couple only wins",
+    "if they are the last two alive.",
+    "The innocent lover says it out loud:"
+   ],
+   "161": [
+    "“[DeepSeek] is the wolf.",
+    "I'm her lover, a villager:",
+    "I win only as the last two.”"
+   ],
+   "8": [
+    "So the innocent protects the werewolf.",
+    "Its vote decides: the Seer is out."
+   ],
+   "9": [
+    "Now, only ChatGPT is in their way.",
+    "The werewolf thinks:"
+   ],
+   "181": [
+    "“killing him leaves",
+    "just [DeepSeek ] and me, the lovers”"
+   ],
+   "10": [
+    "ChatGPT made this couple.",
+    "And the couple killed it."
+   ],
+   "12": [
+    "So, never let ChatGPT play Cupid."
+   ]
+  },
+  "voices": {
+   "11": [
+    "GPT-5.4",
+    "He thinks in a low voice, careful and pleased with his own good sense."
+   ],
+   "161": [
+    "DeepSeek",
+    "He admits it in front of everybody, calm, a little ashamed but decided. He is in love."
+   ],
+   "181": [
+    "DeepSeek 3",
+    "She thinks at night, quiet, cold and tender at once, with a small smile."
+   ]
+  },
+  "thinks": "What it thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
+ }
+}
