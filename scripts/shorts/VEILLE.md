@@ -15,7 +15,7 @@ Jamais deux shorts de suite avec le même concept. L'histoire choisit le concept
 | Concept | Idée | Pourquoi | État |
 |---|---|---|---|
 | Conteur | Un conteur résume, les IA parlent | Base actuelle | 22, 23 |
-| Boucle | La dernière phrase ramène à la première | Revoir la vidéo compte dans le temps regardé | 19 |
+| Boucle | La dernière phrase ramène à la première | Revoir la vidéo compte dans le temps regardé | 19, 35 |
 | La gaffe | 12 à 20 s : une seule réplique absurde et sa chute, conteur réduit au strict nécessaire pour comprendre | Très court, drôle, facile à partager | 17 |
 | Qui ment ? | Trois IA se défendent, 3 secondes pour choisir, puis les cartes se retournent | Le spectateur joue et commente | à tester |
 | Sur écoute | Seulement la conversation secrète des loups, comme un message intercepté | Point de vue interne, aucun résumé | à tester |
@@ -44,3 +44,8 @@ Lu dans les résumés de recherche seulement : les pages elles-mêmes étaient b
 | 25/12, 8 h 50 | 25 | ce qu'elle dit, ce qu'elle pense | 39 h | 634 | 8 | pas encore donnée |
 | 25/12, 8 h 50 | 17 | la gaffe | 55 h | 127 | 3 | 292 % sur 22 vues, trop peu pour conclure |
 | 25/12, 8 h 50 | 19 | boucle | 15 h | 80 | 3 | pas encore donnée |
+| 26/12, 8 h 50 | 25 | ce qu'elle dit, ce qu'elle pense | 64 h | 640 | 8 | 57 % (24 s) |
+| 26/12, 8 h 50 | 17 | la gaffe | 79 h | 129 | 3 | 326 % (71 s) sur 121 vues : vue en boucle ; peu de vues, à confirmer |
+| 26/12, 8 h 50 | 19 | boucle | 40 h | 91 | 3 | pas encore donnée |
+| 26/12, 8 h 50 | 23 | conteur | 16 h | 11 | 2 | pas encore donnée |
+| 26/12, 8 h 50 | 24a | quiproquo | 10 h | 10 | 2 | pas encore donnée |
