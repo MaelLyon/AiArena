@@ -14,7 +14,7 @@ using AiArena.Providers;
 //   --players 8            number of players (5-12)
 //   --seed 42              base seed (random by default)
 //   --games 1              number of games
-//   --seats a,b,...        one model per seat: "random" or provider:model[@effort]
+//   --seats a,b,...        one model per seat: "random", "fake" (talks, free) or provider:model[@effort]
 //                          (anthropic, openai, gemini, deepseek, openrouter); missing seats are random
 //   --lang fr              language of the players' messages
 //   --personality neutral  one for everyone, or a comma list per seat
@@ -22,6 +22,8 @@ using AiArena.Providers;
 //   --max-cost 1.0         cost ceiling per game in USD
 //   --pricing prices.json  extra model prices (USD per million tokens)
 //   --discussion 240       day discussion length in virtual seconds
+//   --options a=1,b=2      any other game options, e.g. veilleur=true
+//   --veilleur URL         service that says who wants to speak (see deploy/veilleur)
 //   --show-prompt          print the prompt of the first decision and exit (no model call)
 //
 // Real models cost money: the seats you name are called for every decision of every game.
@@ -44,10 +46,18 @@ using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
 var factory = new ChatModelFactory(http, pricing);
 var definition = GameCatalog.CreateRegistry().Get(WerewolfDefinition.Type);
 var prompter = GameCatalog.CreatePrompter(WerewolfDefinition.Type);
-var runner = new MatchRunner(new MatchRunnerOptions { MaxCostUsd = maxCost, DecisionTimeout = TimeSpan.FromMinutes(3) });
+var runner = new MatchRunner(new MatchRunnerOptions {
+    MaxCostUsd = maxCost,
+    DecisionTimeout = TimeSpan.FromMinutes(3),
+    FloorArbiter = options.TryGetValue("veilleur", out var veilleur)
+        ? new VeilleurArbiter(http, new Uri(veilleur), Environment.GetEnvironmentVariable("VEILLE_JETON"))
+        : null,
+});
 var gameOptions = new Dictionary<string, string>();
 if (options.TryGetValue("discussion", out var discussion))
     gameOptions[WerewolfOptions.DiscussionSecondsKey] = discussion;
+foreach (var option in List("options"))
+    gameOptions[option.Split('=', 2)[0]] = option.Split('=', 2)[1];
 
 if (options.ContainsKey("show-prompt"))
 {
@@ -66,6 +76,8 @@ if (options.ContainsKey("show-prompt"))
 
 var outcomes = new Dictionary<string, int>();
 var totalUsage = ModelUsage.None;
+var debates = new List<(int Calls, int Messages, int Named, int Silent)>();
+var lost = 0;
 
 for (var game = 0; game < games; game++)
 {
@@ -98,6 +110,7 @@ for (var game = 0; game < games; game++)
 
     outcomes[record.Result.Outcome] = outcomes.GetValueOrDefault(record.Result.Outcome) + 1;
     totalUsage = totalUsage.Add(record.TotalUsage);
+    MeasureDebates(record);
     if (!MatchReplayer.Verify(definition, record))
         throw new InvalidOperationException($"Replay mismatch for seed {gameSeed}.");
 
@@ -120,16 +133,51 @@ if (games > 1)
     foreach (var (outcome, count) in outcomes.OrderByDescending(o => o.Value))
         Console.WriteLine($"  {outcome,-11} {count,5}  ({100.0 * count / games:0.0} %)");
 }
+if (debates.Count > 0)
+{
+    Console.WriteLine($"\n{debates.Count} débats de jour, en moyenne : {debates.Average(d => d.Calls):0.0} appels aux joueurs, {debates.Average(d => d.Messages):0.0} messages, "
+        + $"{debates.Sum(d => d.Calls) / (double)Math.Max(1, debates.Sum(d => d.Messages)):0.00} appels par message, {debates.Average(d => d.Silent):0.0} joueurs muets.");
+    Console.WriteLine($"Réponses quand un joueur est nommé : {100.0 * debates.Sum(d => d.Named) / Math.Max(1, debates.Sum(d => d.Messages)):0} % des messages. Pannes du Veilleur : {lost}.");
+}
 if (totalUsage.Calls > 0)
     Console.WriteLine($"\nCoût total : {FormatCost(totalUsage)} pour {totalUsage.Calls} appels");
 
 return;
+
+// Replays the match to count, for each day debate, the players asked and the messages.
+void MeasureDebates(MatchRecord record)
+{
+    var engine = definition.Create(record.Configuration);
+    var calls = new Dictionary<int, int>();
+    foreach (var recorded in record.Actions)
+    {
+        if (recorded.Action.Kind == FloorActions.Unavailable) lost++;
+        var request = engine.PendingDecisions.First(r => r.Player == recorded.Action.Actor);
+        if (request.Kind == WerewolfDecisions.DayDiscussion)
+            calls[engine.Events[^1].Round] = calls.GetValueOrDefault(engine.Events[^1].Round) + 1;
+        engine.Apply(recorded.Action);
+    }
+    foreach (var (round, count) in calls)
+    {
+        var events = record.Events.Where(e => e.Round == round && e.Phase == WerewolfPhases.Day).ToList();
+        var speeches = events.Where(e => e.Type == WerewolfEvents.Speech).ToList();
+        // A named player speaks within the next two messages.
+        var answered = speeches.Where((s, i) => speeches.Skip(i + 1).Take(2)
+            .Any(next => next.Actor != s.Actor && s.Text!.Contains(WerewolfPrompter.SeatName(next.Actor!.Value), StringComparison.Ordinal))).Count();
+        var present = events.First(e => e.Type == WerewolfEvents.DiscussionStarted && e.Data!["participants"].Split(',').Length > 0)
+            .Data!["participants"].Split(',').Select(int.Parse);
+        debates.Add((count, speeches.Count, answered, present.Count(p => speeches.All(s => s.Actor != p))));
+    }
+}
 
 IAgent CreateAgent(int seat, ulong gameSeed)
 {
     var spec = seat < seatSpecs.Count ? seatSpecs[seat] : "random";
     if (spec.Equals("random", StringComparison.OrdinalIgnoreCase))
         return new RandomAgent(DeterministicRandom.Derive(gameSeed, (ulong)seat + 1), $"Sim-{seat}");
+
+    if (spec.Equals("fake", StringComparison.OrdinalIgnoreCase))
+        return new FakePlayer(DeterministicRandom.Derive(gameSeed, (ulong)seat + 1), $"Faux-{seat}");
 
     var personality = personalities.Count == 0 ? "neutral" : personalities[Math.Min(seat, personalities.Count - 1)];
     return new LlmAgent(factory.Create(spec), prompter, new AgentProfile(language, personality, memory));

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using AiArena.Core.Agents;
+using AiArena.Core.Agents.Llm;
 using AiArena.Core.Games;
 
 namespace AiArena.Core.Matches;
@@ -10,6 +11,11 @@ public sealed record MatchRunnerOptions
 
     /// <summary>Attempts per decision before the engine's fallback action is used.</summary>
     public int MaxAttempts { get; init; } = 3;
+
+    /// <summary>Answers the engine's <see cref="FloorRequest"/>s; without one, the game goes on by itself.</summary>
+    public IFloorArbiter? FloorArbiter { get; init; }
+
+    public TimeSpan FloorTimeout { get; init; } = TimeSpan.FromSeconds(3);
 
     /// <summary>Hard stop against engines that never end.</summary>
     public int MaxDecisions { get; init; } = 20_000;
@@ -109,7 +115,9 @@ public sealed class MatchRunner(MatchRunnerOptions? options = null, TimeProvider
 
             // Simultaneous decisions all see the same state: every context is built before any apply.
             var decisions = await Task.WhenAll(
-                pending.Select(request => DecideAsync(engine, agents[request.Player], request, cancellationToken)));
+                pending.Select(request => request.Floor is { } floor
+                    ? GiveFloorAsync(engine, agents, request, floor with { Match = hooks.MatchId }, cancellationToken)
+                    : DecideAsync(engine, agents[request.Player], request, cancellationToken)));
 
             var firstNew = actions.Count;
             var firstNewEvent = published;
@@ -133,6 +141,35 @@ public sealed class MatchRunner(MatchRunnerOptions? options = null, TimeProvider
             engine.Result!,
             startedAt,
             _time.GetUtcNow());
+    }
+
+    /// <summary>Asks the arbiter who wants to speak. Not a player's failure when it does not answer, so never marked as a fallback.</summary>
+    private async Task<RecordedAction> GiveFloorAsync(
+        IGameEngine engine, IReadOnlyList<IAgent> agents, DecisionRequest request, FloorRequest floor, CancellationToken cancellationToken)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        var error = "No arbiter is configured.";
+        if (_options.FloorArbiter is { } arbiter)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(_options.FloorTimeout);
+            try
+            {
+                var candidates = floor.Candidates
+                    .Select(c => c with { Sensitivity = Personalities.Sensitivity(agents[c.Player].Descriptor.Personality) }).ToList();
+                var urges = await arbiter.ScoreAsync(floor with { Candidates = candidates }, timeout.Token).WaitAsync(timeout.Token);
+                return new RecordedAction(0, new GameAction(request.Player, FloorActions.Urges, Urges: urges), 1, false, [], stopwatch.Elapsed);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                error = $"No answer from the arbiter after {_options.FloorTimeout.TotalSeconds:0.#}s.";
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                error = $"Arbiter error: {ex.GetType().Name}: {ex.Message}";
+            }
+        }
+        return new RecordedAction(0, engine.CreateFallbackAction(request), 1, false, [error], stopwatch.Elapsed);
     }
 
     private async Task<RecordedAction> DecideAsync(

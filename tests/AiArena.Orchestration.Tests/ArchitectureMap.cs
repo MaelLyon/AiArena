@@ -62,7 +62,7 @@ public static partial class ArchitectureMap
     {
         WriteIndented = true,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    }) + "\n";
+    }).ReplaceLineEndings("\n") + "\n";
 
     public static ArenaMap Build()
     {
@@ -93,7 +93,7 @@ public static partial class ArchitectureMap
         foreach (var module in GameCatalog.Modules.All)
         {
             var name = module.GetType().Name;
-            var folder = Path.GetDirectoryName(FilesOf(name).FirstOrDefault() ?? "") ?? "";
+            var folder = (Path.GetDirectoryName(FilesOf(name).FirstOrDefault() ?? "") ?? "").Replace('\\', '/');
             Add($"game:{module.Definition.GameType}", module.Definition.GameType, "game", "jeux", Describe(module.Definition.GameType),
                 sources.Keys.Where(k => k.StartsWith(folder + "/", StringComparison.Ordinal)).Order().ToList());
         }

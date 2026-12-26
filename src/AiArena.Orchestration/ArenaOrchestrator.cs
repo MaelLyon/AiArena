@@ -58,7 +58,8 @@ public sealed class ArenaOrchestrator(
     BudgetLimitsService? limits = null,
     IModelProbe? probe = null,
     GameModuleCatalog? games = null,
-    ViewerWishes? wishes = null) : BackgroundService
+    ViewerWishes? wishes = null,
+    IFloorArbiter? floorArbiter = null) : BackgroundService
 {
     private readonly ulong _scheduleSeed = settings.Seed ?? (ulong)Random.Shared.NextInt64();
 
@@ -439,6 +440,8 @@ public sealed class ArenaOrchestrator(
             DecisionTimeout = TimeSpan.FromSeconds(settings.DecisionTimeoutSeconds),
             MaxAttempts = settings.MaxAttempts,
             MaxCostUsd = CeilingOf(match),
+            FloorArbiter = floorArbiter,
+            FloorTimeout = TimeSpan.FromSeconds(settings.Veilleur.TimeoutSeconds),
         }, time);
         var hooks = new MatchRunHooks
         {
@@ -450,6 +453,8 @@ public sealed class ArenaOrchestrator(
             {
                 await store.AppendAsync(match.Id, progress, CancellationToken.None);
                 metrics?.GeneratorBeat(time.GetUtcNow());
+                foreach (var lost in progress.NewActions.Where(a => a.Action.Kind == FloorActions.Unavailable))
+                    logger.LogWarning("Match #{Number}: the debate goes on without the Veilleur: {Error}", match.Number, lost.Errors.FirstOrDefault());
             },
         };
 

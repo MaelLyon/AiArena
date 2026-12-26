@@ -93,6 +93,12 @@ public static class TimelineBuilder
         {
             Flush();
             var action = recorded.Action;
+            if (AiArena.Core.Games.FloorActions.Contains(action.Kind))
+            {
+                // Not a player's decision: spectators only see who speaks.
+                engine.Apply(action);
+                continue;
+            }
             lastTime = Math.Max(lastTime, engine.ClockMs);
             items.Add(new TimelineItem(items.Count, lastTime, Decision: new TimelineDecision(
                 recorded.Index, action.Actor, action.Kind, action.Target, action.Text, action.Amount,

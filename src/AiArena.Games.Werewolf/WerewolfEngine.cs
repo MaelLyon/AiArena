@@ -18,7 +18,7 @@ namespace AiArena.Games.Werewolf;
 /// speaks. Real model latency never moves the clock. A discussion ends when every participant
 /// is ready, when nobody has anything left to say, or when its duration is over.
 /// </remarks>
-public sealed class WerewolfEngine : IGameEngine
+public sealed partial class WerewolfEngine : IGameEngine
 {
     private enum Step { WolfChat, NightActions, Discussion, MayorVote, Vote, MayorSuccession, Cupid, Spy, Witch, HunterShot, Candidacy, Campaign, TieBreak, Over }
 
@@ -37,6 +37,9 @@ public sealed class WerewolfEngine : IGameEngine
         /// <summary>The message this player published last, and when.</summary>
         public string? LastText { get; set; }
         public long LastSpokeMs { get; set; } = -1;
+
+        /// <summary>When the silence counted by RisingSilence began.</summary>
+        public long SilentFromMs { get; set; }
 
         /// <summary>Not woken by a message because others were asked first (WakePerMessage).</summary>
         public bool Missed { get; set; }
@@ -105,6 +108,14 @@ public sealed class WerewolfEngine : IGameEngine
     private readonly List<double> _recentInvolvement = [];
     private const int RecentInvolvementCount = 8;
     private const long InvolvementFadeMs = 120_000;
+
+    // Interest: in the current discussion, whom each player wants to hear from, and since when.
+    private readonly Dictionary<int, (IReadOnlyList<PlayerInterest> Wanted, long AtMs)> _interests = [];
+    private const int MaxInterests = 2;
+    private const double InterestWeight = 0.5;
+
+    // RisingSilence: from this silence on, a player is asked even when named players took every turn.
+    private const long OverdueSilenceMs = 90_000;
     private readonly HashSet<int> _hunterShots = [];
     private Action? _afterDeaths;
 
@@ -128,6 +139,7 @@ public sealed class WerewolfEngine : IGameEngine
         _involvement = Enumerable.Repeat(0.5, count).ToArray();
         _involvedAtMs = new long[count];
         _involvementCorrection = new double[count];
+        _accusations = new int[count];
 
         Emit(WerewolfEvents.GameStarted, EventVisibility.Public, data: new()
         {
@@ -184,6 +196,9 @@ public sealed class WerewolfEngine : IGameEngine
 
         switch (_step)
         {
+            case Step.Discussion when _floorLed:
+                ResolveFloor();
+                break;
             case Step.WolfChat:
             case Step.Discussion:
             case Step.Campaign:
@@ -224,6 +239,8 @@ public sealed class WerewolfEngine : IGameEngine
 
     public GameAction CreateFallbackAction(DecisionRequest request)
     {
+        if (request.Floor is not null)
+            return new GameAction(request.Player, FloorActions.Unavailable);
         // In a discussion, a silent agent simply listens.
         var option = request.OptionFor(WerewolfActions.Wait) ?? request.Options[0];
         int? target = option.RequiresTarget ? _fallbackRandom.Pick(option.ValidTargets) : null;
@@ -264,6 +281,11 @@ public sealed class WerewolfEngine : IGameEngine
             state["revealedIdiots"] = string.Join(',', _revealedIdiots.Order());
         if (_step is Step.WolfChat or Step.Discussion or Step.Campaign && _participants.FirstOrDefault(p => p.Player == player) is { } me)
             state["ready"] = me.Ready.ToString();
+        if (_step == Step.Discussion && _floorLed && _pending.Any(r => r.Player == player && r.Floor is null))
+        {
+            state["floor"] = _floorReasons ?? "";
+            state["silentSeconds"] = Str((int)((_clockMs - _participants.Single(p => p.Player == player).SilentFromMs) / 1000));
+        }
         return state;
     }
 
@@ -796,12 +818,13 @@ public sealed class WerewolfEngine : IGameEngine
     {
         Begin(step);
         _participants.Clear();
-        _participants.AddRange(players.Select(p => new Participant(p)));
+        _participants.AddRange(players.Select(p => new Participant(p) { SilentFromMs = _clockMs }));
         _channelVisibility = visibility;
         _channelAudience = audience;
         _phaseStartMs = _clockMs;
         _phaseDurationMs = seconds * 1000L;
         _recentInvolvement.Clear();
+        _interests.Clear();
 
         EmitOnChannel(WerewolfEvents.DiscussionStarted, data: new()
         {
@@ -809,6 +832,14 @@ public sealed class WerewolfEngine : IGameEngine
             ["participants"] = string.Join(',', players),
         });
 
+        if (step == Step.Discussion && _options.Veilleur)
+            StartFloor();
+        else
+            OpenOnClock();
+    }
+
+    private void OpenOnClock()
+    {
         // Only a few open the discussion; the others join a few seconds apart, having read them,
         // instead of everyone posting the same first message at once.
         if (_options.OpeningSpeakers > 0 && _participants.Count > _options.OpeningSpeakers)
@@ -856,6 +887,11 @@ public sealed class WerewolfEngine : IGameEngine
             var participant = _participants.Single(p => p.Player == action.Actor);
             if (_options.Involvement && action.Involvement is { } involvement)
                 RecordInvolvement(action.Actor, involvement);
+            if (_options.Interest)
+                RecordInterest(action);
+            // Asked but not speaking: half of the silence is forgiven, or they would be asked again after every message.
+            if (action.Kind != WerewolfActions.Speak && string.IsNullOrWhiteSpace(action.Text))
+                participant.SilentFromMs += (_clockMs - participant.SilentFromMs) / 2;
             switch (action.Kind)
             {
                 case WerewolfActions.Speak:
@@ -951,6 +987,11 @@ public sealed class WerewolfEngine : IGameEngine
                 EmitOnChannel(type, actor: publisher.Player, text: publisher.Draft);
                 publisher.LastText = publisher.Draft;
                 publisher.LastSpokeMs = next;
+                publisher.SilentFromMs = next;
+                ForgetInterestIn(publisher.Player);
+                // The declared involvement was for the message just published: it is spent too.
+                if (_options.Interest)
+                    _involvement[publisher.Player] = 0.5;
                 publisher.Draft = null;
                 publisher.Activity = Activity.Listening;
             }
@@ -1038,10 +1079,43 @@ public sealed class WerewolfEngine : IGameEngine
         return 0.5 + (_involvement[player] - 0.5) * fade;
     }
 
+    /// <summary>Whom a player wants to hear from; each answer replaces the previous one.</summary>
+    private void RecordInterest(GameAction action) =>
+        _interests[action.Actor] = ((action.Interest ?? [])
+            .Where(i => i.Player != action.Actor && _participants.Any(p => p.Player == i.Player) && double.IsFinite(i.Score))
+            .DistinctBy(i => i.Player)
+            .Take(MaxInterests)
+            .ToList(), _clockMs);
+
+    /// <summary>A player who has just spoken has satisfied the interest in them.</summary>
+    private void ForgetInterestIn(int player)
+    {
+        foreach (var (source, (wanted, atMs)) in _interests.ToList())
+            _interests[source] = (wanted.Where(i => i.Player != player).ToList(), atMs);
+    }
+
+    /// <summary>Interest received from all the others, each fading to 0 over two minutes; at most 1 in total.</summary>
+    private double InterestIn(int player) => Math.Min(1, _interests.OrderBy(i => i.Key).Sum(i =>
+        i.Value.Wanted.Where(w => w.Player == player).Sum(w => Math.Clamp(w.Score, 0, 1))
+        * Math.Max(0, 1 - (_clockMs - i.Value.AtMs) / (double)InvolvementFadeMs)));
+
+    /// <summary>
+    /// Weight of a player's silence: 1 after a minute. With RisingSilence it keeps growing, faster
+    /// and faster (2.8 after two minutes, 5.2 after three), beyond what the other criteria can add up to.
+    /// </summary>
+    private double SilenceWeight(Participant listener)
+    {
+        if (!_options.RisingSilence)
+            return Math.Min(1, (_clockMs - (listener.LastSpokeMs < 0 ? _phaseStartMs : listener.LastSpokeMs)) / 60_000.0);
+        var minutes = (_clockMs - listener.SilentFromMs) / 60_000.0;
+        return minutes * Math.Sqrt(minutes); // Sqrt rather than Pow: exact on every platform, for replays.
+    }
+
     /// <summary>
     /// The players the messages name are always asked. Among the others, 1 or 2 are asked (2
-    /// with a probability equal to the recent average involvement), by silence (up to one minute
-    /// counts) plus involvement, with a small random part; the rest are asked before silence.
+    /// with a probability equal to the recent average involvement), by silence (see
+    /// <see cref="SilenceWeight"/>) plus involvement and the others' interest, with a small random part; the rest are asked before silence.
+    /// With RisingSilence, a player silent for 90 seconds is asked even beyond that number.
     /// </summary>
     private void WakeByInvolvement(List<Participant> listeners, IReadOnlyList<Participant> publishers)
     {
@@ -1068,17 +1142,24 @@ public sealed class WerewolfEngine : IGameEngine
         var ranked = others
             .Select(l =>
             {
-                var silentMs = _clockMs - (l.LastSpokeMs < 0 ? _phaseStartMs : l.LastSpokeMs);
-                var score = Math.Min(1, silentMs / 60_000.0) + CurrentInvolvement(l.Player) + _random.NextDouble() * 0.1;
+                var score = SilenceWeight(l) + CurrentInvolvement(l.Player) + InterestWeight * InterestIn(l.Player) + _random.NextDouble() * 0.1;
                 return (Listener: l, Score: score);
             })
             .OrderByDescending(x => x.Score)
             .ThenBy(x => x.Listener.Player)
             .Select(x => x.Listener)
             .ToList();
-        foreach (var woken in ranked.Take(count))
+        var chosen = ranked.Take(count).ToList();
+        if (_options.RisingSilence)
+        {
+            // Two players naming each other must not keep the others out of the debate.
+            var overdue = ranked.Where(l => _clockMs - l.SilentFromMs >= OverdueSilenceMs).ToList();
+            if (overdue.Count > 0 && !overdue.Any(chosen.Contains))
+                chosen.Add(overdue.MinBy(l => l.SilentFromMs)!);
+        }
+        foreach (var woken in chosen)
             StartReading(woken, publishers);
-        foreach (var skipped in ranked.Skip(count))
+        foreach (var skipped in ranked.Except(chosen))
             skipped.Missed = true;
     }
 
@@ -1115,6 +1196,7 @@ public sealed class WerewolfEngine : IGameEngine
             ["elapsedSeconds"] = ((_clockMs - _phaseStartMs) / 1000.0).ToString("0.###", CultureInfo.InvariantCulture),
         });
         _participants.Clear();
+        _floorLed = false;
 
         if (_step == Step.WolfChat) StartNightActions();
         else if (_step == Step.Campaign) StartMayorVote(_candidates);

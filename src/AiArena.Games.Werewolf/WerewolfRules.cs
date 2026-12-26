@@ -43,6 +43,9 @@ public static class WerewolfDecisions
     public const string DoctorProtect = "doctor_protect";
     public const string DayDiscussion = "day_discussion";
     public const string DayVote = "day_vote";
+
+    /// <summary>Asked to the arbiter, not to a player: who wants to speak.</summary>
+    public const string Floor = "floor";
     public const string MayorVote = "mayor_vote";
 
     /// <summary>Asked to a mayor who just died: who takes over.</summary>
@@ -75,6 +78,17 @@ public static class WerewolfDecisions
 
     /// <summary>Fox, each night while their nose works: sniff a player and their two living neighbours.</summary>
     public const string FoxSniff = "fox_sniff";
+}
+
+/// <summary>How a message speaks of a player.</summary>
+public static class MentionTones
+{
+    public const string Accuse = "accuse";
+    public const string Question = "question";
+    public const string Defend = "defend";
+    public const string Mention = "mention";
+
+    public static readonly IReadOnlyList<string> All = [Accuse, Question, Defend, Mention];
 }
 
 /// <summary>Action kinds: the moves agents answer with.</summary>
@@ -220,7 +234,10 @@ public sealed record WerewolfOptions(
     bool Elder = false,
     bool Idiot = false,
     bool Crow = false,
-    bool Fox = false)
+    bool Fox = false,
+    bool Interest = false,
+    bool RisingSilence = false,
+    bool Veilleur = false)
 {
     public const string WerewolvesKey = "werewolves";
     public const string SeerKey = "seer";
@@ -301,6 +318,29 @@ public sealed record WerewolfOptions(
     public const string InvolvementStrictKey = "involvementStrict";
 
     /// <summary>
+    /// "true", with <see cref="InvolvementKey"/>: with each discussion answer, players may name up
+    /// to two others they want to hear from, with a score (0 to 1). The scores a player receives
+    /// raise their priority, until they speak or two minutes have passed. Speaking also brings a
+    /// player's own involvement back to 0.5.
+    /// </summary>
+    public const string InterestKey = "interest";
+
+    /// <summary>
+    /// "true", with <see cref="InvolvementKey"/>: silence weighs more and more instead of counting
+    /// up to one minute only, so a player silent for long goes before everyone else. Declining to
+    /// speak when asked halves the silence counted, to let the others be asked too. After 90
+    /// seconds of silence a player is asked even when named players took every turn.
+    /// </summary>
+    public const string RisingSilenceKey = "risingSilence";
+
+    /// <summary>
+    /// "true": in the day debate one player speaks at a time, chosen by the Veilleur, a small
+    /// network that measures who wants to speak (signals.json, deploy/veilleur). They may pass.
+    /// Without an answer from it, the debate runs as if this were off.
+    /// </summary>
+    public const string VeilleurKey = "veilleur";
+
+    /// <summary>
     /// "true", with <see cref="MayorKey"/>: as in the classic rules, the mayor is elected at the
     /// start of day 1, before the debate: volunteers stand with a short speech, the candidates
     /// debate for <see cref="MayorCampaignSecondsKey"/> seconds, then everyone votes for one of
@@ -365,7 +405,10 @@ public sealed record WerewolfOptions(
             Elder: Bool(configuration, ElderKey, false),
             Idiot: Bool(configuration, IdiotKey, false),
             Crow: Bool(configuration, CrowKey, false),
-            Fox: Bool(configuration, FoxKey, false));
+            Fox: Bool(configuration, FoxKey, false),
+            Interest: Bool(configuration, InterestKey, false),
+            RisingSilence: Bool(configuration, RisingSilenceKey, false),
+            Veilleur: Bool(configuration, VeilleurKey, false));
         options = FitOptionalRoles(options, configuration);
 
         var specials = options.Werewolves + new[] { options.Seer, options.Doctor, options.Witch, options.Hunter, options.Cupid, options.LittleGirl,

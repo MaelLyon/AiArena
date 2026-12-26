@@ -308,7 +308,7 @@ public class WerewolfRolesTests
                 (WerewolfOptions.LittleGirlKey, "true"), (WerewolfOptions.MayorKey, "true"), (WerewolfOptions.OpeningSpeakersKey, "3"),
                 (WerewolfOptions.ElderKey, "true"), (WerewolfOptions.IdiotKey, "true"), (WerewolfOptions.CrowKey, "true"), (WerewolfOptions.FoxKey, "true"),
                 (WerewolfOptions.WakePerMessageKey, "2"), (WerewolfOptions.ReadyListensForNameKey, "true"),
-                (WerewolfOptions.LittleGirlNeedsPackKey, "true"), (WerewolfOptions.ReadingBaseMsKey, seed % 2 == 0 ? "1000" : "0"), (WerewolfOptions.ReadingMsPerCharKey, "30"), (WerewolfOptions.InvolvementKey, seed % 3 == 0 ? "false" : "true"), (WerewolfOptions.MayorFirstKey, seed % 2 == 0 ? "true" : "false"));
+                (WerewolfOptions.LittleGirlNeedsPackKey, "true"), (WerewolfOptions.ReadingBaseMsKey, seed % 2 == 0 ? "1000" : "0"), (WerewolfOptions.ReadingMsPerCharKey, "30"), (WerewolfOptions.InvolvementKey, seed % 3 == 0 ? "false" : "true"), (WerewolfOptions.InterestKey, "true"), (WerewolfOptions.RisingSilenceKey, "true"), (WerewolfOptions.VeilleurKey, seed % 4 == 0 ? "true" : "false"), (WerewolfOptions.MayorFirstKey, seed % 2 == 0 ? "true" : "false"));
             var turns = 0;
             DriveActions(engine, r =>
             {

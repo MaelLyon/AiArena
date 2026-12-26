@@ -64,6 +64,16 @@ public static class Personalities
 
     public static IReadOnlyCollection<string> Known => Catalog.Keys;
 
+    /// <summary>How readily a personality speaks up, 0 to 1, for games where one player speaks at a time.</summary>
+    public static double Sensitivity(string? personality) => personality?.ToLowerInvariant() switch
+    {
+        "talkative" => 0.7,
+        "aggressive" => 0.65,
+        "cautious" => 0.4,
+        "quiet" => 0.3,
+        _ => 0.5,
+    };
+
     /// <summary>Description of a known personality, or the value itself as a custom description.</summary>
     public static string Describe(string personality) =>
         Catalog.TryGetValue(personality, out var description) ? description : personality;

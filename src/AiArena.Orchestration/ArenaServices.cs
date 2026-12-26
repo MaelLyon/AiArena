@@ -44,6 +44,9 @@ public static class ArenaServices
         services.AddSingleton(sp => new ModelLister(sp.GetRequiredService<HttpClient>(), pricing));
         services.AddSingleton<ArenaMetrics>();
         services.AddSingleton<ViewerWishes>();
+        if (!string.IsNullOrWhiteSpace(settings.Veilleur.Url))
+            services.AddSingleton<AiArena.Core.Games.IFloorArbiter>(sp =>
+                new VeilleurArbiter(sp.GetRequiredService<HttpClient>(), new Uri(settings.Veilleur.Url), settings.Veilleur.Token, settings.Veilleur.Source));
         services.AddSingleton<ArenaOrchestrator>();
         services.AddSingleton<Evals.EvalService>();
         services.AddSingleton<Evals.EvalScheduler>();

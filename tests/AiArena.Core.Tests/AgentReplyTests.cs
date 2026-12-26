@@ -46,6 +46,17 @@ public class AgentReplyTests
         Assert.Throws<FormatException>(() => AgentReply.Parse(raw, Resolve));
 
     [Fact]
+    public void Reads_interest_and_drops_malformed_entries()
+    {
+        var reply = AgentReply.Parse("""
+            {"action": "wait", "interest": [{"player": "Alice", "score": "0.4"}, {"player": 1, "score": 3},
+             {"player": "Zoé", "score": 0.5}, {"player": 1}, {"score": 1}, {"player": null, "score": 1}, 7]}
+            """, Resolve);
+        Assert.Equal([new PlayerInterest(0, 0.4), new PlayerInterest(1, 1)], reply.Interest!);
+        Assert.Null(AgentReply.Parse("""{"action": "wait", "interest": "Alice"}""", Resolve).Interest);
+    }
+
+    [Fact]
     public void Schema_is_valid_json() =>
         Assert.Equal("object", System.Text.Json.JsonDocument.Parse(AgentReply.JsonSchema).RootElement.GetProperty("type").GetString());
 }

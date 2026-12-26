@@ -572,6 +572,154 @@ public class WerewolfEngineTests
         Assert.Contains("0.05 is taken off", prompter.BuildInstruction(context, profile));
     }
 
+    private static readonly (string, string)[] StrictInvolvement =
+        [(WerewolfOptions.InvolvementKey, "true"), (WerewolfOptions.InvolvementStrictKey, "true"), (WerewolfOptions.TimedWaitKey, "false")];
+
+    private static GameAction Quiet(DecisionRequest r, params PlayerInterest[] interest) =>
+        new(r.Player, WerewolfActions.Wait, Involvement: 0.5, Interest: interest);
+
+    private static GameAction Talk(DecisionRequest r, string text = "Bon.") =>
+        new(r.Player, WerewolfActions.Speak, Text: text, Involvement: 0.5);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_player_the_others_want_to_hear_is_asked_first(bool enabled)
+    {
+        var first = 0;
+        for (ulong seed = 1; seed <= 20; seed++)
+        {
+            var engine = Create(8, seed, [.. StrictInvolvement, (WerewolfOptions.InterestKey, enabled ? "true" : "false")]);
+            var requests = ToDayDiscussion(engine);
+            var (talker, wanted) = (requests[0].Player, requests[^1].Player);
+            Answer(engine, r => Quiet(r, new PlayerInterest(wanted, 0.5)), (talker, r => Talk(r)));
+            if (Assert.Single(engine.PendingDecisions).Player == wanted) first++;
+        }
+        if (enabled) Assert.Equal(20, first);
+        else Assert.InRange(first, 0, 12);
+    }
+
+    [Fact]
+    public void Interest_is_spent_once_the_player_has_spoken()
+    {
+        for (ulong seed = 1; seed <= 20; seed++)
+        {
+            var engine = Create(8, seed, [.. StrictInvolvement, (WerewolfOptions.InterestKey, "true")]);
+            var requests = ToDayDiscussion(engine);
+            var (talker, wanted) = (requests[0].Player, requests[^1].Player);
+            Answer(engine, r => Quiet(r, new PlayerInterest(wanted, 1)), (talker, r => Talk(r)));
+            Answer(engine, r => Talk(r));
+            // Someone else answers; the player just heard has no priority left.
+            Answer(engine, r => Talk(r));
+            Assert.DoesNotContain(wanted, engine.PendingDecisions.Select(r => r.Player));
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Rising_silence_ends_up_outweighing_everything_else(bool rising)
+    {
+        for (ulong seed = 1; seed <= 20; seed++)
+        {
+            var engine = Create(8, seed, [.. StrictInvolvement, (WerewolfOptions.InterestKey, "true"),
+                (WerewolfOptions.RisingSilenceKey, rising ? "true" : "false"), (WerewolfOptions.TypingBaseMsKey, "30000"),
+                (WerewolfOptions.TypingMsPerCharKey, "100"), (WerewolfOptions.DiscussionSecondsKey, "600")]);
+            var requests = ToDayDiscussion(engine);
+            var (slow, keen) = (requests[0].Player, requests[1].Player);
+            // The keen player speaks after 30 s, the slow one after 90 s; the others stay silent.
+            Answer(engine, r => new GameAction(r.Player, WerewolfActions.Wait, Involvement: 0),
+                (slow, r => new GameAction(slow, WerewolfActions.Speak, Text: new string('x', 600), Involvement: 0)),
+                (keen, r => new GameAction(keen, WerewolfActions.Speak, Text: "Bon.", Involvement: 1)));
+            Answer(engine, r => new GameAction(r.Player, WerewolfActions.Wait, Involvement: 0, Interest: [new(keen, 1)]));
+
+            // Keen and wanted, but heard a minute ago: only a silence that keeps growing goes first.
+            Assert.Equal(!rising, Assert.Single(engine.PendingDecisions).Player == keen);
+        }
+    }
+
+    [Fact]
+    public void Declining_to_speak_lets_the_others_be_asked()
+    {
+        var engine = Create(8, 3, (WerewolfOptions.InvolvementKey, "true"), (WerewolfOptions.RisingSilenceKey, "true"),
+            (WerewolfOptions.TimedWaitKey, "false"), (WerewolfOptions.DiscussionSecondsKey, "600"));
+        var requests = ToDayDiscussion(engine);
+        var (a, b, mute) = (requests[0].Player, requests[1].Player, requests[2].Player);
+        GameAction Chat(DecisionRequest r) => new(r.Player, WerewolfActions.Speak, Involvement: 0,
+            Text: $"{WerewolfPrompter.SeatName(r.Player == a ? b : a)} ?");
+        GameAction Decline(DecisionRequest r) => new(r.Player, WerewolfActions.Wait, Involvement: 0);
+
+        // Everyone speaks once but the mute; then only a and b chat, by name, and the others decline.
+        Answer(engine, r => new GameAction(r.Player, WerewolfActions.Speak, Text: "Bon.", Involvement: 0), (mute, Decline), (a, Chat));
+        var alone = new List<int>();
+        for (var i = 0; i < 60 && engine.PendingDecisions.All(IsDiscussion); i++)
+        {
+            var others = engine.PendingDecisions.Select(r => r.Player).Where(p => p != a && p != b).ToList();
+            if (others.Count == 1) alone.Add(others[0]);
+            Answer(engine, Decline, (a, Chat), (b, Chat));
+        }
+        Assert.True(alone.Count >= 10, $"{alone.Count} rounds");
+        Assert.Contains(mute, alone);
+        Assert.True(alone.Distinct().Count() >= 4, string.Join(',', alone));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Two_players_naming_each_other_do_not_keep_the_others_out(bool rising)
+    {
+        var engine = Create(8, 3, [.. StrictInvolvement, (WerewolfOptions.RisingSilenceKey, rising ? "true" : "false"),
+            (WerewolfOptions.DiscussionSecondsKey, "300")]);
+        var requests = ToDayDiscussion(engine);
+        var (a, b) = (requests[0].Player, requests[1].Player);
+        GameAction Chat(DecisionRequest r) => new(r.Player, WerewolfActions.Speak, Involvement: 0.3,
+            Text: $"{WerewolfPrompter.SeatName(r.Player == a ? b : a)} ?");
+
+        Answer(engine, r => Quiet(r), (a, Chat));
+        var others = new HashSet<int>();
+        while (engine.PendingDecisions.All(r => r.Kind == WerewolfDecisions.DayDiscussion))
+        {
+            others.UnionWith(engine.PendingDecisions.Select(r => r.Player).Where(p => p != a && p != b));
+            Answer(engine, r => new GameAction(r.Player, WerewolfActions.Wait, Involvement: 0.3), (a, Chat), (b, Chat));
+        }
+        Assert.Equal("time_up", DayDiscussionEnd(engine).Data!["reason"]);
+        Assert.Equal(rising ? requests.Count - 2 : 0, others.Count);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Involvement_is_spent_once_the_player_has_spoken(bool interest)
+    {
+        var keenAsked = 0;
+        for (ulong seed = 1; seed <= 20; seed++)
+        {
+            var engine = Create(8, seed, [.. StrictInvolvement, (WerewolfOptions.InterestKey, interest ? "true" : "false")]);
+            var requests = ToDayDiscussion(engine);
+            var (slow, keen) = (requests[0].Player, requests[^1].Player);
+            Answer(engine, r => Talk(r),
+                (slow, r => Talk(r, new string('x', 600))),
+                (keen, r => new GameAction(r.Player, WerewolfActions.Speak, Text: "Bon.", Involvement: 1)));
+            Answer(engine, Listen);
+            if (engine.PendingDecisions.Any(r => r.Player == keen)) keenAsked++;
+        }
+        if (interest) Assert.InRange(keenAsked, 0, 12);
+        else Assert.Equal(20, keenAsked);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Interest_is_explained_only_when_enabled(bool enabled)
+    {
+        var engine = Create(6, 2, (WerewolfOptions.InvolvementKey, "true"), (WerewolfOptions.InterestKey, enabled ? "true" : "false"));
+        var request = ToDayDiscussion(engine)[0];
+        var context = new AiArena.Core.Agents.DecisionContext(request.Player, engine.Configuration, request, engine.GetPrivateState(request.Player), engine.Events);
+        var prompt = new WerewolfPrompter().BuildSystemPrompt(context, new AiArena.Core.Agents.Llm.AgentProfile());
+        Assert.Equal(enabled, prompt.Contains("\n# Interest in others\n"));
+        Assert.Equal(enabled, prompt.Contains("\"interest\": [{\"player\": seat number, \"score\": number}]}"));
+    }
+
     [Fact]
     public void Ready_can_carry_a_last_word()
     {

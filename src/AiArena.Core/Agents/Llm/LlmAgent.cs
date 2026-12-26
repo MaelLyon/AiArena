@@ -68,7 +68,8 @@ public sealed class LlmAgent : IAgent
             throw new AgentException($"Unusable reply{truncated}: {ex.Message}", response.Usage, ex);
         }
 
-        var action = new GameAction(context.Player, reply.Action, reply.Target, reply.Text, reply.Amount, reply.Involvement);
+        var action = new GameAction(context.Player, reply.Action, reply.Target, reply.Text, reply.Amount, reply.Involvement, reply.Interest,
+            reply.Mentions);
         return new AgentDecision(action, reply.Thought, response.Usage);
     }
 }

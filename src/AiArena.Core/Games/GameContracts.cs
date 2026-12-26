@@ -21,7 +21,17 @@ public sealed record GameConfiguration(
 /// identical across games.
 /// </summary>
 /// <param name="Involvement">How much the player wants to take part right now, 0 to 1, when the game asks for it.</param>
-public sealed record GameAction(int Actor, string Kind, int? Target = null, string? Text = null, int? Amount = null, double? Involvement = null);
+/// <param name="Interest">Which other players this one wants to hear from, when the game asks for it.</param>
+/// <param name="Mentions">The players the text is about, when the game asks for it.</param>
+/// <param name="Urges">Answer to a <see cref="FloorRequest"/>: how much each candidate wants to speak.</param>
+public sealed record GameAction(int Actor, string Kind, int? Target = null, string? Text = null, int? Amount = null, double? Involvement = null,
+    IReadOnlyList<PlayerInterest>? Interest = null, IReadOnlyList<PlayerMention>? Mentions = null, IReadOnlyList<PlayerInterest>? Urges = null);
+
+/// <summary>A player a message is about, named or not, and how: the tones belong to the game.</summary>
+public sealed record PlayerMention(int Player, string Tone);
+
+/// <summary>A score from 0 to 1 about a player, e.g. how much another one wants to hear from them.</summary>
+public sealed record PlayerInterest(int Player, double Score);
 
 /// <summary>Inclusive range allowed for <see cref="GameAction.Amount"/>.</summary>
 public sealed record IntRange(int Min, int Max)
@@ -57,11 +67,13 @@ public sealed record PhaseClock(long ElapsedMs, long DurationMs)
 }
 
 /// <summary>What the engine waits for from one player: the decision and the moves allowed.</summary>
+/// <param name="Floor">Set when the answer comes from an <see cref="IFloorArbiter"/> and not from the player.</param>
 public sealed record DecisionRequest(
     int Player,
     string Kind,
     IReadOnlyList<ActionOption> Options,
-    PhaseClock? Clock = null)
+    PhaseClock? Clock = null,
+    FloorRequest? Floor = null)
 {
     public ActionOption? OptionFor(string actionKind) => Options.FirstOrDefault(o => o.Kind == actionKind);
 

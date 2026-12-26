@@ -2,6 +2,20 @@ using AiArena.Core.Agents.Llm;
 
 namespace AiArena.Orchestration;
 
+/// <summary>Where deploy/veilleur runs. Without a URL, debates never use it.</summary>
+public sealed class VeilleurSettings
+{
+    public string? Url { get; set; }
+
+    /// <summary>Required by the service when it listens beyond its own machine. Set it from the environment (Arena__Veilleur__Token).</summary>
+    public string? Token { get; set; }
+
+    public double TimeoutSeconds { get; set; } = 3;
+
+    /// <summary>Name of this arena on the service's dashboard.</summary>
+    public string Source { get; set; } = "arena";
+}
+
 /// <summary>
 /// Configuration of the arena, bound from the "Arena" section. Lists are empty by default and
 /// replaced by their documented defaults when left empty: the configuration binder appends
@@ -35,6 +49,9 @@ public sealed class ArenaSettings
 
     /// <summary>Options passed to the game engine, e.g. discussionSeconds.</summary>
     public Dictionary<string, string> GameOptions { get; set; } = [];
+
+    /// <summary>Service that says who wants to speak in a debate (game option "veilleur").</summary>
+    public VeilleurSettings Veilleur { get; set; } = new();
 
     /// <summary>Matches planned ahead, so the next ones can be announced.</summary>
     public int QueueSize { get; set; } = 3;

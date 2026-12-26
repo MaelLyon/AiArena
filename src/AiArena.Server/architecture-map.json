@@ -33,6 +33,7 @@
       "files": [
         "src/AiArena.Games.Werewolf/WerewolfBehavior.cs",
         "src/AiArena.Games.Werewolf/WerewolfEngine.cs",
+        "src/AiArena.Games.Werewolf/WerewolfFloor.cs",
         "src/AiArena.Games.Werewolf/WerewolfModule.cs",
         "src/AiArena.Games.Werewolf/WerewolfPrompter.cs",
         "src/AiArena.Games.Werewolf/WerewolfRules.cs",

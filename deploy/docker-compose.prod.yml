@@ -56,6 +56,11 @@ services:
       # Spectators only see AIs: matches with simulated players stay hidden.
       Arena__HideSimulatedMatches: "true"
       Arena__AdminToken: ${ARENA_ADMIN_TOKEN:?Set ARENA_ADMIN_TOKEN in deploy/.env}
+      # The day debate is led by the network below. Without an answer from it, the game goes on by itself.
+      Arena__GameOptions__veilleur: "true"
+      Arena__Veilleur__Url: http://veilleur:8787
+      Arena__Veilleur__Token: ${ARENA_ADMIN_TOKEN}
+      Arena__Veilleur__Source: prd
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
@@ -138,12 +143,37 @@ services:
       ConnectionStrings__Arena: Host=db;Database=arena;Username=arena;Password=${POSTGRES_PASSWORD}
       # Same token as prd: #/admin can skip the match on air here too.
       Arena__AdminToken: ${ARENA_ADMIN_TOKEN}
+      # The day debate is led by the network below. Without an answer from it, the game goes on by itself.
+      Arena__GameOptions__veilleur: "true"
+      Arena__Veilleur__Url: http://veilleur:8787
+      Arena__Veilleur__Token: ${ARENA_ADMIN_TOKEN}
+      Arena__Veilleur__Source: uat
       # Simulated players only, and no API key: this instance cannot spend anything.
       Arena__Roster__0__Model: random
       # No bets: Twitch runs one prediction at a time on the channel, and it belongs to prd.
       Betting__Unavailable: "La chaîne Twitch est réservée à prd : Twitch ne fait tourner qu'une prédiction à la fois. La connexion et les paris se règlent sur prd."
       Arena__Budget__MonthlyUsd: "0"
       Arena__Budget__DailyUsd: "0"
+
+  # Says which player wants to speak (deploy/veilleur). Its dashboard shows the roles of the match
+  # on air: never published, reached through a tunnel (ssh -N -L 8787:127.0.0.1:8787 root@VPS),
+  # with ARENA_ADMIN_TOKEN as its token.
+  veilleur:
+    build:
+      context: ..
+      dockerfile: deploy/veilleur/Dockerfile
+    image: ai-arena-veilleur:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      VEILLE_JETON: ${ARENA_ADMIN_TOKEN}
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
 
   caddy:
     image: caddy:2

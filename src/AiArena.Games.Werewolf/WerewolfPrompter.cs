@@ -53,7 +53,7 @@ public sealed class WerewolfPrompter : IGamePrompter
             The discussion ends when every participant is ready, when nobody speaks anymore, or when time runs out. A message still being typed at that moment is lost.
             Messages are limited to {options.MaxSpeechLength} characters. Keep each message to one or two short sentences: short, lively messages make a better conversation than long speeches, and spectators read them as they come.
             Listening is the normal move: you do not have to answer every message. Speak only when you are addressed, or when you bring something new: a fact, a suspicion with its reason, a question to a named player, a vote intention. Otherwise "wait" without "amount" and let the others talk; when nobody speaks anymore, the discussion moves on to the vote.
-            Never repeat what you or someone else already said, even in other words.{(options.ReadingBaseMs > 0 || options.ReadingMsPerChar > 0 ? " When someone speaks, you are asked after the time needed to read their message." : "")}{(options.Involvement ? "\n" + InvolvementRules() : options.WakePerMessage > 0 ? "\n            Not everyone is asked after each message: the players a message names answer first, so name the player you address." : "")}
+            Never repeat what you or someone else already said, even in other words.{(options.ReadingBaseMs > 0 || options.ReadingMsPerChar > 0 ? " When someone speaks, you are asked after the time needed to read their message." : "")}{(options.Involvement ? "\n" + InvolvementRules() + (options.Interest ? "\n" + InterestGuide : "") : options.WakePerMessage > 0 ? "\n            Not everyone is asked after each message: the players a message names answer first, so name the player you address." : "")}{(options.Veilleur ? "\n" + FloorGuide : "")}
 
             # Your role
             {RoleBriefing(role, context)}
@@ -66,8 +66,8 @@ public sealed class WerewolfPrompter : IGamePrompter
 
             # Answer format
             Answer with one JSON object and nothing else:
-            {"{"}"thought": "your private reasoning, one or two sentences", "action": "...", "target": seat number, "text": "...", "amount": number{(options.Involvement ? ", \"involvement\": number" : "")}{"}"}
-            Only include "target", "text" and "amount" when the action uses them{(options.Involvement ? ", and \"involvement\" in discussions" : "")}. Refer to players by seat number in "target".
+            {"{"}"thought": "your private reasoning, one or two sentences", "action": "...", "target": seat number, "text": "...", "amount": number{(options.Involvement ? ", \"involvement\": number" : "")}{(AsksInterest(options) ? ", \"interest\": [{\"player\": seat number, \"score\": number}]" : "")}{(options.Veilleur ? ", \"mentions\": [{\"player\": seat number, \"tone\": \"accuse|question|defend|mention\"}]" : "")}{"}"}
+            Only include "target", "text" and "amount" when the action uses them{(options.Involvement ? ", and \"involvement\"" + (options.Interest ? " and \"interest\"" : "") + " in discussions" : "")}. Refer to players by seat number in "target".
             Your "thought" is never shown to other players (spectators may read it after the game).
 
             # Important
@@ -89,6 +89,25 @@ public sealed class WerewolfPrompter : IGamePrompter
                     A high score does not give you more turns: you are always asked when someone names you, whatever your score. Scores above your real need are corrected down for the rest of the game (you see your correction each turn), so they cost you priority later, when you really need it. An honest low score keeps your priority: whoever has been silent longest goes first.
                     If your message would score below 0.4, do not speak: answer "wait" without "amount". Staying silent when you have nothing new is good play, not weakness.
                     """;
+
+    private const string InterestGuide = """
+
+                    # Interest in others
+                    In discussions, also add "interest": the players you want to hear from now, two at most, each with a score from 0 to 1. Those the others want to hear go earlier.
+                    - 0.3: you are curious about their opinion.
+                    - 0.6: they are avoiding a subject, or stay strangely quiet.
+                    - 0.9: their answer could change your vote.
+                    Prefer players nobody has named: a player named in a message is asked anyway. Each answer replaces your previous one; leave the list empty when nobody stands out. Your interest is never shown to the other players.
+                    """;
+
+    private const string FloorGuide = """
+
+                    # Day debate: one speaker at a time
+                    By day, players usually speak one at a time, and "ready" is not offered. You are asked when the floor is yours, with the reason. Then either "speak", or "wait" to pass: passing is normal and costs nothing. Speak only if your character really has something to say now. The debate ends when nobody wants to speak anymore. If several players are asked at once instead, the general rules above apply.
+                    When you speak by day, add "mentions": every player your message is about, even unnamed ("the one who voted last"), with a tone: "accuse", "question", "defend" or "mention". Leave the list empty when it is about nobody.
+                    """;
+
+    private static bool AsksInterest(WerewolfOptions options) => options.Involvement && options.Interest;
 
     private static string InvolvementRules() => InvolvementGuide.TrimEnd();
 
@@ -332,6 +351,12 @@ public sealed class WerewolfPrompter : IGamePrompter
             text.AppendLine("Before speaking: does your message add something nobody has said yet? If not, \"wait\".");
         }
 
+        if (state.TryGetValue("floor", out var reasons))
+        {
+            text.AppendLine($"You have the floor{(reasons.Length > 0 ? $" because {reasons}" : "")}. You last spoke or started listening {state["silentSeconds"]} s ago.");
+            text.AppendLine($"This is day {context.VisibleEvents[^1].Round} of at most {WerewolfOptions.From(context.Configuration).MaxDays}. {RolesLeft(context, dead)}");
+        }
+
         text.AppendLine("Allowed actions:");
         foreach (var option in request.Options)
             text.AppendLine("- " + Describe(option));
@@ -341,6 +366,30 @@ public sealed class WerewolfPrompter : IGamePrompter
 
         text.Append($"\nWrite \"text\" and \"thought\" in {profile.LanguageName}. Answer with the JSON object only.");
         return text.ToString();
+    }
+
+    /// <summary>Hidden roles minus those revealed by the dead: public knowledge only.</summary>
+    private static string RolesLeft(DecisionContext context, Dictionary<int, string?> dead)
+    {
+        var options = WerewolfOptions.From(context.Configuration);
+        if (!options.RevealRoleOnDeath)
+            return "The roles of the dead are unknown.";
+        var left = new List<string> { $"{options.Werewolves - dead.Values.Count(r => r == nameof(WerewolfRole.Werewolf))} werewolf(s)" };
+        void Add(bool played, WerewolfRole role)
+        {
+            if (played && !dead.ContainsValue(role.ToString())) left.Add(Article(role.ToString()));
+        }
+        Add(options.Seer, WerewolfRole.Seer);
+        Add(options.Doctor, WerewolfRole.Doctor);
+        Add(options.Witch, WerewolfRole.Witch);
+        Add(options.Hunter, WerewolfRole.Hunter);
+        Add(options.Cupid, WerewolfRole.Cupid);
+        Add(options.LittleGirl, WerewolfRole.LittleGirl);
+        Add(options.Elder, WerewolfRole.Elder);
+        Add(options.Idiot, WerewolfRole.Idiot);
+        Add(options.Crow, WerewolfRole.Crow);
+        Add(options.Fox, WerewolfRole.Fox);
+        return $"Still in play: {string.Join(", ", left)}.";
     }
 
     private static string ClockLine(PhaseClock? clock) => clock is null
