@@ -10,6 +10,9 @@ using AiArena.Games.Werewolf;
 /// </summary>
 internal sealed class FakePlayer(ulong seed, string name) : IAgent
 {
+    // Real models write about 140 characters: the time a message takes depends on it.
+    private const string Filler = " Il faut regarder de près les votes et les silences avant de choisir, sinon on élimine encore un innocent.";
+
     private static readonly (string Tone, string Text)[] Lines =
     [
         (MentionTones.Accuse, "{0}, je te trouve louche depuis hier."),
@@ -42,7 +45,7 @@ internal sealed class FakePlayer(ulong seed, string name) : IAgent
         var others = Enumerable.Range(0, context.Configuration.PlayerCount).Where(p => p != me && !dead.Contains(p)).ToList();
         var target = _random.Pick(others);
         var (tone, text) = _random.Pick(Lines);
-        return Answer(new GameAction(me, WerewolfActions.Speak, Text: string.Format(text, WerewolfPrompter.SeatName(target)), Involvement: 0.6,
+        return Answer(new GameAction(me, WerewolfActions.Speak, Text: string.Format(text, WerewolfPrompter.SeatName(target)) + Filler, Involvement: 0.6,
             Interest: [new PlayerInterest(_random.Pick(others), 0.6)], Mentions: [new PlayerMention(target, tone)]));
     }
 

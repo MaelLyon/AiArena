@@ -237,7 +237,8 @@ public sealed record WerewolfOptions(
     bool Fox = false,
     bool Interest = false,
     bool RisingSilence = false,
-    bool Veilleur = false)
+    bool Veilleur = false,
+    int VeilleurTypingMsPerChar = 0)
 {
     public const string WerewolvesKey = "werewolves";
     public const string SeerKey = "seer";
@@ -341,6 +342,12 @@ public sealed record WerewolfOptions(
     public const string VeilleurKey = "veilleur";
 
     /// <summary>
+    /// Typing time per character while the Veilleur leads the debate; by default the same as
+    /// <see cref="TypingMsPerCharKey"/>. Shorter, since nobody writes while another player speaks.
+    /// </summary>
+    public const string VeilleurTypingMsPerCharKey = "veilleurTypingMsPerChar";
+
+    /// <summary>
     /// "true", with <see cref="MayorKey"/>: as in the classic rules, the mayor is elected at the
     /// start of day 1, before the debate: volunteers stand with a short speech, the candidates
     /// debate for <see cref="MayorCampaignSecondsKey"/> seconds, then everyone votes for one of
@@ -408,7 +415,8 @@ public sealed record WerewolfOptions(
             Fox: Bool(configuration, FoxKey, false),
             Interest: Bool(configuration, InterestKey, false),
             RisingSilence: Bool(configuration, RisingSilenceKey, false),
-            Veilleur: Bool(configuration, VeilleurKey, false));
+            Veilleur: Bool(configuration, VeilleurKey, false),
+            VeilleurTypingMsPerChar: Int(configuration, VeilleurTypingMsPerCharKey, Int(configuration, TypingMsPerCharKey, 50)));
         options = FitOptionalRoles(options, configuration);
 
         var specials = options.Werewolves + new[] { options.Seer, options.Doctor, options.Witch, options.Hunter, options.Cupid, options.LittleGirl,
@@ -424,7 +432,7 @@ public sealed record WerewolfOptions(
         if (options.DiscussionSeconds < 0 || options.WolfChatSeconds < 0 || options.MaxSpeechLength < 1 || options.MaxDays < 1)
             throw new ArgumentException("Invalid discussion, speech or day limits.");
         // A message must always take some time, otherwise a discussion could never advance.
-        if (options.TypingBaseMs < 1 || options.TypingMsPerChar < 0 || options.MaxWaitSeconds < 1)
+        if (options.TypingBaseMs < 1 || options.TypingMsPerChar < 0 || options.VeilleurTypingMsPerChar < 0 || options.MaxWaitSeconds < 1)
             throw new ArgumentException("Invalid typing or wait settings.");
         return options;
     }

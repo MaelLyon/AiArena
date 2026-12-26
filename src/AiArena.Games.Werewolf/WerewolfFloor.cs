@@ -199,7 +199,7 @@ public sealed partial class WerewolfEngine
             return;
         }
 
-        StartTyping(speaker, action.Text!);
+        StartTyping(speaker, action.Text!, _options.VeilleurTypingMsPerChar);
         var endMs = _phaseStartMs + _phaseDurationMs;
         if (speaker.At > endMs)
         {

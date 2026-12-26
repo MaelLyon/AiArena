@@ -128,6 +128,24 @@ public class WerewolfFloorTests
             Assert.Equal(votes.Any(v => v.Target == player), Signal(Pending(engine), player, "votes_last") > 0);
     }
 
+    [Theory]
+    [InlineData(null, 3000 + 100 * 150)]
+    [InlineData("50", 3000 + 100 * 50)]
+    public void Typing_has_its_own_speed_when_one_player_speaks_at_a_time(string? msPerChar, long expected)
+    {
+        var options = new List<(string, string)> { (WerewolfOptions.TypingBaseMsKey, "3000"), (WerewolfOptions.TypingMsPerCharKey, "150") };
+        if (msPerChar is not null)
+            options.Add((WerewolfOptions.VeilleurTypingMsPerCharKey, msPerChar));
+        var engine = AtFloor(8, 1, [.. options]);
+        Give(engine, Candidates(engine)[0]);
+        var start = Pending(engine).Clock!.ElapsedMs;
+        Say(engine, new string('a', 100));
+
+        var spoken = engine.Events.Last(e => e.Type == WerewolfEvents.Speech).TimeMs;
+        var opened = engine.Events.Last(e => e.Type == WerewolfEvents.DiscussionStarted).TimeMs;
+        Assert.Equal(expected, spoken - opened - start);
+    }
+
     [Fact]
     public void Nobody_eager_opens_once_then_the_debate_closes()
     {

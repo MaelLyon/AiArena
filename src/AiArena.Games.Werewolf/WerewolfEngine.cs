@@ -934,11 +934,11 @@ public sealed partial class WerewolfEngine : IGameEngine
         AdvanceDiscussion();
     }
 
-    private void StartTyping(Participant participant, string text)
+    private void StartTyping(Participant participant, string text, int? msPerChar = null)
     {
         participant.Draft = Clip(text);
         participant.Activity = Activity.Typing;
-        participant.At = _clockMs + _options.TypingBaseMs + (long)participant.Draft.Length * _options.TypingMsPerChar;
+        participant.At = _clockMs + _options.TypingBaseMs + (long)participant.Draft.Length * (msPerChar ?? _options.TypingMsPerChar);
     }
 
     /// <summary>Moves the virtual clock to the next thing that happens, until someone must decide.</summary>

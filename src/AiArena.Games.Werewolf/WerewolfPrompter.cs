@@ -133,7 +133,7 @@ public sealed class WerewolfPrompter : IGamePrompter
         if (o.Witch)
             rules.Append("\n- Witch: each night, after the attack, she learns the victim and may use her life potion to save them, or her death potion to kill a player. Each potion works once per game.");
         if (o.Hunter)
-            rules.Append("\n- Hunter: when the Hunter dies, by night or by vote, they immediately shoot a player of their choice, who dies too.");
+            rules.Append("\n- Hunter: when the Hunter dies, by night or by vote, they immediately shoot a player of their choice, who dies too. After a night death, the shot comes in the morning, once every night power has been used: the player shot was still alive during the night and may have been inspected or sniffed.");
         if (o.Cupid)
             rules.Append("\n- Cupid: on the first night, Cupid makes two players fall in love (the lovers learn it, nobody else). When a lover dies, the other dies of grief. A werewolf in love with a villager wins only if the two lovers are the last ones alive.");
         if (o.LittleGirl)
