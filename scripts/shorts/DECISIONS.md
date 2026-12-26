@@ -28,7 +28,7 @@
 ## Accroche et rythme
 
 - **Début court, avec une accroche tout de suite** (22/12). La distribution de cartes de 5 à 6 secondes sans texte était trop lente.
-- **À tester : une vidéo qui commence et finit pareil** (22/12) : « pourquoi X… » au début, « et c'est pour ça que X » à la fin, ou une autre formulation, pour que la fin ramène au début.
+- **Une boucle ne répète pas sa première phrase à la fin** (26/12). La vidéo repart aussitôt : la phrase s'entend deux fois de suite. Finir juste avant, pour que la première phrase, quand la vidéo recommence, serve de conclusion ; finir sur la même image que le début (22/12 : idée d'une vidéo qui commence et finit pareil).
 - **Penser au temps de visionnage** (22/12). Un carton de fin de 2 secondes suffit ; ou bien mettre la chaîne dans une image au milieu, ou en pied d'image tout du long (retenu : en bas, en petit).
 - **Une vidéo ne s'arrête pas brusquement** (23/12), même en boucle : laisser environ une seconde après le dernier mot, puis un fondu de l'image et du son.
 - **L'accroche passe avant les petits défauts** (22/12) : un sous-titre qui touche un sceau ou un pied d'image peu lisible n'est pas très grave.
