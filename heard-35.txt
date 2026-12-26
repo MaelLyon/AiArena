@@ -1,0 +1,61 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+take 11 0 3.7 s
+take 11 1 3.3 s
+take 11 2 3.4 s
+take 161 0 7.6 s
+take 161 1 6.2 s
+take 161 2 7.8 s
+take 181 0 5.9 s
+take 181 1 4.4 s
+take 181 2 4.2 s
+take 1 0 2.6 s
+take 1 1 2.6 s
+take 1 2 3.1 s
+take 2 0 5.4 s
+take 2 1 5.8 s
+take 2 2 5.9 s
+take 3 0 7.6 s
+take 3 1 7.4 s
+take 3 2 6.6 s
+take 4 0 6.5 s
+take 4 1 6.7 s
+take 4 2 6.3 s
+take 5 0 2.7 s
+take 5 1 3.4 s
+take 5 2 3.7 s
+take 6 0 6.3 s
+take 6 1 7.0 s
+take 6 2 5.9 s
+take 7 0 6.6 s
+take 7 1 6.0 s
+take 7 2 6.2 s
+take 8 0 5.8 s
+take 8 1 5.5 s
+take 8 2 5.6 s
+take 9 0 4.3 s
+take 9 1 4.5 s
+take 9 2 5.6 s
+take 10 0 3.8 s
+take 10 1 3.6 s
+take 10 2 3.7 s
+take 12 0 3.2 s
+take 12 1 3.1 s
+take 12 2 3.2 s
+1 take 0 2.4s CHECK | Never@0.00 let@0.08 chat@0.17 GPT@0.30 play@0.62 cupid.@0.75
+2 take 1 4.6s ok | Each@0.00 night,@0.03 a@0.14 secret@0.16 werewolf@0.23 kills.@0.35 Each@0.54 day,@0.59 the@0.69 village@0.71 votes@0.76 someone@0.82 out.@0.90
+3 take 1 6.4s ok | ChatGPT@0.00 is@0.13 Cupid.@0.16 It@0.29 picks@0.31 two@0.35 players@0.39 to@0.45 fall@0.48 in@0.52 love.@0.55 If@0.65 one@0.68 dies,@0.73 the@0.82 other@0.83 dies@0.86 too.@0.92
+4 take 1 6.0s CHECK | First@0.00 pick,@0.04 deep@0.17 -seek,@0.20 and@0.33 innocent.@0.34 For@0.50 its@0.52 partner,@0.55 chat@0.70 GPT@0.74 is@0.86 careful.@0.89
+11 take 1 3.2s ok | I@0.00 should@0.04 pick@0.12 a@0.19 partner@0.24 who@0.35 is@0.42 less@0.46 likely@0.53 to@0.65 be@0.72 the@0.75 werewolf.@0.79
+5 take 2 2.8s CHECK | and@0.00 it@0.04 picks@0.08 another@0.16 deep@0.27 -seek,@0.40 the@0.67 werewolf.@0.72
+6 take 0 5.7s ok | Soon,@0.00 only@0.12 four@0.18 players@0.24 are@0.32 left.@0.35 The@0.47 seer@0.49 finds@0.56 the@0.62 werewolf@0.66 and@0.75 tells@0.83 everyone.@0.88
+7 take 1 5.1s ok | But@0.00 the@0.02 couple@0.04 only@0.08 wins@0.14 if@0.22 they@0.27 are@0.30 the@0.32 last@0.34 two@0.40 alive.@0.45 The@0.61 innocent@0.63 lover@0.68 says@0.74 it@0.81 out@0.84 loud.@0.87
+161 take 1 5.3s ok | Deep@0.00 Seek@0.02 is@0.10 the@0.13 wolf.@0.16 I'm@0.27 her@0.33 lover,@0.36 a@0.48 villager.@0.49 I@0.66 win@0.68 only@0.72 as@0.78 the@0.82 last@0.85 two.@0.89
+8 take 0 4.9s ok | so@0.00 the@0.03 innocent@0.06 protects@0.13 the@0.24 werewolf.@0.29 Its@0.46 vote@0.49 decides@0.54 the@0.66 seer@0.77 is@0.87 out.@0.90
+9 take 0 3.9s ok | Now@0.00 only@0.05 chatGPT@0.15 is@0.40 in@0.46 their@0.50 way.@0.53 The@0.71 werewolf@0.74 thinks...@0.84
+181 take 2 4.0s CHECK | Killing@0.00 him@0.06 leaves@0.10 just@0.18 deep@0.27 -seek,@0.35 and@0.56 me,@0.59 the@0.77 lovers.@0.79
+10 take 0 3.1s ok | ChatGPT@0.00 made@0.26 this@0.34 couple,@0.41 and@0.64 the@0.68 couple@0.71 killed@0.79 it.@0.91
+12 take 0 3.1s CHECK | So,@0.00 never@0.19 let@0.28 chat@0.38 GPT@0.46 play@0.69 Cupid.@0.78
