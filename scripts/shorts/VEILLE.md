@@ -21,6 +21,7 @@ Jamais deux shorts de suite avec le même concept. L'histoire choisit le concept
 | Sur écoute | Seulement la conversation secrète des loups, comme un message intercepté | Point de vue interne, aucun résumé | à tester |
 | Ce qu'elle dit, ce qu'elle pense | Réplique publique et pensée privée face à face | Le contraste propre à AI Arena : on lit dans leurs pensées | 25 |
 | La vérité à la fin | On suit l'erreur du village, puis une pensée privée montre ce qui s'était vraiment passé | Une révélation garde jusqu'au bout | 21a, 27a |
+| Les erreurs numérotées | « Erreur 1, 2, 3 » : une partie racontée par ses pires décisions | On sait où on en est, on attend la suivante ; le commentaire demande la pire | 39 |
 | Feuilleton | Une partie en 3 ou 4 épisodes, chacun coupé sur un suspense | Format en hausse, poussé par YouTube | à tester |
 | Le classement | Quelle IA ment le mieux, d'après toutes les parties, chiffres vérifiés | Compare des noms connus | à tester, quand il y aura assez de parties |
 
@@ -49,3 +50,12 @@ Lu dans les résumés de recherche seulement : les pages elles-mêmes étaient b
 | 26/12, 8 h 50 | 19 | boucle | 40 h | 91 | 3 | pas encore donnée |
 | 26/12, 8 h 50 | 23 | conteur | 16 h | 11 | 2 | pas encore donnée |
 | 26/12, 8 h 50 | 24a | quiproquo | 10 h | 10 | 2 | pas encore donnée |
+| 27/12, 8 h 50 | 25 | ce qu'elle dit, ce qu'elle pense | 88 h | 642 | 8 | 56 % (24 s) |
+| 27/12, 8 h 50 | 17 | la gaffe | 103 h | 130 | 3 | 326 % (71 s) sur 128 vues |
+| 27/12, 8 h 50 | 19 | boucle | 64 h | 101 | 3 | 98 % (42 s) sur 83 vues |
+| 27/12, 8 h 50 | 23 | conteur | 40 h | 18 | 2 | trop peu de vues |
+| 27/12, 8 h 50 | 24a | quiproquo | 34 h | 15 | 2 | pas encore donnée |
+| 27/12, 8 h 50 | 22 | conteur | 16 h | 10 | 2 | pas encore donnée |
+| 27/12, 8 h 50 | 16c | histoire d'amour | 10 h | 5 | 2 | pas encore donnée |
+
+Constat du 27/12 : les vues baissent à chaque sortie (642, 130, 101, 18, 15, 10, 5), quel que soit le concept. À comprendre avant de fabriquer davantage : voir dans YouTube Studio la part du flux Shorts pour la 23 et la 24a.
