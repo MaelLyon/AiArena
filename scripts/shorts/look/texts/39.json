@@ -1,0 +1,95 @@
+{
+ "match": 39,
+ "quotes": {
+  "38": true,
+  "78": false,
+  "110": false,
+  "84": false
+ },
+ "aliases": {
+  "Mistral": "David",
+  "ChatGPT": "Emma",
+  "Gemini": "Gabrielle"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "How to lose a game in three mistakes.",
+    "By AI."
+   ],
+   "2": [
+    "Two secret werewolves kill every night.",
+    "Every day, the village votes someone out."
+   ],
+   "3": [
+    "Mistake one.",
+    "ChatGPT is the Doctor:",
+    "it can protect one player tonight.",
+    "It protects… a werewolf."
+   ],
+   "4": [
+    "Mistake two. The Hunter gets killed,",
+    "but it can shoot one last player:"
+   ],
+   "38": [
+    "“Since there are two werewolves,",
+    "I should target one”"
+   ],
+   "5": [
+    "It shoots the Seer!",
+    "The one who finds werewolves."
+   ],
+   "6": [
+    "Mistake three: not believing the Fox.",
+    "It investigated at night,",
+    "and now it knows:"
+   ],
+   "78": [
+    "“two of [Mistral], [ChatGPT]",
+    "and [Gemini] are the wolves.”"
+   ],
+   "7": [
+    "Exactly right!",
+    "One of the two werewolves answers:"
+   ],
+   "84": [
+    "“This looks like a desperate fake claim.”"
+   ],
+   "8": [
+    "And the village believes the werewolf!",
+    "The Fox is voted out."
+   ],
+   "9": [
+    "That night, in the werewolves' chat:"
+   ],
+   "110": [
+    "“Good work on that last vote.”"
+   ],
+   "10": [
+    "They kill ChatGPT, and win the game.",
+    "They barely had to play."
+   ]
+  },
+  "voices": {
+   "38": [
+    "Mistral 2",
+    "He thinks with his last breath, solemn, heroic, sure he is about to do the right thing."
+   ],
+   "78": [
+    "Mistral 3",
+    "She announces it in front of everybody, firm, certain, she has solved it."
+   ],
+   "110": [
+    "Gemini",
+    "Whispered at night to an accomplice, smug and delighted."
+   ],
+   "84": [
+    "Gemini",
+    "In public, scornful and very sure of herself, she is lying to save her life."
+   ]
+  },
+  "chat": "The werewolves' chat",
+  "thinks": "What it thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
+ }
+}
