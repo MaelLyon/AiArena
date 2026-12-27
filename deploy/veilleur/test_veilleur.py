@@ -20,6 +20,7 @@ def urge(sensitivity=0.5, **values):
 
 
 cases = [("at rest", urge(), False), ("accused", urge(accused=1), True), ("questioned", urge(questioned=1), True),
+         ("just got an answer", urge(answered=1, not_spoken_today=0, no_urge=0.2), True),
          ("only mentioned", urge(mentioned=1), False), ("long silence", urge(silent_time=1, silent_messages=1), True),
          ("short silence", urge(silent_time=0.2, silent_messages=0.3), False), ("seer who found a werewolf", urge(secret=1), True),
          ("accused but just spoke", urge(accused=0.6, just_spoke=1, not_spoken_today=0), False),

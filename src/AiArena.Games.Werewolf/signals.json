@@ -1,6 +1,7 @@
 [
   { "name": "accused", "label": "on m'accuse", "effect": "up", "importance": 0.9, "reason": "you are accused" },
   { "name": "questioned", "label": "on me pose une question", "effect": "up", "importance": 0.9, "reason": "someone asked you a question" },
+  { "name": "answered", "label": "on a répondu à ma question", "effect": "up", "importance": 0.85, "reason": "a player you questioned or accused has just spoken" },
   { "name": "mentioned", "label": "on parle de moi", "effect": "up", "importance": 0.3, "reason": "someone talked about you" },
   { "name": "defended", "label": "on me défend", "effect": "up", "importance": 0.2, "reason": "someone defended you" },
   { "name": "topic", "label": "on parle d'un joueur qui m'intéresse", "effect": "up", "importance": 0.45, "reason": "the talk is about a player you care about" },

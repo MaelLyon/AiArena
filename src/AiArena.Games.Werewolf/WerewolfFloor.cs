@@ -22,18 +22,22 @@ public sealed partial class WerewolfEngine
     /// <summary>What the messages said about a player, fading with each new message.</summary>
     private sealed class Heard
     {
-        public double Accused, Questioned, Mentioned, Defended, Topic;
+        public double Accused, Questioned, Answered, Mentioned, Defended, Topic;
+
+        /// <summary>Players this one questioned or accused, who have not spoken since.</summary>
+        public readonly HashSet<int> Awaiting = [];
 
         public void Fade()
         {
             Accused *= MentionDecay;
             Questioned *= MentionDecay;
+            Answered *= MentionDecay;
             Mentioned *= MentionDecay;
             Defended *= MentionDecay;
             Topic *= MentionDecay;
         }
 
-        public void Clear() => Accused = Questioned = Mentioned = Defended = Topic = 0;
+        public void Clear() => Accused = Questioned = Answered = Mentioned = Defended = Topic = 0;
     }
 
     private bool _floorLed;
@@ -85,6 +89,12 @@ public sealed partial class WerewolfEngine
         if (_clockMs >= _phaseStartMs + _phaseDurationMs)
         {
             EndOnTime(_phaseStartMs + _phaseDurationMs);
+            return;
+        }
+        // Too late to type anything: asking someone would be paid for nothing.
+        if (_clockMs > _phaseStartMs + _phaseDurationMs - _options.VeilleurClosingMs)
+        {
+            EndOnTime(_clockMs);
             return;
         }
         var candidates = FloorCandidates();
@@ -244,9 +254,12 @@ public sealed partial class WerewolfEngine
             if (player == speaker)
             {
                 heard.Clear();
+                heard.Awaiting.UnionWith(mentions.Where(m => m.Value is MentionTones.Accuse or MentionTones.Question).Select(m => m.Key));
                 continue;
             }
             heard.Fade();
+            if (heard.Awaiting.Remove(speaker))
+                heard.Answered = 1;
             switch (mentions.GetValueOrDefault(player))
             {
                 case MentionTones.Accuse:
@@ -337,6 +350,7 @@ public sealed partial class WerewolfEngine
             {
                 ["accused"] = heard.Accused,
                 ["questioned"] = heard.Questioned,
+                ["answered"] = heard.Answered,
                 ["mentioned"] = heard.Mentioned,
                 ["defended"] = heard.Defended,
                 ["topic"] = heard.Topic,
@@ -349,7 +363,8 @@ public sealed partial class WerewolfEngine
                 ["not_spoken_today"] = spokeAt < 0 ? 1 : 0,
                 ["spoke_less"] = perPlayer <= 0 ? 0 : 1 - mine.Count / perPlayer,
                 ["urge"] = (declared - 0.5) * 2,
-                ["just_spoke"] = spokeAt < 0 ? 0 : Math.ScaleB(1, -(messages - spokeAt)),
+                // The answer to their own question gives them the right to come back sooner.
+                ["just_spoke"] = spokeAt < 0 ? 0 : Math.ScaleB(1, -(messages - spokeAt)) * (1 - heard.Answered),
                 ["just_passed"] = passedAt < 0 ? 0 : Math.ScaleB(1, -(messages - passedAt)),
                 ["spoke_more"] = messages < 3 ? 0 : (todayShare * _alive - 1) / 2,
                 ["no_urge"] = (0.5 - declared) * 2,

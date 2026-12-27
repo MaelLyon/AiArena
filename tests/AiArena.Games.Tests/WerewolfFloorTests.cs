@@ -147,6 +147,46 @@ public class WerewolfFloorTests
     }
 
     [Fact]
+    public void Whoever_asked_a_question_hears_the_answer()
+    {
+        var engine = AtFloor();
+        var (asker, asked, other) = (Candidates(engine)[0], Candidates(engine)[1], Candidates(engine)[2]);
+        Give(engine, asker);
+        Say(engine, "Vision ou hasard ?", new PlayerMention(asked, MentionTones.Question));
+        Give(engine, other);
+        Say(engine, "Hum.");
+        Assert.Equal(0, Signal(Pending(engine), asker, "answered"));
+
+        Give(engine, asked);
+        Say(engine, "Vision.");
+        Assert.Equal(1, Signal(Pending(engine), asker, "answered"));
+        Assert.Equal(0, Signal(Pending(engine), other, "answered"));
+        Assert.Equal(0, Signal(Pending(engine), asker, "just_spoke"));
+        Assert.True(Signal(Pending(engine), other, "just_spoke") > 0);
+
+        Give(engine, other);
+        Say(engine, "Bien.");
+        Give(engine, asked);
+        Say(engine, "Voilà.");      // Answered once: only fading since.
+        Assert.InRange(Signal(Pending(engine), asker, "answered"), 0.01, 0.5);
+    }
+
+    [Theory]
+    [InlineData("0", false)]
+    [InlineData("10000", true)]
+    public void Nobody_is_asked_when_too_little_time_is_left(string closingMs, bool closes)
+    {
+        // The first message ends 6 s before the end of the debate.
+        var engine = AtFloor(8, 1, (WerewolfOptions.DiscussionSecondsKey, "20"), (WerewolfOptions.TypingBaseMsKey, "3000"), (WerewolfOptions.TypingMsPerCharKey, "100"),
+            (WerewolfOptions.ReadingMsPerCharKey, "0"), (WerewolfOptions.VeilleurClosingMsKey, closingMs));
+        Give(engine, Candidates(engine)[0]);
+        Say(engine, new string('a', 100));
+        Assert.Equal(!closes, engine.PendingDecisions.Any(r => r.Floor is not null));
+        if (closes)
+            Assert.Equal("time_up", DayDiscussionEnd(engine).Data!["reason"]);
+    }
+
+    [Fact]
     public void Nobody_eager_opens_once_then_the_debate_closes()
     {
         var engine = AtFloor();

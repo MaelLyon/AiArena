@@ -39,6 +39,7 @@ public sealed class WerewolfPrompter : IGamePrompter
             - Hidden roles: {options.Werewolves} werewolf(s){SpecialRoles(options)}, the others are Villagers. Everyone but the werewolves is on the village team.
             - Each night, the werewolves secretly chat together, then each one votes for a victim (most votes wins, ties broken at random). {(options.Seer ? "The Seer learns the team of one player. " : "")}{(options.Doctor ? "The Doctor protects one player (possibly themself) from the night attack. " : "")}
             - Each day, the night's victim is announced{(options.RevealRoleOnDeath ? " with their role" : "")}, then all living players discuss freely, then everyone votes at the same time to eliminate one player. The player with the most votes is eliminated{(options.RevealRoleOnDeath ? " and their role revealed" : "")}; on a tie, nobody is.
+            - Nights come first: night 1, day 1, night 2, day 2, and so on. What a player learns during a night can be told on the following day at the earliest: revealing it that day is not late, and a vision of night 1 exists before the first vote.
             - The village wins when every werewolf is eliminated. The werewolves win when they are at least as many as the other living players. After {options.MaxDays} days without a winner, the game is a draw.
             - Dead players no longer act{(options.Mayor ? ", except a dying mayor who appoints a successor" : "")}{(options.Hunter ? " and the Hunter's last shot" : "")}.{OptionalRoleRules(options)}{(options.Mayor ? options.MayorFirst
                 ? "\n- Mayor: on the first day, before the debate, players may stand for mayor with a short speech; " + (options.MayorCampaignSeconds > 0 ? "the candidates debate briefly, then " : "then ") + "everyone votes for one of them. The mayor's vote against a player counts double, and the mayor settles a tied vote. A mayor who dies appoints the next mayor."
@@ -53,7 +54,7 @@ public sealed class WerewolfPrompter : IGamePrompter
             The discussion ends when every participant is ready, when nobody speaks anymore, or when time runs out. A message still being typed at that moment is lost.
             Messages are limited to {options.MaxSpeechLength} characters. Keep each message to one or two short sentences: short, lively messages make a better conversation than long speeches, and spectators read them as they come.
             Listening is the normal move: you do not have to answer every message. Speak only when you are addressed, or when you bring something new: a fact, a suspicion with its reason, a question to a named player, a vote intention. Otherwise "wait" without "amount" and let the others talk; when nobody speaks anymore, the discussion moves on to the vote.
-            Never repeat what you or someone else already said, even in other words.{(options.ReadingBaseMs > 0 || options.ReadingMsPerChar > 0 ? " When someone speaks, you are asked after the time needed to read their message." : "")}{(options.Involvement ? "\n" + InvolvementRules() + (options.Interest ? "\n" + InterestGuide : "") : options.WakePerMessage > 0 ? "\n            Not everyone is asked after each message: the players a message names answer first, so name the player you address." : "")}{(options.Veilleur ? "\n" + FloorGuide : "")}
+            Never repeat what you or someone else already said, even in other words.{(options.ReadingBaseMs > 0 || options.ReadingMsPerChar > 0 ? " When someone speaks, you are asked after the time needed to read their message." : "")}{(options.Involvement ? "\n" + InvolvementRules() + (options.Interest ? "\n" + InterestGuide : "") : options.WakePerMessage > 0 ? "\n            Not everyone is asked after each message: the players a message names answer first, so name the player you address." : "")}{(options.Veilleur ? "\n" + FloorGuide(options) : "")}
 
             # Your role
             {RoleBriefing(role, context)}
@@ -100,10 +101,10 @@ public sealed class WerewolfPrompter : IGamePrompter
                     Prefer players nobody has named: a player named in a message is asked anyway. Each answer replaces your previous one; leave the list empty when nobody stands out. Your interest is never shown to the other players.
                     """;
 
-    private const string FloorGuide = """
+    private static string FloorGuide(WerewolfOptions options) => $"""
 
                     # Day debate: one speaker at a time
-                    By day, players usually speak one at a time, and "ready" is not offered. You are asked when the floor is yours, with the reason. Then either "speak", or "wait" to pass: passing is normal and costs nothing. Speak only if your character really has something to say now. The debate ends when nobody wants to speak anymore. If several players are asked at once instead, the general rules above apply.
+                    By day, players usually speak one at a time, and "ready" is not offered. You are asked when the floor is yours, with the reason. Then either "speak", or "wait" to pass: passing is normal and costs nothing. Speak only if your character really has something to say now. The debate ends when nobody wants to speak anymore. A message then takes about {options.TypingBaseMs / 1000.0:0.#} s plus {options.VeilleurTypingMsPerChar} ms per character to type. If several players are asked at once instead, the general rules above apply.
                     When you speak by day, add "mentions": every player your message is about, even unnamed ("the one who voted last"), with a tone: "accuse", "question", "defend" or "mention". Leave the list empty when it is about nobody.
                     """;
 

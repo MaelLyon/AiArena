@@ -53,7 +53,7 @@ tests/
   - `wait` avec `Amount` = N secondes : il se tait pendant N secondes, quoi qu'il se passe.
   - `wait` sans `Amount` : il écoute et sera réveillé au prochain message d'un autre joueur.
   - `ready` : il est prêt à passer au vote, avec un dernier mot optionnel, et continue d'écouter.
-- Option `veilleur` : le jour, un seul joueur parle à la fois. Le [Veilleur](deploy/veilleur/README.md) mesure l'envie de parler de chacun à partir de 44 signaux ; le plus motivé est interrogé, et parle ou passe. S'il ne répond pas, le débat suit les règles ci-dessus.
+- Option `veilleur` : le jour, un seul joueur parle à la fois. Le [Veilleur](deploy/veilleur/README.md) mesure l'envie de parler de chacun à partir de 45 signaux ; le plus motivé est interrogé, et parle ou passe. S'il ne répond pas, le débat suit les règles ci-dessus.
 - Fin de discussion : tout le monde est prêt (`all_ready`), plus personne n'a rien à dire (`silence`), ou la durée est écoulée (`time_up`). Un message encore en cours de frappe à la fin est perdu ; seuls les spectateurs le voient (`message_interrupted`).
 - Les autres étapes prennent aussi du temps virtuel (actions de nuit, vote, annonces), pour donner des pauses naturelles à la diffusion.
 - Victoire du village si plus aucun loup ; des loups s'ils sont au moins aussi nombreux que les autres ; nul après `maxDays` jours.
