@@ -2,7 +2,7 @@
 G='gpt_new';H=F=None  # several players are Mistral: the Hunter and the Fox go by their card only
 s=Shot('accroche','row','red',lead=.05,tail=.3);s.card('a','doctor',None);s.card('b','hunter',None);s.card('c','fox',None);v=s.say(1);s.tear('a',v('lose'));s.tear('b',v('three'));s.tear('c',v('ai'))
 s=Shot('regle','irt','night',tail=.35);s.card('w','wolf',None);s.card('z','wolf',None);s.card('x','back',None);v=s.say(2);s.move('w',v('kill',-.3),dy=-.4,dx=.2,d=.4);s.move('z',v('kill',-.2),dy=-.4,dx=-.2,d=.4,quiet=True)
-s=Shot('un','two','night',tail=.5);s.card('g','doctor',G);s.card('m','wolf','mistral',down=True);v=s.say(3);s.focus('g',v('chatgpt',-.2),1.05);s.flip('m',v('werewolf',-.3))
+s=Shot('un','two','night',tail=.5);s.card('g','doctor',G);s.card('m','wolf','mistral',down=True);v=s.say(3);s.flip('m',v('werewolf',-.3))
 s=Shot('deux','one','thought',tail=.3);s.card('h','hunter',H);s.say(4);s.say(38,thought=True)
 s=Shot('tir','one','red',tail=.5);s.card('v','seer',None,down=True);v=s.say(5);s.flip('v',.36,loud=False);s.arrow('v',max(1.15,v('seer',.1)))
 s=Shot('trois','one','night',tail=.35);s.card('f','fox',F);s.say(6)
