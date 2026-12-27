@@ -44,6 +44,9 @@ ufw --force enable
 echo "== Application folder"
 mkdir -p "$APP_DIR/backups"
 
+echo "== Network shared with the front door (HTTPS, a project of its own: /opt/vitrine)"
+docker network inspect vitrine-arena > /dev/null 2>&1 || docker network create vitrine-arena
+
 echo "== Health watchdog"
 cat > /usr/local/bin/ai-arena-watchdog <<EOF
 #!/usr/bin/env bash

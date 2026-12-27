@@ -6,7 +6,7 @@
 # a commit with the files of the version to deploy, whose parent is that version, and whose
 # message says Force: true|false and Max-Wait-Minutes: N. Each request is handled once: run the
 # workflow again to try again. The progress is in deploy-status/deploy-status.json, served by
-# Caddy at /deploy-status.json, where the workflow reads it. Logs: journalctl -u ai-arena-deploy
+# the front door (/opt/vitrine) at /deploy-status.json, where the workflow reads it. Logs: journalctl -u ai-arena-deploy
 set -euo pipefail
 
 APP_DIR=${APP_DIR:-/opt/ai-arena}

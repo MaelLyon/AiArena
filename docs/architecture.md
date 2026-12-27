@@ -95,9 +95,10 @@ flowchart LR
     GH["GitHub Actions"] -->|"tests, puis demande"| BR[("branche git deploy")]
     VPS -->|"lit chaque minute<br/>(pull-deploy.sh)"| BR
     GH -->|"suit /deploy-status.json"| VPS
+    VIT["vitrine : Caddy (HTTPS)<br/>projet à part, /opt/vitrine"] --> PRD & UAT
     subgraph VPS["VPS (docker compose)"]
-        CADDY["Caddy (HTTPS)"] --> PRD["app-prd"]
-        CADDY --> UAT["app-uat"]
+        PRD["app-prd"]
+        UAT["app-uat"]
         PRD & UAT --> PG[("PostgreSQL")]
         STR["streamer :<br/>navigateur + ffmpeg"] -->|"#/stream"| PRD
         BAK["backup"] --> PG

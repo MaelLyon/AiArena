@@ -1,5 +1,5 @@
 # AI Arena on a single VPS: two instances of the server (match generation, channel, site),
-# PostgreSQL, Caddy (HTTPS with automatic Let's Encrypt certificates) and a daily backup.
+# PostgreSQL and a daily backup.
 #   app-prd  real models, matches only on demand (#/admin), database arena_prd.
 #   app-uat  simulated players only (no API key reaches it), continuous, database arena.
 #
@@ -7,8 +7,8 @@
 #   cp deploy/.env.example deploy/.env    # then fill it in
 #   docker compose -f deploy/docker-compose.prod.yml up -d --build
 #
-# Only Caddy is reachable from the internet (ports 80, 443, and 8081 for the uat test on the
-# IP). The servers listen on 127.0.0.1:8080 (prd) and 127.0.0.1:8082 (uat) for the host's
+# HTTPS and the public ports belong to the VPS's front door, a project of its own (/opt/vitrine),
+# which reaches the servers through the network vitrine-arena. The servers listen on 127.0.0.1:8080 (prd) and 127.0.0.1:8082 (uat) for the host's
 # health watchdog; PostgreSQL is not published at all.
 
 name: ai-arena
@@ -46,6 +46,8 @@ services:
 
   app-prd:
     <<: *app
+    # Reached from the internet by the VPS's front door, a project of its own (/opt/vitrine).
+    networks: [default, vitrine]
     ports:
       - "127.0.0.1:8080:8080"
     environment:
@@ -136,6 +138,7 @@ services:
 
   app-uat:
     <<: *app
+    networks: [default, vitrine]
     ports:
       - "127.0.0.1:8082:8080"
     environment:
@@ -174,27 +177,6 @@ services:
       options:
         max-size: "5m"
         max-file: "2"
-
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    depends_on:
-      - app-prd
-      - app-uat
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-      - "8081:8081"
-    environment:
-      DOMAIN: ${DOMAIN:?Set DOMAIN in deploy/.env}
-      DOMAIN_UAT: ${DOMAIN_UAT:-:8081}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      # Progress of the deployments, written by pull-deploy.sh and read by the GitHub workflow.
-      - ../deploy-status:/srv/deploy-status:ro
-      - caddy_data:/data
-      - caddy_config:/config
 
   # Twitch stream of the prd channel (#/stream). Off until deploy/.env has TWITCH_STREAM_KEY
   # and COMPOSE_PROFILES=stream. Needs about 2 vCPU: one is not enough to render and encode.
@@ -250,5 +232,9 @@ services:
 
 volumes:
   db:
-  caddy_data:
-  caddy_config:
+
+networks:
+  # Shared with the front door only. Made once, outside any project (setup-vps.sh).
+  vitrine:
+    name: vitrine-arena
+    external: true

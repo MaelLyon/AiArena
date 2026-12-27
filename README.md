@@ -23,7 +23,7 @@ src/
   AiArena.Server/      Serveur spectateur ASP.NET Core : diffusion SignalR, API, sert l'application web (wwwroot)
   AiArena.Simulator/   Console : joue des parties simulées, affiche la transcription, écrit le replay JSON
 web/                   Application React (Vite, TypeScript) : direct, replays, programmation, classement
-deploy/                VPS : docker-compose.prod.yml (serveur, PostgreSQL, Caddy, sauvegardes), setup-vps.sh, .env.example
+deploy/                VPS : docker-compose.prod.yml (serveur, PostgreSQL, sauvegardes), setup-vps.sh, .env.example
 infra/                 Variante Azure : main.bicep et joueurs déployés (roster.json)
 scripts/               deploy-vps.ps1 (VPS) et deploy.ps1 (Azure)
 tests/
@@ -179,7 +179,7 @@ Un VPS Ubuntu 24.04 (2 vCPU, 8 Go, par exemple Hostinger KVM 2) fait tout tourne
 
 - **app** : le serveur (génération des parties, chaîne, site), joignable seulement depuis le VPS (`127.0.0.1:8080`).
 - **db** : PostgreSQL 17, non exposé. Le schéma est versionné par les migrations EF Core, appliquées au démarrage.
-- **caddy** : HTTPS avec certificat Let's Encrypt renouvelé automatiquement ; seul service ouvert sur Internet (ports 80 et 443).
+- **HTTPS** : hors de ce projet. La vitrine du VPS (`/opt/vitrine`, un Caddy) tient les ports 80, 443 et 8081, gère les certificats et envoie les visites à `app-prd:8080` et `app-uat:8080` par le réseau Docker `vitrine-arena`. Elle sert aussi `deploy-status/deploy-status.json` à l'adresse `/deploy-status.json`. Les adresses du site se règlent dans `/opt/vitrine/sites/arena.caddy`. Ainsi, déployer AI Arena ne touche pas les autres projets du VPS, et inversement.
 - **backup** : un dump compressé par jour dans `/opt/ai-arena/backups`, gardé 14 jours. Copier aussi ces fichiers hors du VPS (ou activer les snapshots de l'hébergeur) : une sauvegarde sur le même disque ne survit pas à la perte du VPS.
 
 `setup-vps.sh` installe aussi un chien de garde : il interroge `/health` chaque minute et redémarre le serveur après 3 échecs de suite. `/health` échoue si la base ne répond pas, si le générateur n'a donné aucun signe de vie depuis 20 minutes, ou la chaîne depuis 3 minutes. La partie interrompue reprend au redémarrage. Pour être prévenu d'une panne, ajouter un service de surveillance externe sur `https://<domaine>/health`.
