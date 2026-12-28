@@ -16,7 +16,7 @@ Jamais deux shorts de suite avec le même concept. L'histoire choisit le concept
 |---|---|---|---|
 | Conteur | Un conteur résume, les IA parlent | Base actuelle | 22, 23 |
 | Boucle | La dernière phrase ramène à la première | Revoir la vidéo compte dans le temps regardé | 19, 35 |
-| La gaffe | 12 à 20 s : une seule réplique absurde et sa chute, conteur réduit au strict nécessaire pour comprendre | Très court, drôle, facile à partager | 17 |
+| La gaffe | 12 à 20 s : une seule réplique absurde et sa chute, conteur réduit au strict nécessaire pour comprendre | Très court, drôle, facile à partager | 17, 45 |
 | Qui ment ? | Trois IA se défendent, 3 secondes pour choisir, puis les cartes se retournent | Le spectateur joue et commente | à tester |
 | Sur écoute | Seulement la conversation secrète des loups, comme un message intercepté | Point de vue interne, aucun résumé | à tester |
 | Ce qu'elle dit, ce qu'elle pense | Réplique publique et pensée privée face à face | Le contraste propre à AI Arena : on lit dans leurs pensées | 25 |
@@ -35,6 +35,17 @@ Lu dans les résumés de recherche seulement : les pages elles-mêmes étaient b
 - **Feuilletons.** YouTube annonce 6,5 milliards de vues de microdrames au premier semestre 2026 et a lancé en septembre les séries de Shorts, réservées aux chaînes du programme partenaire. Il cite l'histoire influencée par les commentaires parmi les pratiques. (blog.youtube)
 - **Première seconde.** Tous les guides y voient le moment décisif, avec la part « regardé / balayé ». Leurs seuils (60 à 90 %) se contredisent et ne viennent pas de YouTube.
 - **Voisins.** Le projet public Werewolf-Video-Pipeline fait la même chose (IA au Loup-garou, village animé, voix). Dwarkesh Patel a fait jouer 386 parties de Blood on the Clocktower à des IA. Le sujet intéresse ; il faut donc un ton à nous.
+
+### 28/12/2026
+
+Lu dans les résumés de recherche. Question du jour : pourquoi les vues chutent.
+
+- **Aucun chiffre officiel sur le rythme.** Rien de YouTube sur le nombre de shorts par jour, l'heure, la programmation ou l'envoi par l'API. Les seuils cités par les blogs n'ont pas de source YouTube.
+- **Chaque short est essayé à part.** Selon YouTube (cité par TechCrunch, 2023), tous ont une chance d'être recommandés, même le premier d'une chaîne. Des blogs décrivent un premier essai sur un petit public ; YouTube ne donne pas le détail.
+- **Une chaîne neuve est irrégulière.** vidIQ (juillet 2026, 448 413 chaînes, échantillon choisi) : le cinquième et le dixième short font autant que le premier (vers 1 300 vues à 30 jours), et le meilleur des dix bien plus (8 832). https://vidiq.com/research/youtube-first-10-videos-study/
+- **Ne pas supprimer pour renvoyer** : cela peut passer pour du spam (avis d'un expert, pas une règle).
+- **IA.** Rien de nouveau depuis juillet : la règle de YouTube vise la monétisation des vidéos répétitives ; aucune annonce d'une diffusion réduite pour les voix de synthèse.
+- **Concepts.** Aucun nouveau à ajouter ; rien trouvé de viral en décembre sur des IA qui jouent entre elles.
 
 ## Chiffres
 
@@ -57,5 +68,16 @@ Lu dans les résumés de recherche seulement : les pages elles-mêmes étaient b
 | 27/12, 8 h 50 | 24a | quiproquo | 34 h | 15 | 2 | pas encore donnée |
 | 27/12, 8 h 50 | 22 | conteur | 16 h | 10 | 2 | pas encore donnée |
 | 27/12, 8 h 50 | 16c | histoire d'amour | 10 h | 5 | 2 | pas encore donnée |
+| 28/12, 8 h 50 | 25 | ce qu'elle dit, ce qu'elle pense | 5 j | 642 | 8 | 56 % (24 s) |
+| 28/12, 8 h 50 | 17 | la gaffe | 5 j | 130 | 3 | 326 %, voir ci-dessous |
+| 28/12, 8 h 50 | 19 | boucle | 4 j | 101 | 3 | 92 % (40 s), voir ci-dessous |
+| 28/12, 8 h 50 | 23 | conteur | 64 h | 18 | 2 | voir ci-dessous |
+| 28/12, 8 h 50 | 24a | quiproquo | 58 h | 15 | 2 | voir ci-dessous |
+| 28/12, 8 h 50 | 22 | conteur | 40 h | 12 | 2 | pas encore donnée |
+| 28/12, 8 h 50 | 16c | histoire d'amour | 34 h | 10 | 3 | pas encore donnée |
+| 28/12, 8 h 50 | 15c | ce qu'il dit, ce qu'il pense | 16 h | 86 | 4 | pas encore donnée |
+| 28/12, 8 h 50 | 21a | la vérité à la fin | 10 h | 5 | 1 | pas encore donnée |
 
-Constat du 27/12 : les vues baissent à chaque sortie (642, 130, 101, 18, 15, 10, 5), quel que soit le concept. À comprendre avant de fabriquer davantage : voir dans YouTube Studio la part du flux Shorts pour la 23 et la 24a.
+**D'où viennent les vues** (28/12, `action=stats`, lignes « From: »). Flux Shorts : 25, 604 ; 17, 86 ; 19, 59 ; 23, 1 ; 24a, 0. Le reste vient surtout de la page de la chaîne, donc en partie de nous. Deux conséquences :
+- la 23 et la 24a n'ont presque pas été montrées dans le flux : leurs vues ne disent rien de leur qualité ;
+- les pourcentages regardés de la 17, de la 19 et des suivantes sont gonflés par les visites de la chaîne. **Ne pas en conclure que la 17 est « revue en boucle ».** Seule la 25 a assez de vues du flux : 56 %.
