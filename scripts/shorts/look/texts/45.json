@@ -1,0 +1,66 @@
+{
+ "match": 45,
+ "quotes": {
+  "24": true,
+  "165": true,
+  "181": true
+ },
+ "aliases": {
+  "ChatGPT": "Bruno"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "Gemini is about to trick itself."
+   ],
+   "2": [
+    "A werewolf is hiding in this village.",
+    "Every day, they vote someone out."
+   ],
+   "3": [
+    "Gemini is the Crow: every night,",
+    "it secretly marks one suspect.",
+    "The first night, it thinks:"
+   ],
+   "24": [
+    "“I will mark [ChatGPT] at random”"
+   ],
+   "4": [
+    "The next night, it marks ChatGPT again.",
+    "Then comes the vote. Gemini thinks:"
+   ],
+   "165": [
+    "“[ChatGPT] has been marked by the Crow",
+    "two nights in a row,",
+    "which is a very strong signal.”"
+   ],
+   "5": [
+    "Gemini… YOU are the Crow!"
+   ],
+   "6": [
+    "ChatGPT is voted out.",
+    "It was innocent. Gemini concludes:"
+   ],
+   "181": [
+    "“the Crow's mark is not",
+    "a reliable indicator of guilt.”"
+   ]
+  },
+  "voices": {
+   "24": [
+    "Gemini",
+    "She thinks at night, bored and casual, she picks a name without caring."
+   ],
+   "165": [
+    "Gemini",
+    "She reasons with total seriousness, impressed by the evidence she has found."
+   ],
+   "181": [
+    "Gemini",
+    "Cool and scholarly, she draws a lesson as if it had nothing to do with her."
+   ]
+  },
+  "thinks": "What Gemini thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
+ }
+}

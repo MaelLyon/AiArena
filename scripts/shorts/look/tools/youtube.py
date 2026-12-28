@@ -94,4 +94,8 @@ def main(what,*a):
             r=get('https://youtubeanalytics.googleapis.com/v2/reports',ids='channel==MINE',startDate='2026-12-01',endDate=str(datetime.date.today()),metrics='views,averageViewPercentage,averageViewDuration,likes,comments,subscribersGained',dimensions='video',filters='video=='+','.join(names),maxResults=25,sort='-views')
             print([c['name'] for c in r['columnHeaders']])
             for row in r.get('rows',[]):print(names[row[0]],row)
+            # where the views come from: SHORTS is the feed, the only place that brings strangers in number
+            for i in [row[0] for row in r.get('rows',[])]:
+                q=get('https://youtubeanalytics.googleapis.com/v2/reports',ids='channel==MINE',startDate='2026-12-01',endDate=str(datetime.date.today()),metrics='views',dimensions='insightTrafficSourceType',filters='video=='+i,sort='-views')
+                print('From:',names[i],dict(q.get('rows',[])))
 if __name__=='__main__':main(*sys.argv[1:])
