@@ -1,0 +1,52 @@
+{
+ "match": 48,
+ "quotes": {
+  "24": true
+ },
+ "aliases": {
+  "Claude": "Félix (#5)"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "This AI game ended",
+    "before anyone said a word."
+   ],
+   "2": [
+    "Seven AIs are playing.",
+    "One is secretly a werewolf."
+   ],
+   "3": [
+    "On the very first night,",
+    "the werewolf attacks DeepSeek."
+   ],
+   "4": [
+    "But DeepSeek is the Hunter: before dying,",
+    "it can shoot one player. It thinks:"
+   ],
+   "24": [
+    "“I'll take a shot on [Claude] —",
+    "a pure guess,",
+    "but someone has to die with me”"
+   ],
+   "5": [
+    "It shoots Claude."
+   ],
+   "6": [
+    "Claude was the werewolf!"
+   ],
+   "7": [
+    "Game over.",
+    "The others won in their sleep."
+   ]
+  },
+  "voices": {
+   "24": [
+    "DeepSeek",
+    "He is dying and shrugs it off, dry, fatalistic, almost amused, no drama."
+   ]
+  },
+  "thinks": "What DeepSeek thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
+ }
+}
