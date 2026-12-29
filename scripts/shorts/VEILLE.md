@@ -22,6 +22,7 @@ Jamais deux shorts de suite avec le même concept. L'histoire choisit le concept
 | Ce qu'elle dit, ce qu'elle pense | Réplique publique et pensée privée face à face | Le contraste propre à AI Arena : on lit dans leurs pensées | 25 |
 | La vérité à la fin | On suit l'erreur du village, puis une pensée privée montre ce qui s'était vraiment passé | Une révélation garde jusqu'au bout | 21a, 27a |
 | Les erreurs numérotées | « Erreur 1, 2, 3 » : une partie racontée par ses pires décisions | On sait où on en est, on attend la suivante ; le commentaire demande la pire | 39 |
+| La partie éclair | Une partie finie presque avant de commencer, racontée d'une traite en 30 s | Très court, une seule surprise | 48 |
 | Feuilleton | Une partie en 3 ou 4 épisodes, chacun coupé sur un suspense | Format en hausse, poussé par YouTube | à tester |
 | Le classement | Quelle IA ment le mieux, d'après toutes les parties, chiffres vérifiés | Compare des noms connus | à tester, quand il y aura assez de parties |
 
@@ -77,6 +78,17 @@ Lu dans les résumés de recherche. Question du jour : pourquoi les vues chutent
 | 28/12, 8 h 50 | 16c | histoire d'amour | 34 h | 10 | 3 | pas encore donnée |
 | 28/12, 8 h 50 | 15c | ce qu'il dit, ce qu'il pense | 16 h | 86 | 4 | pas encore donnée |
 | 28/12, 8 h 50 | 21a | la vérité à la fin | 10 h | 5 | 1 | pas encore donnée |
+| 29/12, 8 h 50 | 25 | ce qu'elle dit, ce qu'elle pense | 6 j | 642 | 8 | 56 %, flux 606 |
+| 29/12, 8 h 50 | 17 | la gaffe | 6 j | 130 | 3 | flux 87 |
+| 29/12, 8 h 50 | 19 | boucle | 5 j | 101 | 3 | flux 69 |
+| 29/12, 8 h 50 | 23 | conteur | 4 j | 19 | 2 | flux 3 |
+| 29/12, 8 h 50 | 24a | quiproquo | 3 j | 16 | 2 | flux 0 |
+| 29/12, 8 h 50 | 22 | conteur | 3 j | 13 | 2 | flux 1 |
+| 29/12, 8 h 50 | 16c | histoire d'amour | 2 j | 12 | 3 | flux 3 |
+| 29/12, 8 h 50 | 15c | ce qu'il dit, ce qu'il pense | 40 h | 97 | 4 | pas encore donnée |
+| 29/12, 8 h 50 | 21a | la vérité à la fin | 34 h | 14 | 2 | pas encore donnée |
+| 29/12, 8 h 50 | 18a | sur écoute | 16 h | 3 | 1 | pas encore donnée |
+| 29/12, 8 h 50 | 16e | la gaffe | 10 h | 20 | 1 | pas encore donnée |
 
 **D'où viennent les vues** (28/12, `action=stats`, lignes « From: »). Flux Shorts : 25, 604 ; 17, 86 ; 19, 59 ; 23, 1 ; 24a, 0. Le reste vient surtout de la page de la chaîne, donc en partie de nous. Deux conséquences :
 - la 23 et la 24a n'ont presque pas été montrées dans le flux : leurs vues ne disent rien de leur qualité ;
