@@ -89,6 +89,15 @@ Lu dans les résumés de recherche. Question du jour : pourquoi les vues chutent
 | 29/12, 8 h 50 | 21a | la vérité à la fin | 34 h | 14 | 2 | pas encore donnée |
 | 29/12, 8 h 50 | 18a | sur écoute | 16 h | 3 | 1 | pas encore donnée |
 | 29/12, 8 h 50 | 16e | la gaffe | 10 h | 20 | 1 | pas encore donnée |
+| 30/12, 8 h 50 | 25, 17, 19 | | 6 à 7 j | 642, 130, 101 | 8, 3, 3 | plus rien ne bouge |
+| 30/12, 8 h 50 | 15c | ce qu'il dit, ce qu'il pense | 64 h | 100 | 4 | 73 % (28 s), flux 76 |
+| 30/12, 8 h 50 | 23, 24a, 22, 16c, 21a | | 2 à 5 j | 19, 16, 13, 12, 14 | 2, 2, 2, 3, 2 | flux 3, 0, 1, 3, 4 |
+| 30/12, 8 h 50 | 18a | sur écoute | 40 h | 7 | 1 | pas encore donnée |
+| 30/12, 8 h 50 | 16e | la gaffe | 34 h | 21 | 1 | pas encore donnée |
+| 30/12, 8 h 50 | 20a | le silence | 16 h | 5 | 1 | pas encore donnée |
+| 30/12, 8 h 50 | 17c | conteur | 10 h | 1 | 1 | pas encore donnée |
+
+**Le rythme, piste du 30/12.** Tant qu'il sortait un short par jour (17, 25, 19 ; du 23 au 24/12), YouTube les a tous montrés dans le flux (60 à 600 vues). Depuis les deux par jour (25/12), un seul sur dix l'a été : la 15c. Ce n'est pas une preuve : la chaîne était neuve, et un début est souvent aidé. À essayer : une semaine à un par jour, si le propriétaire est d'accord.
 
 **D'où viennent les vues** (28/12, `action=stats`, lignes « From: »). Flux Shorts : 25, 604 ; 17, 86 ; 19, 59 ; 23, 1 ; 24a, 0. Le reste vient surtout de la page de la chaîne, donc en partie de nous. Deux conséquences :
 - la 23 et la 24a n'ont presque pas été montrées dans le flux : leurs vues ne disent rien de leur qualité ;
