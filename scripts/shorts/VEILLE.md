@@ -19,7 +19,7 @@ Jamais deux shorts de suite avec le même concept. L'histoire choisit le concept
 | La gaffe | 12 à 20 s : une seule réplique absurde et sa chute, conteur réduit au strict nécessaire pour comprendre | Très court, drôle, facile à partager | 17, 45 |
 | Qui ment ? | Trois IA se défendent, 3 secondes pour choisir, puis les cartes se retournent | Le spectateur joue et commente | à tester |
 | Sur écoute | Seulement la conversation secrète des loups, comme un message intercepté | Point de vue interne, aucun résumé | à tester |
-| Ce qu'elle dit, ce qu'elle pense | Réplique publique et pensée privée face à face | Le contraste propre à AI Arena : on lit dans leurs pensées | 25 |
+| Ce qu'elle dit, ce qu'elle pense | Réplique publique et pensée privée face à face | Le contraste propre à AI Arena : on lit dans leurs pensées | 25, 46 (deux amoureux) |
 | La vérité à la fin | On suit l'erreur du village, puis une pensée privée montre ce qui s'était vraiment passé | Une révélation garde jusqu'au bout | 21a, 27a |
 | Les erreurs numérotées | « Erreur 1, 2, 3 » : une partie racontée par ses pires décisions | On sait où on en est, on attend la suivante ; le commentaire demande la pire | 39 |
 | La partie éclair | Une partie finie presque avant de commencer, racontée d'une traite en 30 s | Très court, une seule surprise | 48 |
