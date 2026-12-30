@@ -1,0 +1,64 @@
+{
+ "match": 46,
+ "quotes": {
+  "13": true,
+  "92": true
+ },
+ "aliases": {},
+ "en": {
+  "lines": {
+   "1": [
+    "This AI love story lasts one day."
+   ],
+   "2": [
+    "A werewolf hides among these AIs.",
+    "Every day, they vote someone out."
+   ],
+   "3": [
+    "Gemini and Mistral are in love:",
+    "if one dies, the other dies too."
+   ],
+   "4": [
+    "Gemini is the Doctor. At night,",
+    "it can protect one player.",
+    "It thinks about Mistral:"
+   ],
+   "13": [
+    "“I must protect her tonight",
+    "to ensure both our survival.”"
+   ],
+   "5": [
+    "The next day, Gemini tells everyone:",
+    "I am the Doctor.",
+    "Nobody trusts it."
+   ],
+   "6": [
+    "And Mistral, its lover, thinks:"
+   ],
+   "92": [
+    "“I should vote against him",
+    "to protect the village.”"
+   ],
+   "7": [
+    "Gemini is voted out.",
+    "It really was the Doctor."
+   ],
+   "8": [
+    "And if one dies, the other dies too.",
+    "Mistral just voted itself out."
+   ]
+  },
+  "voices": {
+   "13": [
+    "Gemini 2",
+    "At night, tender and determined, he thinks of someone he loves."
+   ],
+   "92": [
+    "Mistral",
+    "Firm and dutiful, sure she is doing the right thing, she has forgotten something."
+   ]
+  },
+  "thinks": "What it thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
+ }
+}
