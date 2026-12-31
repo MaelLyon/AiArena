@@ -27,16 +27,25 @@ Beyond this machine, set `VEILLE_JETON` here and the same value in `Arena__Veill
 If it does not answer within 3 seconds, the rest of the debate runs on the simulated clock, and it is tried again
 at the next debate. Its answers are saved with the match, so replays never need it.
 
-## Trying other settings in parallel
+## Configurations that evolve
 
-[`variants.json`](variants.json) lists up to five other settings. At each turn they get the same signals and say who
-they would have asked; only the settings in service give the floor, and no model is called. A variant has a `name`, an
-`engine` (`network`, or `formula`: the rule the network was trained to imitate), and may change `importances` and
-shift the `sensitivity`. The page `/comparaison` shows how often each one agrees, how often it would have asked a
-player who had not spoken yet, and how many passes it would have avoided. `--data FOLDER` keeps one file a match, with
-the settings used: on the VPS, the volume `veilleur`. The matches of uat are not kept.
+Twelve configurations live side by side ([`evolution.py`](evolution.py)). One is the main one: it gives the floor, the
+same for a whole match. All are graded on the real debates, from 0 to 100: agree with the choices that made others react and
+not with those who passed (40 %), ask players who have just been accused or questioned (30 %), ask those who have
+spoken least (30 %). Every turn is kept, so a new configuration is graded on the last 30 matches at once.
 
-It compares choices, not debates. To know whether a setting makes better debates, put it in service.
+- After each match (15 minutes without news): at most two configurations leave, if more than 5 points under the median.
+- Every night at 3:00 UTC, once 3 new matches are played: the main one is chosen, then only the best half stays. To become the
+  main one, a configuration must be ahead by 3 points on the matches played since its birth, 5 at least, and better in
+  two thirds of them. If the debates of a new main one get fewer reactions, the one before it comes back.
+- Each one that leaves is replaced: a mix of two good ones with small changes, or, one time in three, bolder changes.
+
+The starting configuration (`signals.json`) never leaves. [`variants.json`](variants.json) gives the others of the first day.
+The page `/comparaison` shows them all, and every decision. `--data FOLDER` keeps them (on the VPS, the volume
+`veilleur`); uat is ignored, since it plays at random. `VEILLEUR_EVOLUTION=off` goes back to the starting configuration.
+
+The grade judges choices, not debates, and its three parts are our own idea of a good debate: change them in
+`evolution.py`. The dashboard of Awaike draws the network even when the main configuration uses the formula.
 
 To tune: change an `importance` in `signals.json` and restart both sides. To add a signal: add it to `signals.json`
 and compute it in `WerewolfFloor.cs`. Then run `python test_veilleur.py path/to/Awaike`.

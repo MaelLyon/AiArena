@@ -171,6 +171,8 @@ services:
       - "127.0.0.1:8787:8787"
     environment:
       VEILLE_JETON: ${ARENA_ADMIN_TOKEN}
+      # "off": the starting configuration gives the floor and nothing evolves.
+      VEILLEUR_EVOLUTION: ${VEILLEUR_EVOLUTION:-on}
     volumes:
       - veilleur:/data
     mem_limit: 256m
@@ -234,7 +236,7 @@ services:
 
 volumes:
   db:
-  # What each setting of the Veilleur would have chosen, match by match.
+  # The configurations of the Veilleur and the debates that grade them.
   veilleur:
 
 networks:

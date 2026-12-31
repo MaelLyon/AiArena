@@ -5,7 +5,7 @@ the whole debate each time, so a restart loses nothing.
     python veilleur.py --awaike path/to/Awaike [--signals signals.json] [--host 127.0.0.1] [--port 8787] [--network network.npz] [--data folder]
 
 GET  /        the dashboard. It shows the secrets of the matches being played.
-GET  /comparaison  what the settings of variants.json would have chosen (variants.py); kept in --data.
+GET  /comparaison  the configurations that evolve and give the floor (evolution.py); kept in --data.
 GET  /health
 POST /urges  {"signals": [{"name", "effect"}], "importances": [...], "players": [{"sensitivity", "values": [...], "player"?}],
               "match"?, "debate"?: {"seconds", "seats": [{"player", "name", "alive"}], "events": [{"kind", "seconds", "actor", "target", "text"}]}}
@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
 
-import variants
+import evolution
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIGNALS = os.path.join(HERE, "..", "..", "src", "AiArena.Games.Werewolf", "signals.json")
@@ -140,14 +140,14 @@ class Match:
 
 
 class Service:
-    def __init__(s, awaike, signals, saved=None, data=None):
+    def __init__(s, awaike, signals, saved=None, data=None, evolve=True):
         s.labels, s.matches = [x.get("label", x["name"]) for x in signals], {}
         s.changed, s.number, s.streams = threading.Condition(), 0, 0         # wakes the open dashboards
         s.started, s.durations = time.time(), collections.deque(maxlen=500)
         s.importances = [x["importance"] for x in signals]
         s.signals = [(x["name"], x["effect"]) for x in signals]
         s.network = build(awaike, signals, saved)
-        s.comparison = variants.Comparison(s.network, signals, variants.load(os.path.join(HERE, "variants.json"), [x["name"] for x in signals]), data)
+        s.evolution = evolution.Evolution(s.network, signals, evolution.load_seeds(os.path.join(HERE, "variants.json"), [x["name"] for x in signals]), data, evolve)
 
     def urges(s, d):
         sent = d.get("signals")
@@ -161,7 +161,15 @@ class Service:
         S = np.array([numbers([p.get("sensitivity")], 1, 0, 1, "sensitivity")[0] for p in players], float)
         start = time.perf_counter()
         A = np.tile(np.array(importances, float), (len(players), 1))
-        P = s.network.envies(X, A, S)
+        id = clean(d.get("match"))
+        try:
+            main = s.evolution.main(id) if s.evolution.on else None
+            P = s.evolution.urges(main, X, S) if main else s.network.envies(X, A, S)
+            if main:
+                importances = [main["importances"][n] for n, _ in s.signals]
+        except Exception as e:
+            print("evolution:", repr(e), file=sys.stderr, flush=True)
+            P = s.network.envies(X, A, S)
         s.durations.append((time.perf_counter() - start) * 1000)
         if d.get("debate"):
             # The dashboard never costs a debate its answer.
@@ -169,11 +177,7 @@ class Service:
                 s.show(d, importances, players, P)
             except Exception as e:
                 print("dashboard:", repr(e), file=sys.stderr, flush=True)
-            try:
-                with s.changed:
-                    s.comparison.follow(clean(d.get("match")), d["debate"], [p["player"] for p in players], X, A, S, P)
-            except Exception as e:
-                print("comparison:", repr(e), file=sys.stderr, flush=True)
+            s.evolution.turns.put((id, d["debate"], [p["player"] for p in players], X, S))
         return {"urges": [round(float(p), 4) for p in P]}
 
     def show(s, d, importances, players, P):
@@ -197,7 +201,7 @@ class Service:
     def describe(s):
         """The network, for the dashboard. It never learns here: always the starting one."""
         p, layers = s.network.p, len(s.network.couches)
-        return {"version": 0, "versions": [0], "oui": 0, "non": 0, "minimum": 20, "signaux": {n: label for (n, _), label in zip(s.signals, s.labels)}, "importances": s.importances, "signe": s.network.signe.tolist(),
+        return {"version": 0, "versions": [0], "oui": 0, "non": 0, "minimum": 20, "signaux": {n: label for (n, _), label in zip(s.signals, s.labels)}, "importances": [s.evolution.main()["importances"][n] for n, _ in s.signals] if s.evolution.on else s.importances, "signe": s.network.signe.tolist(),
                 "controles": {}, "suite": [], "p0": None,
                 "p": {"U": [p[f"U{i}"].tolist() for i in range(layers)], "u": [p[f"u{i}"].tolist() for i in range(layers)], "V": p["V"].tolist(), "v": float(p["v"])}}
 
@@ -308,8 +312,8 @@ def handler(service, token=None, awaike=None):
             if u.path == "/flux":
                 return s.stream(parse_qs(u.query))
             if u.path == "/comparaisons":
-                with service.changed:
-                    d = json.loads(json.dumps(service.comparison.read()))
+                with service.evolution.lock:
+                    d = service.evolution.read({n: label for (n, _), label in zip(service.signals, service.labels)})
                 return s.answer(200, d)
             if u.path == "/reseau":
                 return s.answer(200, service.describe())
@@ -352,7 +356,7 @@ def main():
     a.add_argument("--host", default="127.0.0.1")
     a.add_argument("--port", type=int, default=8787)
     a.add_argument("--network", help="file that keeps the trained network")
-    a.add_argument("--data", help="folder that keeps the comparison of the settings, one file a match")
+    a.add_argument("--data", help="folder that keeps the matches and the configurations")
     a.add_argument("--train-only", action="store_true")
     a = a.parse_args()
     token = os.environ.get("VEILLE_JETON")
@@ -363,9 +367,10 @@ def main():
     with open(a.signals, encoding="utf-8") as f:
         signals = json.load(f)
     print(f"Preparing the network on {len(signals)} signals (about 15 s the first time)...", flush=True)
-    service = Service(a.awaike, signals, a.network, a.data)
+    service = Service(a.awaike, signals, a.network, a.data, os.environ.get("VEILLEUR_EVOLUTION", "on") != "off")
     if a.train_only:
         return
+    threading.Thread(target=service.evolution.work, daemon=True).start()
     server = ThreadingHTTPServer((a.host, a.port), handler(service, token, a.awaike))
     print(f"Ready: http://{a.host}:{a.port}/health", flush=True)
     server.serve_forever()
