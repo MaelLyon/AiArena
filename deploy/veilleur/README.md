@@ -17,7 +17,7 @@ It trains for 5 to 25 seconds (`--network FILE` keeps the result), then answers 
 - simulator, free of charge: `--seats fake,fake,... --options veilleur=true --veilleur http://127.0.0.1:8787`.
 
 The same address shows the dashboard of Awaike: the urge of each player, the debate and the signals. It shows the
-secrets of the matches being played. Sensitivity and training cannot be changed from it.
+secrets of the matches being played. Sensitivity, training and the demonstration do not work from it.
 
 On the VPS, `docker-compose.prod.yml` runs it, reachable from the VPS only. To open the dashboard, run
 `ssh -N -L 8787:127.0.0.1:8787 root@VPS`, then open http://127.0.0.1:8787 and give `ARENA_ADMIN_TOKEN`.

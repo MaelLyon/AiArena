@@ -52,6 +52,7 @@ public sealed partial class WerewolfEngine
     private string? _floorReasons;
     private readonly List<FloorEvent> _floorLog = [];
     private int _floorLogged;
+    private readonly Dictionary<int, IReadOnlyList<PlayerMention>> _mentions = [];  // By sequence of the message.
 
     private static IReadOnlyList<FloorSignal> LoadSignals()
     {
@@ -127,7 +128,7 @@ public sealed partial class WerewolfEngine
             var e = _events[_floorLogged];
             var seconds = e.TimeMs / 1000.0;
             if (e.Type == WerewolfEvents.Speech)
-                _floorLog.Add(new FloorEvent("message", seconds, e.Actor!.Value, Text: e.Text));
+                _floorLog.Add(new FloorEvent("message", seconds, e.Actor!.Value, Text: e.Text, Mentions: _mentions.GetValueOrDefault(e.Sequence)));
             else if (e.Type == WerewolfEvents.VoteCast)
                 _floorLog.Add(new FloorEvent("vote", seconds, e.Actor!.Value, e.Target));
             else if (e.Type is WerewolfEvents.PlayerKilled or WerewolfEvents.PlayerEliminated)
@@ -224,7 +225,9 @@ public sealed partial class WerewolfEngine
         _lastSpeaker = player;
         _spokeAt[player] = _floorMessages;
         EmitOnChannel(WerewolfEvents.Speech, actor: player, text: speaker.LastText);
-        Hear(player, MentionsIn(action, speaker.LastText!));
+        var mentions = MentionsIn(action, speaker.LastText!);
+        _mentions[_events[^1].Sequence] = mentions.Select(m => new PlayerMention(m.Key, m.Value)).ToList();
+        Hear(player, mentions);
         ForgetInterestIn(player);
         _involvement[player] = 0.5;
 

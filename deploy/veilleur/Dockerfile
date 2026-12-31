@@ -5,7 +5,7 @@ WORKDIR /app/deploy/veilleur
 COPY deploy/veilleur/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 # Awaike, at a fixed version: change the commit to follow it.
-ADD https://github.com/MaelLyon/Awaike.git#9008fca07d6052725422f178f60bbeae04cd30cf /awaike
+ADD https://github.com/MaelLyon/Awaike.git#1831e694363c6d599cddfa5ec0213098588eb699 /awaike
 COPY src/AiArena.Games.Werewolf/signals.json /app/src/AiArena.Games.Werewolf/signals.json
 COPY deploy/veilleur/veilleur.py ./
 # Trained once here, not at each start: the VPS has a single processor.

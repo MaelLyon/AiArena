@@ -25,7 +25,9 @@ public sealed record FloorDebate(double Seconds, IReadOnlyList<FloorSeat> Seats,
 public sealed record FloorSeat(int Player, string Name, bool Alive);
 
 /// <param name="Kind">"message", "pass", "vote" or "out" (the player left the game).</param>
-public sealed record FloorEvent(string Kind, double Seconds, int Actor, int? Target = null, string? Text = null);
+/// <param name="Mentions">Who a message is about, when it was said with one speaker at a time.</param>
+public sealed record FloorEvent(string Kind, double Seconds, int Actor, int? Target = null, string? Text = null,
+    IReadOnlyList<PlayerMention>? Mentions = null);
 
 /// <summary>Actions answered to a <see cref="FloorRequest"/>: they come from the arbiter, not from a player.</summary>
 public static class FloorActions

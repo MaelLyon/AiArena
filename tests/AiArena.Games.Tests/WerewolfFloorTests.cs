@@ -99,6 +99,7 @@ public class WerewolfFloorTests
         Assert.Equal(1, Signal(request, accused, "accused"));
         Assert.Equal(1, Signal(request, asked, "questioned"));
         Assert.Equal(0, Signal(request, Candidates(engine)[^1], "accused"));
+        Assert.Equal([new PlayerMention(accused, MentionTones.Accuse), new PlayerMention(asked, MentionTones.Question)], request.Floor!.Debate!.Events[^1].Mentions);
     }
 
     [Fact]

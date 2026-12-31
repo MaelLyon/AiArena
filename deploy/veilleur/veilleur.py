@@ -10,7 +10,7 @@ POST /urges  {"signals": [{"name", "effect"}], "importances": [...], "players": 
               "match"?, "debate"?: {"seconds", "seats": [{"player", "name", "alive"}], "events": [{"kind", "seconds", "actor", "target", "text"}]}}
              -> {"urges": [0.93, 0.02, ...]}, one per player; above 0.5, the player wants to speak.
 Set VEILLE_JETON to require "Authorization: Bearer <token>": mandatory beyond this machine."""
-import argparse, hashlib, hmac, json, math, os, re, sys, threading, time
+import argparse, collections, hashlib, hmac, json, math, os, re, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
@@ -22,7 +22,10 @@ MAX_BYTES = 1024 * 1024
 MATCHES, EVENTS = 20, 600                # kept for the dashboard
 PLAYING_SECONDS, DEBATE_SECONDS = 1800, 240   # without news, the match then the debate are shown as over
 LOCAL = ("127.0.0.1", "localhost", "::1")
-PAGES = {"/": ("debat/tableau/index.html", "text/html"), "/tableau.js": ("debat/tableau/tableau.js", "text/javascript"), "/moteur.js": ("poc_taches/front/moteur.js", "text/javascript")}
+TONES = {"accuse": "accuse", "question": "question", "defend": "defend", "mention": "mentionne"}
+STREAMS = 10                             # dashboards open at the same time
+PAGES = {"/": ("debat/tableau/index.html", "text/html"), "/tableau.js": ("debat/tableau/tableau.js", "text/javascript"), "/tableau.css": ("debat/tableau/tableau.css", "text/css"),
+         "/onest.woff2": ("debat/tableau/onest.woff2", "font/woff2"), "/moteur.js": ("poc_taches/front/moteur.js", "text/javascript")}
 
 
 class BadRequest(ValueError):
@@ -70,7 +73,7 @@ class Match:
     """What the dashboard shows of a match, in the words its pages expect."""
 
     def __init__(s, id):
-        s.id, s.seen, s.last, s.number, s.history, s.seats, s.pending = id, 0, time.time(), 0, [], {}, None
+        s.id, s.seen, s.created, s.last, s.number, s.history, s.seats, s.pending = id, 0, time.time(), time.time(), 0, [], {}, None
         s.counts, s.messages = {"paroles": 0, "passes": 0, "sondages": 0}, 0
 
     def follow(s, debate, lines, reasons):
@@ -86,7 +89,8 @@ class Match:
         for e in events:
             kind, actor, h = e["kind"], name(e["actor"]), {}
             if kind == "message":
-                h, s.messages = {"type": "message", "auteur": actor, "texte": e.get("text") or "", "prive": None}, s.messages + 1
+                h, s.messages = {"type": "message", "auteur": actor, "texte": e.get("text") or "", "prive": None,
+                                  "vise": {name(m["player"]): TONES.get(m["tone"], "mentionne") for m in e.get("mentions") or []}}, s.messages + 1
             elif kind == "pass":
                 h = {"type": "passe", "joueur": actor}
             elif kind == "vote":
@@ -124,12 +128,14 @@ class Match:
     def state(s, since):
         talking = time.time() - s.last < DEBATE_SECONDS
         return {"partie": s.id, "debat": talking, "paroles": s.messages, "max_paroles": "∞", "attendu": s.pending[1] if s.pending and talking else None, "compte": s.counts,
-                "votes": {}, "joueurs": [s.seats[p] for p in sorted(s.seats)], "historique": [h for h in s.history if h["n"] > since], "finie": s.over()}
+                "votes": {}, "joueurs": [s.seats[p] for p in sorted(s.seats)], "historique": [h for h in s.history if h["n"] > since], "finie": s.over(), "essai": False}
 
 
 class Service:
     def __init__(s, awaike, signals, saved=None):
-        s.labels, s.matches, s.lock = [x.get("label", x["name"]) for x in signals], {}, threading.Lock()
+        s.labels, s.matches = [x.get("label", x["name"]) for x in signals], {}
+        s.changed, s.number, s.streams = threading.Condition(), 0, 0         # wakes the open dashboards
+        s.started, s.durations = time.time(), collections.deque(maxlen=500)
         s.importances = [x["importance"] for x in signals]
         s.signals = [(x["name"], x["effect"]) for x in signals]
         s.network = build(awaike, signals, saved)
@@ -144,7 +150,9 @@ class Service:
         importances = numbers(d.get("importances"), n, 0.05, 1, "importances")
         X = np.array([numbers(p.get("values"), n, 0, 1, "values") for p in players], float)
         S = np.array([numbers([p.get("sensitivity")], 1, 0, 1, "sensitivity")[0] for p in players], float)
+        start = time.perf_counter()
         P = s.network.envies(X, np.tile(np.array(importances, float), (len(players), 1)), S)
+        s.durations.append((time.perf_counter() - start) * 1000)
         if d.get("debate"):
             # The dashboard never costs a debate its answer.
             try:
@@ -161,31 +169,33 @@ class Service:
             top = sorted(range(len(weights)), key=lambda i: -weights[i])[:2]
             return [s.labels[i] for i in top if weights[i] >= 0.1] or ["un peu de tout"]
 
-        with s.lock:
+        with s.changed:
             id = re.sub(r"[^\w-]", "", str(d.get("match")))[:60]
             match = s.matches.pop(id, None) or Match(id)
             s.matches[id] = match                       # the most recent last
             while len(s.matches) > MATCHES:
                 del s.matches[next(iter(s.matches))]
             match.follow(d["debate"], lines, reasons)
+            s.number += 1
+            s.changed.notify_all()
 
-    def read(s, path, query):
-        """What the pages of the dashboard ask for. None: unknown address."""
-        with s.lock:
-            if path == "/sante":
-                return {"ok": True, "version": 0, "retours": 0, "parties": len(s.matches)}
-            if path == "/reseau":
-                p, layers = s.network.p, len(s.network.couches)
-                return {"version": 0, "versions": [0], "oui": 0, "non": 0, "minimum": 20, "signaux": {n: label for (n, _), label in zip(s.signals, s.labels)}, "importances": s.importances, "signe": s.network.signe.tolist(),
-                        "p": {"U": [p[f"U{i}"].tolist() for i in range(layers)], "u": [p[f"u{i}"].tolist() for i in range(layers)], "V": p["V"].tolist(), "v": float(p["v"])}}
-            if path == "/parties":
-                # Real matches first: the page follows the first one still being played.
-                found = sorted(reversed(s.matches.values()), key=lambda m: m.id.startswith("uat-"))
-                return {"parties": [{"partie": m.id, "finie": m.over(), "joueurs": len(m.seats), "evenements": m.number} for m in found]}
-            m = re.fullmatch(r"/parties/([\w-]+)/suivi", path)
-            if m and m[1] in s.matches:
-                since = query.get("depuis", ["0"])[0]
-                return s.matches[m[1]].state(int(since) if since.isdecimal() else 0)
+    def describe(s):
+        """The network, for the dashboard. It never learns here: always the starting one."""
+        p, layers = s.network.p, len(s.network.couches)
+        return {"version": 0, "versions": [0], "oui": 0, "non": 0, "minimum": 20, "signaux": {n: label for (n, _), label in zip(s.signals, s.labels)}, "importances": s.importances, "signe": s.network.signe.tolist(),
+                "controles": {}, "suite": [], "p0": None,
+                "p": {"U": [p[f"U{i}"].tolist() for i in range(layers)], "u": [p[f"u{i}"].tolist() for i in range(layers)], "V": p["V"].tolist(), "v": float(p["v"])}}
+
+    def instant(s, wanted, known, since):
+        """What a dashboard must show now: (match shown, state). To call while holding "changed"."""
+        # Real matches first, the most recent first: the page follows the first one still being played.
+        found = sorted(reversed(s.matches.values()), key=lambda m: m.id.startswith("uat-"))
+        listed = [{"partie": m.id, "finie": m.over(), "essai": False, "cree": round(m.created), "joueurs": len(m.seats), "evenements": m.number, **m.counts} for m in found]
+        id = wanted if wanted in s.matches else next((m["partie"] for m in listed if not m["finie"]), listed[0]["partie"] if listed else None)
+        d = sorted(s.durations)
+        health = {"ok": True, "version": 0, "retours": 0, "parties": sum(not m["finie"] for m in listed), "mode": "local", "nom": None, "depuis": round(time.time() - s.started), "maintenant": round(time.time(), 2),
+                  "calcul_ms": {"moyen": round(sum(d) / len(d), 2), "p95": round(d[int(len(d) * 0.95)], 2)} if d else None, "usage": {}, "limites": {"parties": MATCHES, "evenements_mois": None}, "conserve": False}
+        return id, {"service": health, "parties": listed, "suivi": s.matches[id].state(since if id == known else 0) if id else None}
 
 
 def handler(service, token=None, awaike=None):
@@ -223,10 +233,44 @@ def handler(service, token=None, awaike=None):
                 body = f.read()
             s.send_response(200)
             for k, v in (("Content-Type", kind + "; charset=utf-8"), ("Content-Length", str(len(body))), ("Cache-Control", "no-cache"), ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
-                         ("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")):
+                         ("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")):
                 s.send_header(k, v)
             s.end_headers()
             s.wfile.write(body)
+
+        def stream(s, query):
+            """The live dashboard: one "data:" line per change, a sign of life every 15 s."""
+            get = lambda name: query.get(name, [""])[0]
+            wanted, known, since = get("partie"), get("connue") or None, int(get("depuis")) if re.fullmatch("[0-9]{1,12}", get("depuis")) else 0
+            with service.changed:
+                full = service.streams >= STREAMS
+                service.streams += not full
+            if full:
+                return s.answer(429, {"erreur": "trop de tableaux de bord ouverts"})
+            try:
+                s.close_connection = True
+                s.send_response(200)
+                for k, v in (("Content-Type", "text/event-stream; charset=utf-8"), ("Cache-Control", "no-store"), ("Connection", "close")):
+                    s.send_header(k, v)
+                s.end_headers()
+                sent = None
+                while True:
+                    with service.changed:
+                        if service.number == sent:
+                            service.changed.wait(15)
+                        news = service.number != sent
+                        if news:
+                            sent = service.number
+                            id, state = service.instant(wanted, known, since)
+                            history = state["suivi"]["historique"] if id else []
+                            known, since = id, history[-1]["n"] if history else since if id == known else 0
+                    s.wfile.write(b"data: " + json.dumps(state, ensure_ascii=False).encode() + b"\n\n" if news else b": alive\n\n")
+                    s.wfile.flush()
+            except (ConnectionError, TimeoutError):
+                pass
+            finally:
+                with service.changed:
+                    service.streams -= 1
 
         def allowed(s):
             return not token or hmac.compare_digest((s.headers.get("Authorization") or "").encode(), f"Bearer {token}".encode())
@@ -246,8 +290,11 @@ def handler(service, token=None, awaike=None):
                 return s.page(u.path)
             if not s.allowed():
                 return s.answer(401, {"erreur": "jeton absent ou incorrect"})
-            d = service.read(u.path, parse_qs(u.query))
-            s.answer(200 if d else 404, d or {"erreur": "adresse inconnue"})
+            if u.path == "/flux":
+                return s.stream(parse_qs(u.query))
+            if u.path == "/reseau":
+                return s.answer(200, service.describe())
+            s.answer(404, {"erreur": "adresse inconnue"})
 
         def do_POST(s):
             try:
