@@ -115,7 +115,6 @@ with tempfile.TemporaryDirectory() as folder:
         assert [m["match"] for m in d["matches"]] == ["prd-0", "prd-1"]
         moment = d["matches"][0]["moments"][0]
         assert set(moment["options"]) == {"B", "personne"} and not {"population", "configurations"} & set(d["matches"][0]), moment
-        mine = next(c for c in d["configurations"] if c["id"] == 5)
         opinion = {"dossier": d["dossier"], "moments": {x["id"]: "B" for m in d["matches"] for x in m["moments"]}, "debates": {m["match"]: {"note": 70, "comment": "Vif."} for m in d["matches"]},
                    "keep": [c["id"] for c in d["configurations"] if c["id"] not in (mute["id"], 7)], "main": 5, "children": [{"parent": 5, "engine": "formula", "sensitivity": 0, "importances": {"silent_time": 0.7}, "why": "essai"}], "why": "Raison."}
         assert 5 in d["eligible"]
@@ -159,6 +158,15 @@ with tempfile.TemporaryDirectory() as folder:
     assert m["events"][0] == ["message", "B", None, ""], m["events"][0]
     event = lambda i, type, **k: {"event": {"sequence": i, "type": type, "visibility": "Public", **k}}
     arena = {"seats": [{"seat": p, "name": n} for p, n in enumerate("ABCD")], "items": [event(0, "day_started")] + [event(i + 1, "speech", actor=1 + i % 2, text=f"message {i}") for i in range(12)] + [event(20, "game_ended")]}
+    turn = next(x for x in m["turns"] if x["common"] == "B")
+    assert set(turn["options"]) == {"A", "B", "C", "personne"}, turn
+    best = e.state["population"][5]
+    e.state["verdicts"]["prd-old"] = {turn["id"].rpartition(":")[2]: "A"}        # all wrong together
+    assert {e.agreement(g, [e.matches["prd-old"]]) for g in e.state["population"]} == {0}
+    best["importances"].update(questioned=0.05)
+    e.cache.clear()
+    e.state["verdicts"]["prd-old"] = {turn["id"].rpartition(":")[2]: "personne"}
+    assert e.agreement(best, [e.matches["prd-old"]]) == 1 and e.agreement(e.get(0), [e.matches["prd-old"]]) == 0, "correcting a common mistake pays"
     lines = jury.link(m, arena)
     assert lines[0] == (None, "[day_started]") and lines[1] == (0, "B: message 0") and len(lines) == 13, lines
     arena["items"][3]["event"]["actor"] = 0

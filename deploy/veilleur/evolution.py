@@ -236,6 +236,16 @@ class Evolution:
                     L.append((max(map(asked.count, asked)), i, sorted(set(asked), key=lambda n: (n == jury.NOBODY, n))))
         return [(f"{m.id}:{i}", i, options) for _, i, options in sorted(L)[:JURY_MOMENTS]]
 
+    def unanimous(s, m):
+        """The turns where they would all have asked the same player: Claude may say that they are all wrong."""
+        L = []
+        for i, t in enumerate(m.turns):
+            if t["impact"] is not None:
+                asked = {s._asked(g, m, i) for g in s.state["population"]}
+                if len(asked) == 1:
+                    L.append({"id": f"{m.id}:{i}", "after": t["after"], "common": asked.pop(), "options": [m.names.get(p, "?") for p in t["players"]] + [jury.NOBODY]})
+        return L
+
     def _asked(s, g, m, i):
         c = s.choices(g, m)[i]
         return jury.NOBODY if c is None else m.names.get(m.turns[i]["players"][c], "?")
@@ -347,7 +357,7 @@ class Evolution:
             about[m.id] = s.moments(m)
             name = lambda p: m.names.get(p, "?") if p is not None else None
             shown.append({"match": m.id, "events": [[k, name(a), name(b), text] for k, a, b, text in m.text],
-                          "moments": sorted(({"id": id, "after": m.turns[i]["after"], "sec": m.turns[i]["sec"], "options": o} for id, i, o in about[m.id]), key=lambda x: x["after"])})
+                          "moments": sorted(({"id": id, "after": m.turns[i]["after"], "sec": m.turns[i]["sec"], "options": o} for id, i, o in about[m.id]), key=lambda x: x["after"]), "turns": s.unanimous(m)})
         L = s.read(labels)["population"]
         for c in L:
             g = s.get(c["id"])

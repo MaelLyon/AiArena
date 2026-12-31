@@ -10,6 +10,7 @@ read() too: whatever it says, it can only name configurations, move importances 
 import json, os, sys
 
 NOBODY = "personne"
+MISTAKES = 5        # common mistakes Claude may point out in a match
 
 
 def text(x, size):
@@ -119,19 +120,29 @@ def debates(d):
         at = {}
         for x in m["moments"]:
             at.setdefault(x["after"], []).append(x)
+        turns = {x["after"]: x["id"].rpartition(":")[2] for x in m.get("turns", [])}
         for n, line in m["lines"]:
             for x in at.pop(n, []):
                 print(f"  >>> MOMENT {x['id']} (at {clock(x['sec'])}): who should speak now? {' | '.join(x['options'])}")
-            print(line)
+            print(line + (f"   (turn {turns[n]})" if n in turns else ""))
         print()
 
 
 def results(d, opinion):
     verdicts = opinion.get("moments", {})
     print(f"Main: {d['main']}. Alive: {len(d['configurations'])}. {len(verdicts)} verdicts. The signals and the starting values are in the file (signals).\n")
+    common = {x["id"]: x["common"] for m in d["matches"] for x in m.get("turns", [])}
+    wrong = {k: v for k, v in verdicts.items() if k in common and common[k] != v}
+    print(f"Common mistakes you point out: {len(wrong)}. A new configuration that corrects them will gain on the others.")
+    for k, v in wrong.items():
+        print(f"   {k}: all asked {common[k]}, you say {v}")
+    for k in (k for k in verdicts if common.get(k) == verdicts[k]):
+        print(f"   {k}: they all asked {common[k]} as you do, this is not a mistake")
+    print()
     for c in d["configurations"]:
-        known = [k for k in verdicts if k in c["choices"]]
-        same = sum(c["choices"][k] == verdicts[k] for k in known)
+        choices = {**common, **c["choices"]}
+        known = [k for k in verdicts if k in choices]
+        same = sum(choices[k] == verdicts[k] for k in known)
         print(f"{c['id']:>4} {c['name']}{' MAIN' if c['main'] else ''} | agrees with you {same}/{len(known)} | rules {c['rules']} | parts (reactions, answers, balance) {c['parts']} | opinions before {c['agreement']} | matches since birth {c['tests']} | {c['engine']} {c['sensitivity']:+} | from {c['parents']}")
         print("       " + (", ".join(f"{n} {a}->{x}" for n, x, a in c["changes"][:12]) or "starting values"))
     print("\nHow these matches ended:")
@@ -156,8 +167,10 @@ def main():
         return results(d, opinion)
     o = read(opinion, [x["name"] for x in d["signals"]])
     alive, moments = {c["id"] for c in d["configurations"]}, {x["id"]: x["options"] for m in d["matches"] for x in m["moments"]}
+    turns = {x["id"]: x["options"] for m in d["matches"] for x in m.get("turns", [])}
     wrong = [f"unknown configuration {i}" for i in {*o["keep"], o["main"], *(c["parent"] for c in o["children"])} - alive]
-    wrong += [f"moment {k}: {v!r} is not one of {moments.get(k)}" for k, v in o["moments"].items() if v not in moments.get(k, [])]
+    wrong += [f"moment {k}: {v!r} is not one of {moments.get(k) or turns.get(k)}" for k, v in o["moments"].items() if v not in (moments.get(k) or turns.get(k, []))]
+    wrong += [f"more than {MISTAKES} common mistakes in {m['match']}" for m in d["matches"] if sum(x["id"] in o["moments"] for x in m.get("turns", [])) > MISTAKES]
     wrong += [f"no verdict for {k}" for k in moments if k not in o["moments"]] + [f"no note for {m['match']}" for m in d["matches"] if m["match"] not in o["debates"]]
     wrong += [f"{o['main']} cannot be the main one yet"] * (o["main"] not in d["eligible"]) + ["wrong dossier"] * (o["dossier"] != d["dossier"])
     wrong += [f"{len(alive) - len(alive & set(o['keep']))} leave: 6 at most"] * (len(alive - set(o["keep"])) > 6)

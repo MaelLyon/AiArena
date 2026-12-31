@@ -35,7 +35,8 @@ not with those who passed (40 %), ask players who have just been accused or ques
 spoken least (30 %). Every turn is kept, so a new configuration is graded on the last 30 matches at once.
 
 - After each match (15 minutes without news): at most two configurations leave, if more than 5 points under the median.
-- Once a day, Claude reads the debates and says who should have spoken where the configurations disagree, without knowing who chose what
+- Once a day, Claude reads the debates and says who should have spoken where the configurations disagree, without knowing who chose what,
+  and where they were all wrong together
   ([`JURY.md`](JURY.md), [`jury.py`](jury.py)). His verdicts count for half of the grade of these matches. He chooses who stays, the main one and
   the children; the service refuses what goes beyond its limits. The exchange goes through two branches: `veilleur-debats` (workflow
   `veilleur-data.yml`, only matches already aired, with the whole match recorded by the arena beside the turns noted here: `jury.py` links the two) and `claude/veilleur-avis`. `VEILLEUR_AVIS=` (empty) does without him.
