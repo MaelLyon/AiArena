@@ -54,12 +54,13 @@
 ## Fabrication et publication
 
 - **La tâche du matin fabrique la vidéo directement** (23/12) et la lui montre finie. Plus de proposition à valider avant : il juge la vidéo, la fait corriger ou dit « publie ».
-- **Claude envoie les vidéos sur la chaîne YouTube « AiArena »** (22/12), à la demande du propriétaire, avec `shorts-publish.yml`. En public seulement après son « publie » pour cette vidéo-là.
+- **Sans réponse avant le lendemain, c'est accepté** (31/12). Une vidéo envoyée avec une date proposée, sans réponse ni remarque à la tâche du matin suivante, est programmée telle quelle, sur YouTube et TikTok. De même pour un changement proposé clairement. Toujours écrire dans le message ce qui se passera sans réponse. Jamais de sortie immédiate sur silence : une date à venir, pour qu'il puisse encore dire non. Ne vaut ni pour supprimer quelque chose, ni pour répondre à un spectateur.
+- **Claude envoie les vidéos sur la chaîne YouTube « AiArena »** (22/12), à la demande du propriétaire, avec `shorts-publish.yml`. En public seulement après son accord pour cette vidéo-là (son « publie », ou la règle ci-dessus).
 - **Plus d'une semaine d'avance : plusieurs sorties par jour** (23/12). **Au plus tôt** (24/12) : resserrer tout le calendrier, en commençant par les jours les plus proches, pas ajouter les nouveaux à la suite. Une par jour à 18 h (Paris) tant que le calendrier tient en 7 jours ; au-delà, une deuxième à minuit, puis une troisième à 14 h, jusqu'à revenir à 7 jours (heures choisies par Claude, pour un public surtout américain). Jamais deux shorts du même concept ou de la même partie le même jour. `action=plan` déplace un short déjà programmé.
 - **Garder le lien `https://twitch.tv/ai_arena_` dans les descriptions** (23/12), même si YouTube ne le rend pas cliquable sous un short : le lien cliquable est celui du profil de la chaîne.
 - **Chaque short va dans la playlist Werewolf** (23/12). `shorts-publish.yml` l'y ajoute à l'envoi : https://www.youtube.com/playlist?list=PLL4OBVUQqyaU
 - **Claude gère la chaîne YouTube** (23/12) : vidéos, titres, playlist, premier commentaire, « j'aime » de la chaîne sous chaque short (`action=comment`, tout seul juste après la sortie). Restent à la main, YouTube ne l'ouvrant à aucun outil : épingler et aimer le commentaire, photo, @ et liens du profil.
-- **TikTok passe par Buffer**, offre gratuite (24/12) : `look/TIKTOK.md`. Un « publie » donné pour YouTube ne vaut pas pour TikTok : il en faut un par vidéo et par site.
+- **TikTok passe par Buffer**, offre gratuite (24/12) : `look/TIKTOK.md`. Un « publie » donné pour YouTube seul ne vaut pas pour TikTok.
 - **Même heure sur YouTube et TikTok** (24/12). Le retard de TikTok se rattrape à deux par jour, jamais tout d'un coup.
 - **Même cadrage et même légende sur TikTok** (24/12) : il a vu que l'interface cache les sous-titres, et a refusé la version remontée. Ne pas la reproposer sans raison nouvelle.
 - **Tout passe par son abonnement Claude**, pas par une API payée au token (22/12).
