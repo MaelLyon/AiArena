@@ -98,4 +98,10 @@ def main(what,*a):
             for i in [row[0] for row in r.get('rows',[])]:
                 q=get('https://youtubeanalytics.googleapis.com/v2/reports',ids='channel==MINE',startDate='2026-12-01',endDate=str(datetime.date.today()),metrics='views',dimensions='insightTrafficSourceType',filters='video=='+i,sort='-views')
                 print('From:',names[i],dict(q.get('rows',[])))
+        # what the viewers write (never who: these logs are public); answers are shown to the owner before being sent
+        for v in known:
+            if v['status']['privacyStatus']=='public' and int(v.get('statistics',{}).get('commentCount',0))>1:
+                for c in get(API+'commentThreads',part='snippet',videoId=v['id'],maxResults=100,textFormat='plainText').get('items',[]):
+                    c=c['snippet']['topLevelComment']['snippet']
+                    if c.get('authorChannelId',{}).get('value')!=mine[0]['id']:print('Viewer:',v['snippet']['title'],'|',repr(c['textDisplay'][:300]))
 if __name__=='__main__':main(*sys.argv[1:])
