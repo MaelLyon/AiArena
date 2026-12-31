@@ -171,6 +171,8 @@ services:
       - "127.0.0.1:8787:8787"
     environment:
       VEILLE_JETON: ${ARENA_ADMIN_TOKEN}
+    volumes:
+      - veilleur:/data
     mem_limit: 256m
     logging:
       driver: json-file
@@ -232,6 +234,8 @@ services:
 
 volumes:
   db:
+  # What each setting of the Veilleur would have chosen, match by match.
+  veilleur:
 
 networks:
   # Shared with the front door only. Made once, outside any project (setup-vps.sh).

@@ -27,5 +27,16 @@ Beyond this machine, set `VEILLE_JETON` here and the same value in `Arena__Veill
 If it does not answer within 3 seconds, the rest of the debate runs on the simulated clock, and it is tried again
 at the next debate. Its answers are saved with the match, so replays never need it.
 
+## Trying other settings in parallel
+
+[`variants.json`](variants.json) lists up to five other settings. At each turn they get the same signals and say who
+they would have asked; only the settings in service give the floor, and no model is called. A variant has a `name`, an
+`engine` (`network`, or `formula`: the rule the network was trained to imitate), and may change `importances` and
+shift the `sensitivity`. The page `/comparaison` shows how often each one agrees, how often it would have asked a
+player who had not spoken yet, and how many passes it would have avoided. `--data FOLDER` keeps one file a match, with
+the settings used: on the VPS, the volume `veilleur`. The matches of uat are not kept.
+
+It compares choices, not debates. To know whether a setting makes better debates, put it in service.
+
 To tune: change an `importance` in `signals.json` and restart both sides. To add a signal: add it to `signals.json`
 and compute it in `WerewolfFloor.cs`. Then run `python test_veilleur.py path/to/Awaike`.

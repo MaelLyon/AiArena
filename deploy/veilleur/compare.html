@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Awaike, configurations comparées</title><link rel="icon" href="data:,"><link rel="stylesheet" href="tableau.css"></head><body>
+<header class="mer"><div class="cadre"><div class="haut"><h1><a href="./">Awaike</a></h1><span class="module">Configurations comparées</span></div>
+ <form id="porte" class="cmd" hidden><label for="jeton">Clé du service</label><input type="password" id="jeton" autocomplete="off"><button>Ouvrir</button></form></div></header>
+<main class="cadre"><p id="msg" role="status">Chargement…</p><div id="tout" hidden>
+<div class="haut"><h2>Qui chaque configuration aurait choisi</h2><select id="config" aria-label="Configurations testées"></select></div>
+<p class="doux">Seule la configuration en service donne la parole. Les autres reçoivent les mêmes signaux et disent qui elles auraient choisi. On compare des choix, pas des débats : après un autre choix, la suite aurait été différente.</p>
+<div class="large"><table id="bilan"></table></div>
+<div id="notes" class="doux"></div>
+<h2>Par partie</h2><p class="doux">Part des tours où chaque configuration choisit comme celle en service. Touche une partie pour voir ses désaccords.</p>
+<div class="large"><table id="matchs"></table></div>
+<div id="detail"></div></div></main><script src="compare.js"></script></body></html>

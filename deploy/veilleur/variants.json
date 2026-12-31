@@ -1,0 +1,7 @@
+[
+  { "name": "Formule simple", "engine": "formula", "note": "La formule que le réseau a appris à imiter, calculée exactement." },
+  { "name": "Place aux muets", "engine": "network", "note": "Le réseau actuel, avec plus de poids pour ceux qui ont peu parlé.",
+    "importances": { "not_spoken_today": 0.5, "spoke_less": 0.5, "silent_messages": 0.5 } },
+  { "name": "Formule, place aux muets", "engine": "formula", "note": "Les deux changements ensemble.",
+    "importances": { "not_spoken_today": 0.5, "spoke_less": 0.5, "silent_messages": 0.5 } }
+]
