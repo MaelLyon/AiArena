@@ -210,6 +210,7 @@ Publique (lecture seule, limitée en débit) :
 | `/api/channel` | Ce que montre la chaîne. |
 | `/api/matches` | Parties récentes, et leur chronologie pour les replays. |
 | `/api/stats` | Classement, victoires par rôle, indicateurs. |
+| `/api/veilleur` | Débats déjà diffusés et configurations du Veilleur, pour le jugement quotidien de Claude (`deploy/veilleur/JURY.md`). |
 | `/api/behavior` | Les décisions derrière un indicateur. |
 | `/api/bettors` | Classement des parieurs, et derniers paris gagnants pour le bandeau du stream. |
 | `/api/clips` | Les derniers clips des moments forts. |

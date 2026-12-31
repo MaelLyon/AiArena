@@ -5,6 +5,7 @@ the whole debate each time, so a restart loses nothing.
     python veilleur.py --awaike path/to/Awaike [--signals signals.json] [--host 127.0.0.1] [--port 8787] [--network network.npz] [--data folder]
 
 GET  /        the dashboard. It shows the secrets of the matches being played.
+GET  /jury?parties=a,b  the debates of these matches for the daily opinion of Claude (jury.py)
 GET  /comparaison  the configurations that evolve and give the floor (evolution.py); kept in --data.
 GET  /health
 POST /urges  {"signals": [{"name", "effect"}], "importances": [...], "players": [{"sensitivity", "values": [...], "player"?}],
@@ -140,14 +141,14 @@ class Match:
 
 
 class Service:
-    def __init__(s, awaike, signals, saved=None, data=None, evolve=True):
+    def __init__(s, awaike, signals, saved=None, data=None, evolve=True, opinion=None):
         s.labels, s.matches = [x.get("label", x["name"]) for x in signals], {}
         s.changed, s.number, s.streams = threading.Condition(), 0, 0         # wakes the open dashboards
         s.started, s.durations = time.time(), collections.deque(maxlen=500)
         s.importances = [x["importance"] for x in signals]
         s.signals = [(x["name"], x["effect"]) for x in signals]
         s.network = build(awaike, signals, saved)
-        s.evolution = evolution.Evolution(s.network, signals, evolution.load_seeds(os.path.join(HERE, "variants.json"), [x["name"] for x in signals]), data, evolve)
+        s.evolution = evolution.Evolution(s.network, signals, evolution.load_seeds(os.path.join(HERE, "variants.json"), [x["name"] for x in signals]), data, evolve, opinion)
 
     def urges(s, d):
         sent = d.get("signals")
@@ -315,6 +316,10 @@ def handler(service, token=None, awaike=None):
                 with service.evolution.lock:
                     d = service.evolution.read({n: label for (n, _), label in zip(service.signals, service.labels)})
                 return s.answer(200, d)
+            if u.path == "/jury":
+                with service.evolution.lock:
+                    d = service.evolution.dossier(set(parse_qs(u.query).get("parties", [""])[0].split(",")), {n: label for (n, _), label in zip(service.signals, service.labels)})
+                return s.answer(200, d)
             if u.path == "/reseau":
                 return s.answer(200, service.describe())
             s.answer(404, {"erreur": "adresse inconnue"})
@@ -367,7 +372,7 @@ def main():
     with open(a.signals, encoding="utf-8") as f:
         signals = json.load(f)
     print(f"Preparing the network on {len(signals)} signals (about 15 s the first time)...", flush=True)
-    service = Service(a.awaike, signals, a.network, a.data, os.environ.get("VEILLEUR_EVOLUTION", "on") != "off")
+    service = Service(a.awaike, signals, a.network, a.data, os.environ.get("VEILLEUR_EVOLUTION", "on") != "off", os.environ.get("VEILLEUR_AVIS"))
     if a.train_only:
         return
     threading.Thread(target=service.evolution.work, daemon=True).start()

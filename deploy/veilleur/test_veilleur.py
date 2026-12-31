@@ -3,7 +3,7 @@ import json, sys, tempfile, time
 
 import numpy as np
 
-import evolution, veilleur
+import evolution, jury, veilleur
 
 with open(veilleur.SIGNALS, encoding="utf-8") as f:
     signals = json.load(f)
@@ -97,4 +97,49 @@ with tempfile.TemporaryDirectory() as folder:
     e.tick(midnight + 2 * 86400)
     assert e.main()["id"] == 0 and good["id"] in e.state["banned"], e.state["journal"][-1]
     assert make().state == json.loads(json.dumps(e.state)) and json.dumps(e.read({n: n for n in names}))
+
+# The opinion of Claude: what he reads, and what he may decide.
+with tempfile.TemporaryDirectory() as folder:
+    e = evolution.Evolution(service.network, signals, seeds, folder)
+    mute = e.state["population"][3]
+    mute.update(sensitivity=-0.4, engine="network")
+    mute["importances"].update(questioned=0.05, accused=0.05)
+    for i in range(3):
+        play(e, f"prd-{i}")
+    late = time.time
+    evolution.time.time = lambda: late() + evolution.IDLE + 60
+    try:
+        labels = {n: n for n in names}
+        assert not e.dossier({"prd-9"}, labels)["matches"], "a match not aired yet is never shown"
+        d = json.loads(json.dumps(e.dossier({"prd-0", "prd-1"}, labels)))
+        assert [m["match"] for m in d["matches"]] == ["prd-0", "prd-1"]
+        moment = d["matches"][0]["moments"][0]
+        assert set(moment["options"]) == {"B", "personne"} and not {"population", "configurations"} & set(d["matches"][0]), moment
+        mine = next(c for c in d["configurations"] if c["id"] == 5)
+        opinion = {"dossier": d["dossier"], "moments": {x["id"]: "B" for m in d["matches"] for x in m["moments"]}, "debates": {m["match"]: {"note": 70, "comment": "Vif."} for m in d["matches"]},
+                   "keep": [c["id"] for c in d["configurations"] if c["id"] not in (mute["id"], 7)], "main": 5, "children": [{"parent": 5, "engine": "formula", "sensitivity": 0, "importances": {"silent_time": 0.7}, "why": "essai"}], "why": "Raison."}
+        assert 5 in d["eligible"]
+        for bad in ({**opinion, "keep": []}, {**opinion, "main": "x"}, {**opinion, "children": [{"parent": 5, "engine": "network", "importances": {"rm": 1}}]}, {**opinion, "debates": {"prd-0": {"note": 900}}}, [], {**opinion, "dossier": True}):
+            try:
+                jury.read(bad, names)
+                raise SystemExit(f"accepted: {bad}")
+            except ValueError:
+                pass
+        e.received = jury.read(opinion, names)
+        e.tick(late() + evolution.IDLE + 60)
+        j = e.state["journal"][-1]
+        assert j["kind"] == "claude" and e.main()["id"] == 5 and not e.get(mute["id"]) and e.get(0) and len(e.state["population"]) == evolution.SIZE, j
+        child = next(g for g in e.state["population"] if g["origin"] == "Claude")
+        assert child["importances"]["silent_time"] == 0.7 and child["engine"] == "formula" and child["parents"] == [5]
+        assert e.agreement(e.main(), list(e.matches.values())) == 1 and not e.dossier({"prd-0", "prd-1"}, labels)["matches"], "judged once"
+        n = len(e.state["journal"])
+        e.tick(late() + evolution.IDLE + 90)
+        assert len(e.state["journal"]) == n, "an opinion is applied once"
+        # It cannot empty the population, nor name a main one never tried.
+        e.received = jury.read({**opinion, "dossier": d["dossier"] + 1, "keep": [0], "main": e.state["population"][-1]["id"], "children": []}, names)
+        old = {g["id"] for g in e.state["population"]}
+        e.tick(late() + evolution.IDLE + 120)
+        assert e.main()["id"] == 5 and len(old & {g["id"] for g in e.state["population"]}) == evolution.SIZE // 2
+    finally:
+        evolution.time.time = late
 print("OK")

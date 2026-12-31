@@ -388,6 +388,16 @@
       ]
     },
     {
+      "id": "route:/api/veilleur",
+      "label": "/api/veilleur",
+      "kind": "route",
+      "domain": "socle",
+      "description": "Débats déjà diffusés et configurations du Veilleur, pour le jugement quotidien de Claude (deploy/veilleur/JURY.md).",
+      "files": [
+        "src/AiArena.Server/ArenaApi.cs"
+      ]
+    },
+    {
       "id": "route:/health",
       "label": "/health",
       "kind": "route",
@@ -1426,6 +1436,16 @@
     },
     {
       "from": "route:/api/stats",
+      "to": "svc:MatchStore",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/veilleur",
+      "to": "svc:ChannelState",
+      "kind": "serves"
+    },
+    {
+      "from": "route:/api/veilleur",
       "to": "svc:MatchStore",
       "kind": "serves"
     },

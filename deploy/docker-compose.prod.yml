@@ -173,6 +173,8 @@ services:
       VEILLE_JETON: ${ARENA_ADMIN_TOKEN}
       # "off": the starting configuration gives the floor and nothing evolves.
       VEILLEUR_EVOLUTION: ${VEILLEUR_EVOLUTION:-on}
+      # Where Claude leaves his daily opinion (deploy/veilleur/JURY.md). Without one, the rules sort alone.
+      VEILLEUR_AVIS: ${VEILLEUR_AVIS-https://raw.githubusercontent.com/MaelLyon/AiArena/claude/veilleur-avis/avis.json}
     volumes:
       - veilleur:/data
     mem_limit: 256m

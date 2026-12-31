@@ -12,6 +12,18 @@ public sealed class VeilleurArbiter(HttpClient http, Uri url, string? token = nu
 {
     private sealed record Answer(List<double>? Urges);
 
+    /// <summary>What the daily jury reads (deploy/veilleur/JURY.md), for these matches only: JSON.</summary>
+    public async Task<string> JuryAsync(IEnumerable<Guid> matches, CancellationToken cancellationToken)
+    {
+        using var message = new HttpRequestMessage(HttpMethod.Get, new Uri(url, "/jury?parties=" + string.Join(',', matches.Select(m => $"{source}-{m:N}"))));
+        if (!string.IsNullOrEmpty(token))
+            message.Headers.Authorization = new("Bearer", token);
+        using var response = await http.SendAsync(message, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+            throw new ProviderException($"Veilleur returned {(int)response.StatusCode}.", response.StatusCode);
+        return await response.Content.ReadAsStringAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<PlayerInterest>> ScoreAsync(FloorRequest request, CancellationToken cancellationToken)
     {
         using var message = new HttpRequestMessage(HttpMethod.Post, new Uri(url, "/urges"))

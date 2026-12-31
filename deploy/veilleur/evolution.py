@@ -6,11 +6,15 @@ matches: who would it have asked? The grade (0 to 100) of a match has three part
   impact   40 %  agree with the choices that made others react, disagree with the players who passed;
   answer   30 %  ask one of the players who have just been accused or questioned;
   balance  30 %  ask those who have spoken least in this debate.
+Once a day Claude reads the debates and says who should have spoken when the configurations disagree (jury.py). His verdicts
+then count for half of the grade, and he chooses who stays, the main one and the children. Without him, the rules do it.
 It grades choices, not debates: after another choice, the debate would have gone another way. That is why the main
 configuration is also judged on its own matches, and leaves if they are worse."""
-import json, os, queue, sys, threading, time
+import json, os, queue, sys, threading, time, urllib.request
 
 import numpy as np
+
+import jury
 
 SIZE = 12                     # configurations alive, the starting one included: it never leaves
 WINDOW, KEPT = 30, 300        # matches used to grade, matches kept on disk
@@ -23,6 +27,9 @@ FALL = 0.12                   # drop of the real impact that sends the main one 
 TIE = 0.02                    # the game draws lots between urges this close
 WEIGHTS = np.array([0.4, 0.3, 0.3])
 JOURNAL = 200
+JURY_MATCHES, JURY_MOMENTS = 8, 12   # matches shown to Claude at once, moments of each
+JURY_PROOF = 3                # matches since its birth for Claude to make it the main one
+JURY_EVERY, JURY_SILENCE = 600, 36 * 3600   # seconds between two looks for his opinion; without one for that long, the rules sort
 
 
 def formula(X, A, S, up):
@@ -45,13 +52,15 @@ class Match:
     """The turns of a match, in memory. On disk: one line a turn, never rewritten."""
 
     def __init__(s, id, main, start):
-        s.id, s.main, s.start, s.last, s.seen, s.turns, s.names = id, main, start, start, 0, [], {}
+        s.id, s.main, s.start, s.last, s.seen, s.turns, s.names, s.text = id, main, start, start, 0, [], {}, []
         s.open = False                   # the player asked has not answered yet
         s.said, s.waiting = {}, []       # messages of each player in this debate; messages whose effect is not known yet
 
     def add(s, line, X):
-        """line: {"t", "sec", "players", "S", "events": [[kind, actor, [players it is about]]], "names"?}"""
-        for kind, actor, about in line["events"]:
+        """line: {"t", "sec", "players", "S", "events": [[kind, actor, [players it is about], target, text]], "names"?}"""
+        for kind, actor, about, *more in line["events"]:
+            if more:
+                s.text.append([kind, actor, *more])
             if kind in ("message", "pass") and s.open and actor in s.turns[-1]["players"]:
                 s.open = False
                 s.turns[-1]["actual"] = actor
@@ -71,24 +80,25 @@ class Match:
         s.seen += len(line["events"])
         s.last = line["t"]
         s.names.update({int(k): v for k, v in line.get("names", {}).items()})
-        s.turns.append({"sec": line["sec"], "players": line["players"], "S": np.array(line["S"], np.float32), "X": X, "said": [s.said.get(p, 0) for p in line["players"]], "actual": None, "impact": None})
+        s.turns.append({"sec": line["sec"], "players": line["players"], "S": np.array(line["S"], np.float32), "X": X, "said": [s.said.get(p, 0) for p in line["players"]], "actual": None, "impact": None, "after": s.seen})
         s.open = True
 
 
 class Evolution:
-    def __init__(s, network, signals, seeds=(), folder=None, on=True):
+    def __init__(s, network, signals, seeds=(), folder=None, on=True, opinion=None):
+        s.opinion, s.received = opinion, None        # where Claude leaves his opinion; the last one read
         s.network, s.folder, s.on, s.matches, s.cache = network, folder, on, {}, {}
         # A debate never waits for a grade: urges() takes no lock, and its turns are noted by the worker.
         s.lock, s.turns, s.pinned = threading.RLock(), queue.Queue(), {}
         s.names, s.up = [x["name"] for x in signals], np.array([x["effect"] == "up" for x in signals])
         s.importances = {x["name"]: x["importance"] for x in signals}
         s.hot = [s.names.index(n) for n in ("accused", "questioned") if n in s.names]
-        s.state = {"next": 1, "main": 0, "population": [], "journal": [], "sorted": [], "fresh": 0, "day": None, "banned": [], "mains": []}
+        s.state = {"next": 1, "main": 0, "population": [], "journal": [], "sorted": [], "fresh": 0, "day": None, "banned": [], "mains": [], "verdicts": {}, "debates": {}, "jury": {"dossier": 0, "t": 0, "why": ""}}
         if folder:
             os.makedirs(os.path.join(folder, "parties"), exist_ok=True)
             if os.path.exists(s._file()):
                 with open(s._file(), encoding="utf-8") as f:
-                    s.state = json.load(f)
+                    s.state.update(json.load(f))
                 for g in s.state["population"]:       # signals may have been added or removed since
                     g["importances"] = {n: g["importances"].get(n, a) for n, a in s.importances.items()}
                     if g["id"] == 0:
@@ -211,7 +221,30 @@ class Evolution:
         usual = np.array([np.nanmean(c) if not np.isnan(c).all() else 0 for c in T.T])
         T = np.where(np.isnan(T), usual, T)
         each = 100 * T @ WEIGHTS
+        for i, m in enumerate(M):
+            a = s.agreement(g, [m])
+            if a is not None:
+                each[i] = (each[i] + 100 * a) / 2
         return {"grade": round(float(each.mean()), 1), "parts": [round(100 * float(x)) for x in T.mean(0)], "each": {m.id: round(float(x), 1) for m, x in zip(M, each)}}
+
+    def moments(s, m):
+        """The turns where the configurations would have asked different players, the most disputed first."""
+        L = []
+        for i, t in enumerate(m.turns):
+            if t["impact"] is not None:
+                asked = [s._asked(g, m, i) for g in s.state["population"]]
+                if len(set(asked)) > 1:
+                    L.append((max(map(asked.count, asked)), i, sorted(set(asked), key=lambda n: (n == jury.NOBODY, n))))
+        return [(f"{m.id}:{i}", i, options) for _, i, options in sorted(L)[:JURY_MOMENTS]]
+
+    def _asked(s, g, m, i):
+        c = s.choices(g, m)[i]
+        return jury.NOBODY if c is None else m.names.get(m.turns[i]["players"][c], "?")
+
+    def agreement(s, g, matches):
+        """Share of the verdicts of Claude that this configuration follows, or None"""
+        L = [s._asked(g, m, int(i)) == name for m in matches for i, name in s.state["verdicts"].get(m.id, {}).items() if int(i) < len(m.turns)]
+        return sum(L) / len(L) if L else None
 
     def real(s, id):
         """What the matches led by this configuration really gave: mean impact, matches"""
@@ -230,7 +263,7 @@ class Evolution:
             m = s.matches[id] = Match(id, s.main(id)["id"], now)
             head = {"signals": s.names, "main": m.main, "start": now}
         line = {"t": round(now), "sec": round(debate["seconds"]), "players": list(players), "S": [round(float(x), 3) for x in S],
-                "events": [[e["kind"], e["actor"], [x["player"] for x in e.get("mentions") or []]] for e in debate["events"][m.seen:]]}
+                "events": [[e["kind"], e["actor"], [x["player"] for x in e.get("mentions") or []], e.get("target"), e.get("text") or ""] for e in debate["events"][m.seen:]]}
         if head:
             line["names"] = {p["player"]: p["name"] for p in debate["seats"]}
         m.add(line, X.astype(np.float32))
@@ -263,6 +296,8 @@ class Evolution:
 
     def _save(s):
         del s.state["journal"][:-JOURNAL], s.state["sorted"][:-KEPT]
+        for k in ("verdicts", "debates"):
+            s.state[k] = {m: v for m, v in s.state[k].items() if m in s.matches}
         if s.folder:
             with open(s._file() + ".tmp", "w", encoding="utf-8") as f:
                 json.dump(s.state, f, ensure_ascii=False)
@@ -270,13 +305,16 @@ class Evolution:
 
     def work(s):
         """The thread that notes the turns and sorts, one thing at a time."""
-        ticked = time.time()
+        ticked, asked = time.time(), 0
         while True:
             try:
                 turn = s.turns.get(timeout=5)
             except queue.Empty:
                 turn = None
             try:
+                if not turn and s.on and s.opinion and time.time() - asked >= JURY_EVERY:
+                    asked = time.time()
+                    s.received = s._fetch()
                 with s.lock:
                     if turn:
                         s.follow(*turn)
@@ -285,6 +323,75 @@ class Evolution:
                         s.tick()
             except Exception as e:
                 print("evolution:", repr(e), file=sys.stderr, flush=True)
+
+    # ----- the opinion of Claude -----
+    def _fetch(s):
+        try:
+            with urllib.request.urlopen(s.opinion, timeout=10) as r:
+                return jury.read(json.loads(r.read(500_000)), s.names)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:                        # 404: no opinion yet
+                print("opinion:", repr(e), file=sys.stderr, flush=True)
+        except (OSError, ValueError) as e:
+            print("opinion:", repr(e), file=sys.stderr, flush=True)
+
+    def eligible(s):
+        """Those Claude may make the main one."""
+        return [g["id"] for g in s.state["population"] if g["id"] not in s.state["banned"] and (s._safe(g) or sum(m.start > g["born"] for m in s._graded()) >= JURY_PROOF)]
+
+    def dossier(s, matches, labels):
+        """What Claude judges: the debates of these matches he has not read yet, and the configurations."""
+        now = time.time()
+        M = sorted((m for m in s._graded() if m.id in matches and m.id not in s.state["debates"] and m.text and len(m.text) == m.seen and now - m.last >= IDLE), key=lambda m: m.start)[-JURY_MATCHES:]
+        shown, about = [], {}
+        for m in M:
+            about[m.id] = s.moments(m)
+            name = lambda p: m.names.get(p, "?") if p is not None else None
+            shown.append({"match": m.id, "events": [[k, name(a), name(b), text] for k, a, b, text in m.text],
+                          "moments": sorted(({"id": id, "after": m.turns[i]["after"], "sec": m.turns[i]["sec"], "options": o} for id, i, o in about[m.id]), key=lambda x: x["after"])})
+        L = s.read(labels)["population"]
+        for c in L:
+            g = s.get(c["id"])
+            c["importances"], c["choices"] = g["importances"], {id: s._asked(g, m, i) for m in M for id, i, _ in about[m.id]}
+            c["changes"] = [[n, g["importances"][n], a] for n, a in sorted(s.importances.items(), key=lambda x: -abs(g["importances"][x[0]] - x[1])) if abs(g["importances"][n] - a) >= 0.05]
+        led = []
+        for id in sorted({m.main for m in s._graded()}):
+            value, n = s.real(id)
+            notes = [s.state["debates"][m.id]["note"] for m in s._graded() if m.main == id and m.id in s.state["debates"]]
+            led.append({"id": id, "matches": n, "reactions": round(100 * value), "note": round(sum(notes) / len(notes)) if notes else None})
+        return {"dossier": round(now), "matches": shown, "main": s.main()["id"], "eligible": s.eligible(), "configurations": L, "led": led,
+                "signals": [{"name": n, "label": labels[n], "effect": "up" if u else "down", "start": s.importances[n]} for n, u in zip(s.names, s.up)]}
+
+    def apply(s, o, now):
+        """Claude decides, within limits: half may leave, the main one must have been tried, and worse debates undo it."""
+        s.state["jury"], s.state["fresh"] = {"dossier": o["dossier"], "t": round(now), "why": o["why"]}, 0
+        for id, name in o["moments"].items():
+            match, _, turn = id.rpartition(":")
+            if match in s.matches and turn.isdigit():
+                s.state["verdicts"].setdefault(match, {})[turn] = name
+        s.state["debates"].update({k: v for k, v in o["debates"].items() if k in s.matches})
+        text = s._rollback()
+        if not text and o["main"] != s.main()["id"] and o["main"] in s.eligible():
+            before, g = s.main(), s.get(o["main"])
+            s.state["mains"], s.state["main"] = [before["id"]], g["id"]
+            text = f"{g['name']} devient la principale, à la place de {before['name']}."
+        text = " ".join(x for x in (text or f"{s.main()['name']} reste la principale.", o["why"]) if x)
+        notes = {g["id"]: s.grade(g)["grade"] for g in s.state["population"]}
+        out = sorted((g for g in s.state["population"] if g["id"] not in o["keep"] and not s._safe(g)), key=lambda g: notes[g["id"]])[:SIZE // 2]
+        parents = {g["id"]: g for g in s.state["population"]}
+        s._remove(out)
+        new = []
+        for c in o["children"]:
+            p = parents.get(c["parent"])
+            if p and len(s.state["population"]) < SIZE:
+                genes = {**p["importances"], **c["importances"]}
+                if s.sane({"engine": c["engine"], "sensitivity": c["sensitivity"], "importances": genes}):
+                    g = s._born(None, c["engine"], genes, c["sensitivity"], "Claude", [p["id"]])
+                    g["why"] = c["why"]
+                    new.append(g)
+        s._tell(now, "claude", None, [(g, notes[g["id"]]) for g in out], new + s._refill(), text)
+        s._save()
+        s.prune()
 
     # ----- the sorts -----
     def tick(s, now=None):
@@ -298,6 +405,10 @@ class Evolution:
         for id in sorted(s.matches, key=lambda i: s.matches[i].start)[:-WINDOW]:
             del s.matches[id]
         s.cache = {k: v for k, v in s.cache.items() if k[1] in s.matches and s.get(k[0])}
+        if s.received and s.received["dossier"] > s.state["jury"]["dossier"]:
+            s.apply(s.received, now)
+        if now - s.state["jury"]["t"] < JURY_SILENCE:
+            return
         day, hour = time.strftime("%Y-%m-%d", time.gmtime(now)), time.gmtime(now).tm_hour
         if hour >= DAILY_HOUR and s.state["day"] != day and s.state["fresh"] >= DAILY_MATCHES:
             s.state["day"] = day
@@ -336,7 +447,7 @@ class Evolution:
         s._save()
         s.prune()
 
-    def _choose_main(s, now):
+    def _rollback(s):
         main = s.main()
         value, n = s.real(main["id"])
         before = s.get(s.state["mains"][-1]) if s.state["mains"] else None
@@ -346,7 +457,11 @@ class Evolution:
                 s.state["banned"].append(main["id"])
                 s.state["main"] = s.state["mains"].pop()
                 return f"{main['name']} quitte le service : ses débats font moins réagir ({value:.2f} contre {old:.2f}). Retour à {before['name']}."
-        best = None
+
+    def _choose_main(s, now):
+        back, main, best = s._rollback(), s.main(), None
+        if back:
+            return back
         for g in s.state["population"]:
             # Only matches played after its birth: it was bred from the others.
             M = [m for m in s._graded() if m.start > g["born"]]
@@ -370,13 +485,13 @@ class Evolution:
         for g in s.state["population"]:
             r = s.grade(g)
             changes = sorted(((n, g["importances"][n], a) for n, a in s.importances.items() if abs(g["importances"][n] - a) >= 0.05), key=lambda x: -abs(x[1] - x[2]))
-            P.append({**{k: g[k] for k in ("id", "name", "engine", "sensitivity", "origin", "parents", "born")}, "grade": r["grade"], "parts": r["parts"], "main": g["id"] == s.main()["id"], "tests": sum(m.start > g["born"] for m in M),
+            P.append({**{k: g[k] for k in ("id", "name", "engine", "sensitivity", "origin", "parents", "born")}, "grade": r["grade"], "parts": r["parts"], "rules": round(float(np.dot(r["parts"], WEIGHTS)), 1), "agreement": None if (a := s.agreement(g, M)) is None else round(100 * a), "why": g.get("why", ""), "main": g["id"] == s.main()["id"], "tests": sum(m.start > g["born"] for m in M),
                       "changes": [[labels[n], x, a] for n, x, a in changes]})
         main, rival = s.main(), next((x for x in sorted(P, key=lambda x: -x["grade"]) if not x["main"]), None)
         rows = []
         for m in M:
             impacts = [t["impact"] for t in m.turns if t["impact"] is not None]
-            r = {"match": m.id, "start": m.start, "main": m.main, "turns": len(m.turns), "impact": round(100 * float(np.mean(impacts))), "passes": sum(t["impact"] == 0 for t in m.turns), "differences": []}
+            r = {"match": m.id, "start": m.start, "main": m.main, "turns": len(m.turns), "impact": round(100 * float(np.mean(impacts))), "passes": sum(t["impact"] == 0 for t in m.turns), "opinion": s.state["debates"].get(m.id), "differences": []}
             if rival:
                 g = s.get(rival["id"])
                 name = lambda t, i: None if i is None else m.names.get(t["players"][i], "?")
@@ -385,7 +500,7 @@ class Evolution:
                         r["differences"].append([t["sec"], m.names.get(t["actual"], "?"), name(t, i)])
             rows.append(r)
         return {"on": s.on, "kept": bool(s.folder), "main": main["name"], "rival": rival and rival["name"], "population": sorted(P, key=lambda x: -x["grade"]), "matches": rows,
-                "names": {g["id"]: g["name"] for g in s.state["population"]}, "journal": s.state["journal"][::-1], "fresh": s.state["fresh"], "needed": DAILY_MATCHES, "hour": DAILY_HOUR}
+                "names": {g["id"]: g["name"] for g in s.state["population"]}, "journal": s.state["journal"][::-1], "fresh": s.state["fresh"], "needed": DAILY_MATCHES, "hour": DAILY_HOUR, "jury": s.state["jury"]}
 
     def prune(s):
         """Old matches leave the disk."""

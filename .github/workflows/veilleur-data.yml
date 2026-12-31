@@ -1,0 +1,81 @@
+# Copies what the daily jury of the debates reads (deploy/veilleur/JURY.md) from the public site to the
+# branch "veilleur-debats". One GET request, no secret, only matches already aired. Some GitHub machines
+# cannot reach the VPS (about one in five): another one then takes over.
+name: Debates for the jury
+
+on:
+  workflow_dispatch:
+  # In case the jury cannot start it by itself.
+  schedule:
+    - cron: "17 3 * * *"
+
+concurrency:
+  group: veilleur-data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs: &outputs
+      copied: ${{ steps.read.outputs.copied }}
+    steps: &steps
+      - name: Read the debates
+        id: read
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://191-45-5-129.sslip.io' }}
+        run: |
+          mkdir out
+          if curl -fsS --max-time 40 --retry 2 --retry-delay 5 --retry-all-errors "$SITE_URL/api/veilleur/debats" -o out/debats.json && jq -e .dossier out/debats.json; then
+            echo "copied=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "This machine cannot read the site."
+            echo "copied=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Replace the branch
+        if: steps.read.outputs.copied == 'true'
+        run: |
+          # One commit without history: the branch never grows, main is not touched.
+          cd out
+          git init -q -b veilleur-debats
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add .
+          git commit -qm "Debates for the jury"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)" \
+            push -qf "https://github.com/${{ github.repository }}.git" veilleur-debats
+
+  copy-2:
+    needs: copy
+    if: needs.copy.outputs.copied == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs: *outputs
+    steps: *steps
+
+  copy-3:
+    needs: copy-2
+    if: needs.copy-2.outputs.copied == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs: *outputs
+    steps: *steps
+
+  copy-4:
+    needs: copy-3
+    if: needs.copy-3.outputs.copied == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs: *outputs
+    steps: *steps
+
+  unreachable:
+    needs: copy-4
+    if: needs.copy-4.outputs.copied == 'false'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "::error::No machine could read the site." && exit 1

@@ -13,11 +13,12 @@ public class VeilleurArbiterTests
 
     private sealed class Handler(HttpStatusCode status, string answer) : HttpMessageHandler
     {
-        public string? Body, Authorization;
+        public string? Body, Authorization, Address;
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            Body = await request.Content!.ReadAsStringAsync(cancellationToken);
+            Body = request.Content is { } content ? await content.ReadAsStringAsync(cancellationToken) : null;
+            Address = request.RequestUri?.PathAndQuery;
             Authorization = request.Headers.Authorization?.ToString();
             return new HttpResponseMessage(status) { Content = new StringContent(answer) };
         }
@@ -53,6 +54,19 @@ public class VeilleurArbiterTests
         var body = JsonDocument.Parse(handler.Body!).RootElement;
         Assert.Equal($"prd-{match:N}", body.GetProperty("match").GetString());
         Assert.Equal("Bonjour", body.GetProperty("debate").GetProperty("events")[0].GetProperty("text").GetString());
+    }
+
+    [Fact]
+    public async Task Asks_the_jury_file_for_the_given_matches_only()
+    {
+        var handler = new Handler(HttpStatusCode.OK, """{"dossier": 1}""");
+        var match = Guid.NewGuid();
+        Assert.Equal("""{"dossier": 1}""", await new VeilleurArbiter(new HttpClient(handler), new Uri("http://localhost:8787"), "jeton", "prd").JuryAsync([match], default));
+
+        Assert.Equal($"/jury?parties=prd-{match:N}", handler.Address);
+        Assert.Equal("Bearer jeton", handler.Authorization);
+        await Assert.ThrowsAsync<ProviderException>(() =>
+            new VeilleurArbiter(new HttpClient(new Handler(HttpStatusCode.Unauthorized, "{}")), new Uri("http://localhost:8787")).JuryAsync([match], default));
     }
 
     [Theory]

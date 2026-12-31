@@ -108,6 +108,23 @@ public static class ArenaApi
             return Results.Ok(games.Find(match.GameType) is { } module ? TimelinePacer.Pace(timeline, module.ReadingTime) : timeline);
         });
 
+        // For the daily jury of the debates (deploy/veilleur/JURY.md). Only what already aired: no spoiler, no advantage for the bets.
+        api.MapGet("/veilleur/debats", async (IServiceProvider services, MatchStore store, ChannelState state, CancellationToken ct) =>
+        {
+            if (services.GetService<AiArena.Core.Games.IFloorArbiter>() is not AiArena.Providers.VeilleurArbiter veilleur)
+                return Results.NotFound();
+            var onAir = state.Snapshot().Match?.MatchId;
+            var aired = (await store.ListAsync(MatchStatus.Completed, 40, newestFirst: true, ct)).Where(m => m.BroadcastCount > 0 && m.Id != onAir).Select(m => m.Id);
+            try
+            {
+                return Results.Content(await veilleur.JuryAsync(aired, ct), "application/json");
+            }
+            catch (Exception e) when (e is HttpRequestException or AiArena.Providers.ProviderException || (e is OperationCanceledException && !ct.IsCancellationRequested))
+            {
+                return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+            }
+        });
+
         api.MapGet("/stats", async (MatchStore store, bool? ranked, string? model, string? language, string? memory,
             string? personality, int? days, TimeProvider time, CancellationToken ct) =>
         {
