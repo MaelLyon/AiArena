@@ -59,8 +59,7 @@ class Match:
     def add(s, line, X):
         """line: {"t", "sec", "players", "S", "events": [[kind, actor, [players it is about], target, text]], "names"?}"""
         for kind, actor, about, *more in line["events"]:
-            if more:
-                s.text.append([kind, actor, *more])
+            s.text.append([kind, actor, *(more or [None, ""])])      # matches recorded before the texts were kept
             if kind in ("message", "pass") and s.open and actor in s.turns[-1]["players"]:
                 s.open = False
                 s.turns[-1]["actual"] = actor
@@ -342,7 +341,7 @@ class Evolution:
     def dossier(s, matches, labels):
         """What Claude judges: the debates of these matches he has not read yet, and the configurations."""
         now = time.time()
-        M = sorted((m for m in s._graded() if m.id in matches and m.id not in s.state["debates"] and m.text and len(m.text) == m.seen and now - m.last >= IDLE), key=lambda m: m.start)[-JURY_MATCHES:]
+        M = sorted((m for m in s._graded() if m.id in matches and m.id not in s.state["debates"] and now - m.last >= IDLE), key=lambda m: m.start)[-JURY_MATCHES:]
         shown, about = [], {}
         for m in M:
             about[m.id] = s.moments(m)

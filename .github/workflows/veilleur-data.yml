@@ -1,5 +1,6 @@
 # Copies what the daily jury of the debates reads (deploy/veilleur/JURY.md) from the public site to the
-# branch "veilleur-debats". One GET request, no secret, only matches already aired. Some GitHub machines
+# branch "veilleur-debats". GET requests only, no secret, only matches already aired:
+# the turns noted by the Veilleur (debats.json) and the same matches as the arena recorded them (matches/). Some GitHub machines
 # cannot reach the VPS (about one in five): another one then takes over.
 name: Debates for the jury
 
@@ -28,8 +29,12 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://191-45-5-129.sslip.io' }}
         run: |
-          mkdir out
+          mkdir -p out/matches
           if curl -fsS --max-time 40 --retry 2 --retry-delay 5 --retry-all-errors "$SITE_URL/api/veilleur/debats" -o out/debats.json && jq -e .dossier out/debats.json; then
+            for id in $(jq -r '.matches[].match | split("-")[-1]' out/debats.json | grep -E '^[0-9a-f]{32}$'); do
+              curl -fsS --max-time 40 --retry 3 --retry-delay 5 "$SITE_URL/api/matches/$id/timeline" \
+                | jq -c 'del(.costUsd) | del(.items[].decision)' > "out/matches/$id.json" || rm -f "out/matches/$id.json"
+            done
             echo "copied=true" >> "$GITHUB_OUTPUT"
           else
             echo "This machine cannot read the site."

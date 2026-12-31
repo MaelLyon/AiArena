@@ -4,9 +4,10 @@ python jury.py debats  FILE             the debates to judge, without saying whi
 python jury.py bilan   FILE OPINION     what these verdicts say about each configuration
 python jury.py verifie FILE OPINION     what the service would refuse
 
-FILE comes from the site (/api/veilleur/debats), OPINION is written by Claude. The service checks the opinion with
+FILE comes from the site (/api/veilleur/debats), with the matches of the arena beside it (matches/<id>.json, from
+/api/matches/<id>/timeline): link() puts the two together. OPINION is written by Claude. The service checks the opinion with
 read() too: whatever it says, it can only name configurations, move importances and give notes."""
-import json, sys
+import json, os, sys
 
 NOBODY = "personne"
 
@@ -51,20 +52,77 @@ def clock(s):
     return f"{int(s) // 60}:{int(s) % 60:02d}"
 
 
+# What the Veilleur calls the events of the arena, and who they are about.
+KINDS = {"speech": ("message", "actor"), "vote_cast": ("vote", "actor"), "player_killed": ("out", "target"), "player_eliminated": ("out", "target")}
+HIDDEN = {"game_started", "role_assigned", "discussion_ended", "message_interrupted", "game_ended"}
+
+
+def link(m, t):
+    """The turns noted by the Veilleur, inside the whole match recorded by the arena: texts, roles, nights, votes.
+    -> [(number of the event for the Veilleur or None, line)], or None when the two do not tell the same match"""
+    names = {x["seat"]: x["name"] for x in t["seats"]}
+    events = iter(sorted((i["event"] for i in t["items"] if i.get("event")), key=lambda e: e["sequence"]))
+
+    def line(e):
+        who, whom = names.get(e.get("actor")), names.get(e.get("target"))
+        if e["type"] == "speech":
+            return f"{who}: {text(e.get('text'), 1000)}"
+        parts = [e["type"], who, whom and f"-> {whom}", e.get("text") and f"\"{text(e['text'], 1000)}\"", " ".join(f"{k}={v}" for k, v in (e.get("data") or {}).items())]
+        return ("[" if e["visibility"] == "Public" else "[secret: ") + " ".join(p for p in parts if p) + "]"
+
+    out = []
+    for n, (kind, who, _, _) in enumerate(m["events"]):
+        if kind == "pass":
+            out.append((n, f"[{who} does not want to speak]"))
+            continue
+        for e in events:
+            if e["type"] in KINDS:
+                if KINDS[e["type"]][0] != kind or names.get(e.get(KINDS[e["type"]][1])) != who:
+                    return None
+                out.append((n, line(e)))
+                break
+            if e["type"] not in HIDDEN:
+                out.append((None, line(e)))
+        else:
+            return None
+    return out + [(None, line(e)) for e in events if e["type"] not in HIDDEN]
+
+
+def load(path):
+    """The debates, linked to the matches of the arena when they are beside FILE (matches/<id>.json)."""
+    with open(path, encoding="utf-8") as f:
+        d = json.load(f)
+    kept = []
+    for m in d["matches"]:
+        file = os.path.join(os.path.dirname(os.path.abspath(path)), "matches", m["match"].split("-")[-1] + ".json")
+        m["lines"] = None
+        if os.path.exists(file):
+            with open(file, encoding="utf-8") as f:
+                m["arena"] = json.load(f)
+            m["lines"] = link(m, m["arena"])
+        if m["lines"] is None and any(e[0] == "message" and e[3] for e in m["events"]):
+            m["lines"] = [(n, f"{who}: {said}" if kind == "message" else f"[{kind} {who}{' -> ' + whom if whom else ''}]") for n, (kind, who, whom, said) in enumerate(m["events"])]
+        if m["lines"] is None:
+            print(f"(match {m['match']} left out: its texts were not found)", file=sys.stderr)
+        else:
+            kept.append(m)
+    d["matches"] = kept
+    return d
+
+
 def debates(d):
     print(f"dossier {d['dossier']}. {len(d['matches'])} matches to judge.\n")
     for m in d["matches"]:
         print(f"=== MATCH {m['match']} ({len(m['moments'])} moments)")
+        if "arena" in m:
+            print("Players: " + ", ".join(f"{x['seat']} {x['name']} ({x.get('role')}, {x.get('personality')})" for x in m["arena"]["seats"]))
         at = {}
         for x in m["moments"]:
             at.setdefault(x["after"], []).append(x)
-        for i, (kind, who, whom, said) in enumerate(m["events"] + [["end", None, None, ""]]):
-            for x in at.get(i, []):
-                print(f"  >>> MOMENT {x['id']} (debate at {clock(x['sec'])}): who should speak now? {' | '.join(x['options'])}")
-            if kind == "message":
-                print(f"{who}: {said}")
-            elif kind != "end":
-                print(f"[{who} " + {"pass": "does not want to speak", "vote": f"votes against {whom}", "out": "is out of the game"}.get(kind, kind) + "]")
+        for n, line in m["lines"]:
+            for x in at.pop(n, []):
+                print(f"  >>> MOMENT {x['id']} (at {clock(x['sec'])}): who should speak now? {' | '.join(x['options'])}")
+            print(line)
         print()
 
 
@@ -76,6 +134,10 @@ def results(d, opinion):
         same = sum(c["choices"][k] == verdicts[k] for k in known)
         print(f"{c['id']:>4} {c['name']}{' MAIN' if c['main'] else ''} | agrees with you {same}/{len(known)} | rules {c['rules']} | parts (reactions, answers, balance) {c['parts']} | opinions before {c['agreement']} | matches since birth {c['tests']} | {c['engine']} {c['sensitivity']:+} | from {c['parents']}")
         print("       " + (", ".join(f"{n} {a}->{x}" for n, x, a in c["changes"][:12]) or "starting values"))
+    print("\nHow these matches ended:")
+    for m in d["matches"]:
+        if "arena" in m:
+            print(f"   {m['match']}: {m['arena'].get('outcome')} wins ({m['arena'].get('reason')}) | your note {opinion.get('debates', {}).get(m['match'], {}).get('note')}")
     print("\nMatches led by each main one (your notes, share of reactions):")
     for l in d["led"]:
         print("  ", l)
@@ -85,8 +147,7 @@ def results(d, opinion):
 def main():
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
-    with open(sys.argv[2], encoding="utf-8") as f:
-        d = json.load(f)
+    d = load(sys.argv[2])
     if sys.argv[1] == "debats":
         return debates(d)
     with open(sys.argv[3], encoding="utf-8") as f:

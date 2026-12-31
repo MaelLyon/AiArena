@@ -38,7 +38,7 @@ spoken least (30 %). Every turn is kept, so a new configuration is graded on the
 - Once a day, Claude reads the debates and says who should have spoken where the configurations disagree, without knowing who chose what
   ([`JURY.md`](JURY.md), [`jury.py`](jury.py)). His verdicts count for half of the grade of these matches. He chooses who stays, the main one and
   the children; the service refuses what goes beyond its limits. The exchange goes through two branches: `veilleur-debats` (workflow
-  `veilleur-data.yml`, only matches already aired) and `claude/veilleur-avis`. `VEILLEUR_AVIS=` (empty) does without him.
+  `veilleur-data.yml`, only matches already aired, with the whole match recorded by the arena beside the turns noted here: `jury.py` links the two) and `claude/veilleur-avis`. `VEILLEUR_AVIS=` (empty) does without him.
 - Without his opinion for 36 hours, the rules decide every night at 3:00 UTC, once 3 new matches are played: the main one is chosen, then only the best half stays. To become the
   main one, a configuration must be ahead by 3 points on the matches played since its birth, 5 at least, and better in
   two thirds of them. If the debates of a new main one get fewer reactions, the one before it comes back.

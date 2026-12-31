@@ -142,4 +142,25 @@ with tempfile.TemporaryDirectory() as folder:
         assert e.main()["id"] == 5 and len(old & {g["id"] for g in e.state["population"]}) == evolution.SIZE // 2
     finally:
         evolution.time.time = late
+
+# A match recorded before the texts were kept: still offered, and linked to what the arena recorded.
+with tempfile.TemporaryDirectory() as folder:
+    e = evolution.Evolution(service.network, signals, seeds, folder)
+    play(e, "prd-old")
+    path = veilleur.os.path.join(folder, "parties", "prd-old.jsonl")
+    with open(path, encoding="utf-8") as f:
+        rows = [json.loads(x) for x in f]
+    for x in rows[1:]:
+        x["events"] = [v[:3] for v in x["events"]]
+        x["t"] -= 2 * evolution.IDLE
+    with open(path, "w", encoding="utf-8") as f:
+        f.writelines(json.dumps(x) + "\n" for x in rows)
+    [m] = evolution.Evolution(service.network, signals, seeds, folder).dossier({"prd-old"}, {n: n for n in names})["matches"]
+    assert m["events"][0] == ["message", "B", None, ""], m["events"][0]
+    event = lambda i, type, **k: {"event": {"sequence": i, "type": type, "visibility": "Public", **k}}
+    arena = {"seats": [{"seat": p, "name": n} for p, n in enumerate("ABCD")], "items": [event(0, "day_started")] + [event(i + 1, "speech", actor=1 + i % 2, text=f"message {i}") for i in range(12)] + [event(20, "game_ended")]}
+    lines = jury.link(m, arena)
+    assert lines[0] == (None, "[day_started]") and lines[1] == (0, "B: message 0") and len(lines) == 13, lines
+    arena["items"][3]["event"]["actor"] = 0
+    assert jury.link(m, arena) is None, "another match is never mixed in"
 print("OK")
