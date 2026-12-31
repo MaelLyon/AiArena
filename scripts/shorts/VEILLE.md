@@ -96,8 +96,13 @@ Lu dans les résumés de recherche. Question du jour : pourquoi les vues chutent
 | 30/12, 8 h 50 | 16e | la gaffe | 34 h | 21 | 1 | pas encore donnée |
 | 30/12, 8 h 50 | 20a | le silence | 16 h | 5 | 1 | pas encore donnée |
 | 30/12, 8 h 50 | 17c | conteur | 10 h | 1 | 1 | pas encore donnée |
+| 31/12, 8 h 50 | 15a | la gaffe | 16 h | 276 | 5 | pas encore donnée ; premier commentaire d'un spectateur |
+| 31/12, 8 h 50 | 15c | ce qu'il dit, ce qu'il pense | 4 j | 101 | 4 | 73 % (28 s), flux 81 |
+| 31/12, 8 h 50 | 16e | la gaffe | 3 j | 22 | 2 | 65 % (23 s), flux 18 |
+| 31/12, 8 h 50 | 18a, 20a, 17c, 14a | | 10 h à 3 j | 12, 10, 1, 13 | 2, 2, 2, 1 | flux 2 pour la 18a, les autres pas encore |
 
-**Le rythme, piste du 30/12.** Tant qu'il sortait un short par jour (17, 25, 19 ; du 23 au 24/12), YouTube les a tous montrés dans le flux (60 à 600 vues). Depuis les deux par jour (25/12), un seul sur dix l'a été : la 15c. Ce n'est pas une preuve : la chaîne était neuve, et un début est souvent aidé. À essayer : une semaine à un par jour, si le propriétaire est d'accord.
+**L'heure et le rythme, au 31/12** (remplace la piste du 30/12). Depuis les deux par jour (25/12) : à 18 h, 2 shorts sur 6 ont vraiment été montrés (15c, 101 vues ; 15a, 276) ; à minuit, aucun sur 6 (22 vues au plus). Avant, à un par jour : 3 sur 3. Le créneau de minuit ne rapporte donc rien pour l'instant. Proposé au propriétaire : un par jour, à 18 h.
+
 
 **D'où viennent les vues** (28/12, `action=stats`, lignes « From: »). Flux Shorts : 25, 604 ; 17, 86 ; 19, 59 ; 23, 1 ; 24a, 0. Le reste vient surtout de la page de la chaîne, donc en partie de nous. Deux conséquences :
 - la 23 et la 24a n'ont presque pas été montrées dans le flux : leurs vues ne disent rien de leur qualité ;
