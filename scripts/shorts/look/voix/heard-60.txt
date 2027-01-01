@@ -1,0 +1,53 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+take 24 0 4.1 s
+take 24 1 4.7 s
+take 24 2 4.6 s
+take 27 0 3.5 s
+take 27 1 3.3 s
+take 27 2 2.6 s
+take 31 0 4.2 s
+take 31 1 3.9 s
+take 31 2 4.1 s
+take 32 0 2.8 s
+take 32 1 3.2 s
+take 32 2 3.6 s
+take 53 0 5.0 s
+take 53 1 5.1 s
+take 53 2 4.9 s
+take 77 0 2.2 s
+take 77 1 2.1 s
+take 77 2 2.1 s
+take 1 0 4.5 s
+take 1 1 4.2 s
+take 1 2 5.1 s
+take 2 0 5.0 s
+take 2 1 4.8 s
+take 2 2 5.1 s
+take 3 0 1.7 s
+take 3 1 1.8 s
+take 3 2 2.0 s
+take 4 0 1.8 s
+take 4 1 1.8 s
+take 4 2 1.8 s
+take 5 0 4.2 s
+take 5 1 4.6 s
+take 5 2 4.9 s
+take 6 0 1.3 s
+take 6 1 1.4 s
+take 6 2 1.5 s
+1 take 1 3.8s ok | A@0.00 secret@0.02 werewolf@0.10 has@0.26 one@0.32 rule.@0.39 Never@0.57 say@0.63 you@0.71 are@0.77 a@0.81 werewolf.@0.83
+2 take 1 4.0s ok | In@0.00 this@0.02 village@0.07 it's@0.15 chat@0.23 GPT.@0.29 It@0.57 wants@0.60 to@0.65 be@0.70 mayor,@0.73 it@0.85 thinks.@0.86
+24 take 0 4.1s ok | I@0.00 need@0.02 to@0.06 blend@0.11 in@0.17 and@0.25 avoid@0.30 drawing@0.36 attention@0.45 to@0.55 myself@0.63 as@0.73 a@0.81 werewolf.@0.83
+3 take 0 1.5s ok | then@0.00 in@0.16 front@0.31 of@0.46 everyone.@0.58
+27 take 1 3.0s ok | As@0.00 a@0.04 werewolf,@0.08 I@0.30 can@0.35 provide@0.41 strong@0.51 leadership.@0.66
+31 take 1 3.6s ok | Wait,@0.00 did@0.22 Chachi@0.25 BT@0.38 just@0.45 say@0.57 she@0.64 is@0.71 a@0.74 werewolf?@0.78
+32 take 0 2.8s ok | I@0.00 may@0.03 be@0.09 a@0.15 werewolf,@0.19 but@0.45 I@0.47 can@0.51 lead@0.58 us@0.65 to@0.71 victory.@0.76
+4 take 2 1.4s ok | They@0.00 ask@0.08 it@0.27 to@0.37 explain.@0.45
+53 take 0 4.6s ok | My@0.00 confession@0.02 might@0.12 look@0.18 strange,@0.22 but@0.41 it@0.46 shows@0.48 my@0.53 willingness@0.58 to@0.66 be@0.74 transparent.@0.76
+5 take 2 3.9s ok | They@0.00 voted@0.03 out,@0.10 but@0.26 even@0.32 then,@0.37 Claude@0.50 thinks@0.58 this@0.64 confession@0.70 is.@0.83
+77 take 2 2.1s ok | most@0.00 likely@0.11 a@0.31 bluff@0.43 or@0.52 a@0.66 trap.@0.72
+6 take 2 1.1s ok | It@0.00 was@0.09 not@0.25 a@0.44 bluff.@0.55
