@@ -6,11 +6,12 @@ matches: who would it have asked? The grade (0 to 100) of a match has three part
   impact   40 %  agree with the choices that made others react, disagree with the players who passed;
   answer   30 %  ask one of the players who have just been accused or questioned;
   balance  30 %  ask those who have spoken least in this debate.
-Once a day Claude reads the debates and says who should have spoken when the configurations disagree (jury.py). His verdicts
+Once a day Claude reads the debates and says who should speak, before seeing what follows (jury.py). His verdicts
 then count for half of the grade, and he chooses who stays, the main one and the children. Without him, the rules do it.
+The verdicts given with hindsight, before 2027-01-02, are kept apart: they no longer count once there are blind ones.
 It grades choices, not debates: after another choice, the debate would have gone another way. That is why the main
 configuration is also judged on its own matches, and leaves if they are worse."""
-import json, os, queue, sys, threading, time, urllib.request
+import json, os, queue, random, sys, threading, time, urllib.request
 
 import numpy as np
 
@@ -27,16 +28,10 @@ FALL = 0.12                   # drop of the real impact that sends the main one 
 TIE = 0.02                    # the game draws lots between urges this close
 WEIGHTS = np.array([0.4, 0.3, 0.3])
 JOURNAL = 200
-JURY_MATCHES, JURY_MOMENTS = 8, 12   # matches shown to Claude at once, moments of each
+JURY_MATCHES, JURY_MOMENTS = 8, 12   # matches shown to Claude at once, disputed turns of each
+JURY_AGREED = 6               # and turns where they all agree, drawn at random
 JURY_PROOF = 3                # matches since its birth for Claude to make it the main one
 JURY_EVERY, JURY_SILENCE = 600, 36 * 3600   # seconds between two looks for his opinion; without one for that long, the rules sort
-
-
-def formula(X, A, S, up):
-    """What the network of Awaike was trained to imitate (_tirage in debat/moteur.py), computed exactly."""
-    urge = 1 - np.prod(1 - (X * A)[:, up], 1)
-    urge = urge * np.prod(1 - X[:, ~up] * np.minimum(1, 1.1 * A[:, ~up]), 1)
-    return 1 / (1 + np.exp(-12 * (urge - (0.8 - 0.6 * S))))
 
 
 def load_seeds(path, names):
@@ -92,12 +87,14 @@ class Evolution:
         s.names, s.up = [x["name"] for x in signals], np.array([x["effect"] == "up" for x in signals])
         s.importances = {x["name"]: x["importance"] for x in signals}
         s.hot = [s.names.index(n) for n in ("accused", "questioned") if n in s.names]
-        s.state = {"next": 1, "main": 0, "population": [], "journal": [], "sorted": [], "fresh": 0, "day": None, "banned": [], "mains": [], "verdicts": {}, "debates": {}, "jury": {"dossier": 0, "t": 0, "why": ""}}
+        s.state = {"next": 1, "main": 0, "population": [], "journal": [], "sorted": [], "fresh": 0, "day": None, "banned": [], "mains": [], "verdicts": {}, "blind": {}, "debates": {}, "jury": {"dossier": 0, "t": 0, "why": ""}}
         if folder:
             os.makedirs(os.path.join(folder, "parties"), exist_ok=True)
             if os.path.exists(s._file()):
                 with open(s._file(), encoding="utf-8") as f:
                     s.state.update(json.load(f))
+                # What was learned with other signals no longer applies.
+                s.state["population"] = [g for g in s.state["population"] if g.get("signals", s.names) == s.names]
                 for g in s.state["population"]:       # signals may have been added or removed since
                     g["importances"] = {n: g["importances"].get(n, a) for n, a in s.importances.items()}
                     if g["id"] == 0:
@@ -135,14 +132,20 @@ class Evolution:
     def urges(s, g, X, S):
         A = np.tile(np.array([g["importances"][n] for n in s.names]), (len(X), 1))
         S = np.clip(S + g["sensitivity"], 0, 1)
-        return formula(X, A, S, s.up) if g["engine"] == "formula" else s.network.envies(X, A, S)
+        if g["engine"] == "network":
+            return s.network.envies(X, A, S)
+        choix = s.network.choix
+        notes = choix.formule(X, A, S, np.where(s.up, 1, -1))
+        if g["engine"] == "learned":             # compares the candidates: X must hold those of one turn
+            notes = notes + choix.Reseau(len(s.names), {k: np.array(v) for k, v in g["net"].items()}).corriger(X, notes)
+        return choix.envie(notes)
 
     def sane(s, g):
         """Quiet when nothing happens, awake when spoken to."""
         X = np.zeros((1 + len(s.hot), len(s.names)))
         for i, j in enumerate(s.hot):
             X[i + 1, j] = 1
-        P = s.urges(g, X, np.full(len(X), 0.5))
+        P = np.concatenate([s.urges(g, x[None], np.array([0.5])) for x in X])        # each one alone, not candidates of a same turn
         return P[0] < 0.4 and (P[1:] > 0.5).all()
 
     def _child(s):
@@ -157,7 +160,7 @@ class Evolution:
             for n in s.names:
                 if g.random() < (0.3 if bold else 0.15):
                     genes[n] = g.uniform(0.05, 1) if bold and g.random() < 0.5 else np.clip(genes[n] * np.exp(g.normal(0, 0.7 if bold else 0.25)), 0.05, 1)
-            engine = (a if g.random() < 0.5 else b)["engine"]
+            engine = "network" if (a if g.random() < 0.5 else b)["engine"] == "network" else "formula"
             if bold and g.random() < 0.3:
                 engine = "formula" if engine == "network" else "network"
             sensitivity = np.clip((a["sensitivity"] + b["sensitivity"]) / 2 + g.normal(0, 0.15 if bold else 0.04), -0.4, 0.4)
@@ -180,7 +183,10 @@ class Evolution:
         key = (g["id"], m.id, len(m.turns), m.seen, "choices")
         if key in s.cache or not m.turns:
             return s.cache.get(key, [])
-        P = s.urges(g, np.concatenate([t["X"] for t in m.turns]).astype(float), np.concatenate([t["S"] for t in m.turns]).astype(float))
+        if g["engine"] == "learned":
+            P = np.concatenate([s.urges(g, t["X"].astype(float), t["S"].astype(float)) for t in m.turns])
+        else:
+            P = s.urges(g, np.concatenate([t["X"] for t in m.turns]).astype(float), np.concatenate([t["S"] for t in m.turns]).astype(float))
         out, k = [], 0
         for t in m.turns:
             p, k = P[k:k + len(t["players"])], k + len(t["players"])
@@ -227,32 +233,25 @@ class Evolution:
         return {"grade": round(float(each.mean()), 1), "parts": [round(100 * float(x)) for x in T.mean(0)], "each": {m.id: round(float(x), 1) for m, x in zip(M, each)}}
 
     def moments(s, m):
-        """The turns where the configurations would have asked different players, the most disputed first."""
-        L = []
+        """The turns Claude judges: the most disputed, and some where all the configurations agree, drawn at random."""
+        L, agreed = [], []
         for i, t in enumerate(m.turns):
             if t["impact"] is not None:
                 asked = [s._asked(g, m, i) for g in s.state["population"]]
                 if len(set(asked)) > 1:
-                    L.append((max(map(asked.count, asked)), i, sorted(set(asked), key=lambda n: (n == jury.NOBODY, n))))
-        return [(f"{m.id}:{i}", i, options) for _, i, options in sorted(L)[:JURY_MOMENTS]]
-
-    def unanimous(s, m):
-        """The turns where they would all have asked the same player: Claude may say that they are all wrong."""
-        L = []
-        for i, t in enumerate(m.turns):
-            if t["impact"] is not None:
-                asked = {s._asked(g, m, i) for g in s.state["population"]}
-                if len(asked) == 1:
-                    L.append({"id": f"{m.id}:{i}", "after": t["after"], "common": asked.pop(), "options": [m.names.get(p, "?") for p in t["players"]] + [jury.NOBODY]})
-        return L
+                    L.append((max(map(asked.count, asked)), i))
+                else:
+                    agreed.append(i)
+        return sorted([i for _, i in sorted(L)[:JURY_MOMENTS]] + random.Random(m.id).sample(agreed, min(JURY_AGREED, len(agreed))))
 
     def _asked(s, g, m, i):
         c = s.choices(g, m)[i]
         return jury.NOBODY if c is None else m.names.get(m.turns[i]["players"][c], "?")
 
     def agreement(s, g, matches):
-        """Share of the verdicts of Claude that this configuration follows, or None"""
-        L = [s._asked(g, m, int(i)) == name for m in matches for i, name in s.state["verdicts"].get(m.id, {}).items() if int(i) < len(m.turns)]
+        """Share of the verdicts of Claude that this configuration follows, or None. One that learned from verdicts is judged on later matches only."""
+        verdicts = s.state["blind"] or s.state["verdicts"]
+        L = [s._asked(g, m, int(i)) == name for m in matches if g["engine"] != "learned" or m.start > g["born"] for i, name in verdicts.get(m.id, {}).items() if int(i) < len(m.turns)]
         return sum(L) / len(L) if L else None
 
     def real(s, id):
@@ -305,7 +304,7 @@ class Evolution:
 
     def _save(s):
         del s.state["journal"][:-JOURNAL], s.state["sorted"][:-KEPT]
-        for k in ("verdicts", "debates"):
+        for k in ("verdicts", "blind", "debates"):
             s.state[k] = {m: v for m, v in s.state[k].items() if m in s.matches}
         if s.folder:
             with open(s._file() + ".tmp", "w", encoding="utf-8") as f:
@@ -349,39 +348,62 @@ class Evolution:
         return [g["id"] for g in s.state["population"] if g["id"] not in s.state["banned"] and (s._safe(g) or sum(m.start > g["born"] for m in s._graded()) >= JURY_PROOF)]
 
     def dossier(s, matches, labels):
-        """What Claude judges: the debates of these matches he has not read yet, and the configurations."""
+        """What Claude judges: the debates of these matches he has not judged blind yet, and the configurations."""
         now = time.time()
-        M = sorted((m for m in s._graded() if m.id in matches and m.id not in s.state["debates"] and now - m.last >= IDLE), key=lambda m: m.start)[-JURY_MATCHES:]
+        M = sorted((m for m in s._graded() if m.id in matches and m.id not in s.state["blind"] and now - m.last >= IDLE), key=lambda m: m.start)[-JURY_MATCHES:]
         shown, about = [], {}
         for m in M:
             about[m.id] = s.moments(m)
             name = lambda p: m.names.get(p, "?") if p is not None else None
             shown.append({"match": m.id, "events": [[k, name(a), name(b), text] for k, a, b, text in m.text],
-                          "moments": sorted(({"id": id, "after": m.turns[i]["after"], "sec": m.turns[i]["sec"], "options": o} for id, i, o in about[m.id]), key=lambda x: x["after"]), "turns": s.unanimous(m)})
+                          "moments": [{"id": f"{m.id}:{i}", "after": m.turns[i]["after"], "sec": m.turns[i]["sec"], "options": [name(p) for p in m.turns[i]["players"]] + [jury.NOBODY]} for i in about[m.id]]})
         L = s.read(labels)["population"]
         for c in L:
             g = s.get(c["id"])
-            c["importances"], c["choices"] = g["importances"], {id: s._asked(g, m, i) for m in M for id, i, _ in about[m.id]}
+            c["importances"], c["choices"] = g["importances"], {f"{m.id}:{i}": s._asked(g, m, i) for m in M for i in about[m.id]}
             c["changes"] = [[n, g["importances"][n], a] for n, a in sorted(s.importances.items(), key=lambda x: -abs(g["importances"][x[0]] - x[1])) if abs(g["importances"][n] - a) >= 0.05]
         led = []
         for id in sorted({m.main for m in s._graded()}):
             value, n = s.real(id)
             notes = [s.state["debates"][m.id]["note"] for m in s._graded() if m.main == id and m.id in s.state["debates"]]
             led.append({"id": id, "matches": n, "reactions": round(100 * value), "note": round(sum(notes) / len(notes)) if notes else None})
-        return {"dossier": round(now), "matches": shown, "judged": s.judged(matches), "main": s.main()["id"], "eligible": s.eligible(), "configurations": L, "led": led,
+        return {"dossier": round(now), "blind": True, "matches": shown, "judged": s.judged(matches), "main": s.main()["id"], "eligible": s.eligible(), "configurations": L, "led": led,
                 "signals": [{"name": n, "label": labels[n], "effect": "up" if u else "down", "start": s.importances[n]} for n, u in zip(s.names, s.up)]}
 
     def judged(s, matches):
-        """The turns Claude has judged in these matches, with the signals of every candidate: to compare the network and the formula on real choices."""
+        """The turns Claude has judged in these matches, with the signals of every candidate: to compare the network and the formula on real choices.
+        blind: he had not seen what follows. A turn may be there twice, once of each kind."""
         out = []
-        for id, verdicts in s.state["verdicts"].items():
+        for id, verdicts, blind in [(id, v, k == "blind") for k in ("verdicts", "blind") for id, v in s.state[k].items()]:
             m = s.matches.get(id) if id in matches else None
             for i, name in sorted(verdicts.items(), key=lambda x: int(x[0])) if m else ():
                 if int(i) < len(m.turns):
                     t = m.turns[int(i)]
-                    out.append({"match": id, "turn": int(i), "choice": None if name == jury.NOBODY else name, "asked": None if t["actual"] is None else m.names.get(t["actual"], "?"),
+                    out.append({"match": id, "turn": int(i), "blind": blind, "choice": None if name == jury.NOBODY else name, "asked": None if t["actual"] is None else m.names.get(t["actual"], "?"),
                                 "players": [m.names.get(p, "?") for p in t["players"]], "S": [round(float(x), 3) for x in t["S"]], "X": [[round(float(v), 3) for v in x] for x in t["X"]]})
         return out
+
+    def learn(s):
+        """A network corrects the formula after the blind verdicts. Awaike keeps it only if it does better on matches it has not seen.
+        -> (its weights or None, what to tell)"""
+        c = s.network.learner()
+        A = [s.importances[n] for n in s.names]
+        for id, verdicts in s.state["blind"].items():
+            m = s.matches.get(id)
+            for i, name in verdicts.items() if m else ():
+                t = m.turns[int(i)] if int(i) < len(m.turns) else {"players": []}
+                names = [m.names.get(p, "?") for p in t["players"]]
+                if name in names or (names and name == jury.NOBODY):
+                    c.choisir(t["X"], [A] * len(names), t["S"], None if name == jury.NOBODY else names.index(name), id)
+        r = c.apprendre()
+        k = r.get("controle")
+        if not k:
+            return None, ""
+        net = {k: v.tolist() for k, v in c.reseau.p.items()} if r["appris"] else None
+        if net and not s.sane({"engine": "learned", "net": net, "sensitivity": 0, "importances": s.importances}):
+            return None, "Le réseau entraîné réagit mal aux cas simples : il n'est pas gardé."
+        return (net,
+                f"Réseau entraîné sur {k['exemples']} choix à l'aveugle : {100 * k['entraine']:.0f} % de bons choix sur des parties jamais vues, contre {100 * k['depart']:.0f} % pour la formule. " + ("Il entre en lice." if r["appris"] else "Pas assez sûr : il n'est pas gardé."))
 
     def apply(s, o, now):
         """Claude decides, within limits: half may leave, the main one must have been tried, and worse debates undo it."""
@@ -389,19 +411,30 @@ class Evolution:
         for id, name in o["moments"].items():
             match, _, turn = id.rpartition(":")
             if match in s.matches and turn.isdigit():
-                s.state["verdicts"].setdefault(match, {})[turn] = name
+                if o["blind"]:
+                    s.state["blind"].setdefault(match, {}).setdefault(turn, name)        # a blind verdict never changes
+                else:
+                    s.state["verdicts"].setdefault(match, {})[turn] = name
         s.state["debates"].update({k: v for k, v in o["debates"].items() if k in s.matches})
         text = s._rollback()
         if not text and o["main"] != s.main()["id"] and o["main"] in s.eligible():
             before, g = s.main(), s.get(o["main"])
             s.state["mains"], s.state["main"] = [before["id"]], g["id"]
             text = f"{g['name']} devient la principale, à la place de {before['name']}."
-        text = " ".join(x for x in (text or f"{s.main()['name']} reste la principale.", o["why"]) if x)
+        net, learned = s.learn()
+        text = " ".join(x for x in (text or f"{s.main()['name']} reste la principale.", o["why"], learned) if x)
         notes = {g["id"]: s.grade(g)["grade"] for g in s.state["population"]}
         out = sorted((g for g in s.state["population"] if g["id"] not in o["keep"] and not s._safe(g)), key=lambda g: notes[g["id"]])[:SIZE // 2]
         parents = {g["id"]: g for g in s.state["population"]}
+        if net:                                          # takes the place of the one before it, else of the worst
+            others = sorted((g for g in s.state["population"] if g not in out and not s._safe(g)), key=lambda g: (g["engine"] != "learned", notes[g["id"]]))
+            out += [g for i, g in enumerate(others) if g["engine"] == "learned" or (i == 0 and not out)]
         s._remove(out)
         new = []
+        if net:
+            g = s._born(f"Apprise N° {s.state['next']}", "learned", {}, 0, "apprentissage")
+            g.update(net=net, signals=s.names)
+            new.append(g)
         for c in o["children"]:
             p = parents.get(c["parent"])
             if p and len(s.state["population"]) < SIZE:

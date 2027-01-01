@@ -40,7 +40,7 @@ class BadRequest(ValueError):
 def build(awaike, signals, saved=None):
     """saved: file of an already trained network; trained and written there when missing or made for other signals."""
     sys.path[:0] = [os.path.join(awaike, "debat"), os.path.join(awaike, "poc_taches")]
-    import moteur, veille
+    import choix, moteur, veille
 
     class Network(moteur.ReseauDebat):
         """Awaike's debate network with our inputs instead of its nine signals."""
@@ -64,7 +64,11 @@ def build(awaike, signals, saved=None):
                 np.savez(saved, key=s.key, **p)
             return p, replay
 
-    return Network()
+    network = Network()
+    # What learns from real choices, with our signals: the formula, corrected by a small network that compares the candidates.
+    described = moteur.lire_signaux({x["name"]: {"effet": "baisse" if x["effect"] == "down" else "hausse", "importance": x["importance"]} for x in signals}, False)
+    network.choix, network.learner = choix, lambda: moteur.Cerveau(**described)
+    return network
 
 
 def clean(match):
@@ -200,7 +204,11 @@ class Service:
             s.changed.notify_all()
 
     def describe(s):
-        """The network, for the dashboard. It never learns here: always the starting one."""
+        """What gives the floor, for the dashboard: the formula, corrected or not by what it has learned, or the starting network."""
+        main = s.evolution.main() if s.evolution.on else None
+        if main and main["engine"] != "network":
+            return {"formule": True, "version": 0, "versions": [0], "oui": 0, "non": 0, "choix": 0, "minimum": 20, "minimum_choix": s.network.choix.MINIMUM_CHOIX, "signaux": {n: label for (n, _), label in zip(s.signals, s.labels)},
+                    "importances": [main["importances"][n] for n, _ in s.signals], "signe": s.network.signe.tolist(), "leve": [], "controles": {}, "suite": [], "correction": main.get("net")}
         p, layers = s.network.p, len(s.network.couches)
         return {"version": 0, "versions": [0], "oui": 0, "non": 0, "minimum": 20, "signaux": {n: label for (n, _), label in zip(s.signals, s.labels)}, "importances": [s.evolution.main()["importances"][n] for n, _ in s.signals] if s.evolution.on else s.importances, "signe": s.network.signe.tolist(),
                 "controles": {}, "suite": [], "p0": None,

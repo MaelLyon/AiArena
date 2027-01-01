@@ -1,7 +1,7 @@
 // Page of the configurations that evolve: GET /comparaisons gives the population, the decisions and the matches.
 const $ = i => document.getElementById(i), esc = x => String(x).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), nb = x => String(x).replace('.', ',');
 const temps = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, date = t => new Date(t * 1000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }), court = m => m.split('-').at(-1).slice(0, 6);
-const MOTEUR = { network: 'Réseau', formula: 'Formule' }, poser = (e, h) => { if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; } };
+const MOTEUR = { network: 'Réseau', formula: 'Formule', learned: 'Formule corrigée par l’apprentissage' }, poser = (e, h) => { if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; } };
 let D = null, choisie = null, partie = null;
 
 async function charger() {

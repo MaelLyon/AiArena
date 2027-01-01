@@ -1,8 +1,12 @@
 """The daily opinion of Claude on the debates (JURY.md). The standard library is enough.
 
-python jury.py debats  FILE             the debates to judge, without saying which configuration chose whom
-python jury.py bilan   FILE OPINION     what these verdicts say about each configuration
-python jury.py verifie FILE OPINION     what the service would refuse
+python jury.py juge    FILE                 the debates, each one up to the next turn to judge: who should speak now?
+python jury.py juge    FILE ID=NAME ...     notes these answers for good, then shows what follows, up to the next turns
+python jury.py bilan   FILE OPINION         what these answers say about each configuration, once all are given
+python jury.py verifie FILE OPINION         puts the answers in OPINION, then says what the service would refuse
+
+The answers are kept beside FILE (reponses.json): one that is given never changes, and nothing that follows a turn is shown
+before its answer. That is what "blind" means in OPINION.
 
 FILE comes from the site (/api/veilleur/debats), with the matches of the arena beside it (matches/<id>.json, from
 /api/matches/<id>/timeline): link() puts the two together. OPINION is written by Claude. The service checks the opinion with
@@ -10,7 +14,6 @@ read() too: whatever it says, it can only name configurations, move importances 
 import json, os, sys
 
 NOBODY = "personne"
-MISTAKES = 5        # common mistakes Claude may point out in a match
 
 
 def text(x, size):
@@ -28,7 +31,7 @@ def read(d, signals):
     if not isinstance(d, dict):
         raise ValueError("a JSON object is expected")
     group = lambda k, kind: d.get(k) if isinstance(d.get(k), kind) else kind()
-    out = {"dossier": int(number(d.get("dossier"), 1, 1e11, "dossier")), "main": int(number(d.get("main"), 0, 1e9, "main")), "why": text(d.get("why"), 600),
+    out = {"blind": d.get("blind") is True, "dossier": int(number(d.get("dossier"), 1, 1e11, "dossier")), "main": int(number(d.get("main"), 0, 1e9, "main")), "why": text(d.get("why"), 600),
            "keep": [int(number(x, 0, 1e9, "keep")) for x in group("keep", list)][:100],
            "moments": {text(k, 80): text(v, 40) for k, v in list(group("moments", dict).items())[:500] if v},
            "debates": {}, "children": []}
@@ -111,36 +114,70 @@ def load(path):
     return d
 
 
-def debates(d):
-    print(f"dossier {d['dossier']}. {len(d['matches'])} matches to judge.\n")
+def answers_file(path):
+    return os.path.join(os.path.dirname(os.path.abspath(path)), "reponses.json")
+
+
+def answers(d, path):
+    """{id of the turn: name}, for this file only"""
+    if os.path.exists(answers_file(path)):
+        with open(answers_file(path), encoding="utf-8") as f:
+            a = json.load(f)
+        if a["dossier"] == d["dossier"]:
+            return a["moments"]
+    return {}
+
+
+def waiting(m, given):
+    """The next turn to judge in this match, or None"""
+    return next((x for x in m["moments"] if x["id"] not in given), None)
+
+
+def judge(d, path, new):
+    """Blind: a match stops at its first turn without an answer. Only that turn can be answered, and only once."""
+    given = answers(d, path)
+    before = dict(given)
+    for a in new:
+        id, _, name = a.partition("=")
+        x = next((x for m in d["matches"] if (x := waiting(m, before)) and x["id"] == id), None)
+        if id in given:
+            raise SystemExit(f"{id}: already answered ({given[id]}), an answer never changes. Nothing was noted.")
+        if not x:
+            raise SystemExit(f"{id}: not a turn shown now. Nothing was noted.")
+        if name not in x["options"]:
+            raise SystemExit(f"{id}: {name!r} is not one of {' | '.join(x['options'])}. Nothing was noted.")
+        given[id] = name
+    if new:
+        with open(answers_file(path) + ".tmp", "w", encoding="utf-8") as f:
+            json.dump({"dossier": d["dossier"], "moments": given}, f, ensure_ascii=False, indent=1)
+        os.replace(answers_file(path) + ".tmp", answers_file(path))
+    left = sum(x["id"] not in given for m in d["matches"] for x in m["moments"])
+    print(f"dossier {d['dossier']}. {len(d['matches'])} matches, {left} turns left to judge.\n")
     for m in d["matches"]:
-        print(f"=== MATCH {m['match']} ({len(m['moments'])} moments)")
-        if "arena" in m:
-            print("Players: " + ", ".join(f"{x['seat']} {x['name']} ({x.get('role')}, {x.get('personality')})" for x in m["arena"]["seats"]))
-        at = {}
-        for x in m["moments"]:
-            at.setdefault(x["after"], []).append(x)
-        turns = {x["after"]: x["id"].rpartition(":")[2] for x in m.get("turns", [])}
-        for n, line in m["lines"]:
-            for x in at.pop(n, []):
-                print(f"  >>> MOMENT {x['id']} (at {clock(x['sec'])}): who should speak now? {' | '.join(x['options'])}")
-            print(line + (f"   (turn {turns[n]})" if n in turns else ""))
-        print()
+        at = {n: k for k, (n, _) in enumerate(m["lines"]) if n is not None}
+        place = lambda x: at.get(x["after"], len(m["lines"])) if x else len(m["lines"])
+        x, old = waiting(m, given), waiting(m, before)
+        if new and x is old:
+            continue                                     # nothing new here: what was shown still holds
+        print(f"=== MATCH {m['match']}{' (continued)' if new else ''}")
+        if "arena" in m and not new:
+            print("Players: " + ", ".join(f"{p['seat']} {p['name']} ({p.get('role')}, {p.get('personality')})" for p in m["arena"]["seats"]))
+        for _, line in m["lines"][place(old) if new else 0:place(x)]:
+            print(line)
+        print(f"  >>> {x['id']} (at {clock(x['sec'])}): who should speak now? {' | '.join(x['options'])}\n" if x else "  --- end of the match: note it from 0 to 100\n")
 
 
 def results(d, opinion):
-    verdicts = opinion.get("moments", {})
-    print(f"Main: {d['main']}. Alive: {len(d['configurations'])}. {len(verdicts)} verdicts. The signals and the starting values are in the file (signals).\n")
-    common = {x["id"]: x["common"] for m in d["matches"] for x in m.get("turns", [])}
-    wrong = {k: v for k, v in verdicts.items() if k in common and common[k] != v}
-    print(f"Common mistakes you point out: {len(wrong)}. A new configuration that corrects them will gain on the others.")
+    verdicts, L = opinion["moments"], d["configurations"]
+    print(f"Main: {d['main']}. Alive: {len(L)}. {len(verdicts)} verdicts. The signals and the starting values are in the file (signals).\n")
+    common = {k: asked.pop() for k in verdicts if len(asked := {c["choices"][k] for c in L}) == 1}
+    wrong = {k: v for k, v in verdicts.items() if common.get(k, v) != v}
+    print(f"Turns where all the configurations agree: {len(common)}, you say otherwise in {len(wrong)}. A new configuration that corrects them will gain on the others.")
     for k, v in wrong.items():
         print(f"   {k}: all asked {common[k]}, you say {v}")
-    for k in (k for k in verdicts if common.get(k) == verdicts[k]):
-        print(f"   {k}: they all asked {common[k]} as you do, this is not a mistake")
     print()
-    for c in d["configurations"]:
-        choices = {**common, **c["choices"]}
+    for c in L:
+        choices = c["choices"]
         known = [k for k in verdicts if k in choices]
         same = sum(choices[k] == verdicts[k] for k in known)
         print(f"{c['id']:>4} {c['name']}{' MAIN' if c['main'] else ''} | agrees with you {same}/{len(known)} | rules {c['rules']} | parts (reactions, answers, balance) {c['parts']} | opinions before {c['agreement']} | matches since birth {c['tests']} | {c['engine']} {c['sensitivity']:+} | from {c['parents']}")
@@ -156,22 +193,29 @@ def results(d, opinion):
 
 
 def main():
-    if len(sys.argv) < 3:
+    command = sys.argv[1] if len(sys.argv) > 1 else ""
+    if command not in ("juge", "bilan", "verifie") or len(sys.argv) < (3 if command == "juge" else 4):
         raise SystemExit(__doc__)
-    d = load(sys.argv[2])
-    if sys.argv[1] == "debats":
-        return debates(d)
+    path = sys.argv[2]
+    d = load(path)
+    if not d.get("blind"):
+        raise SystemExit("This file comes from a Veilleur older than the blind judgement: it shows who the configurations asked. Deploy first, judge nothing today.")
+    if command == "juge":
+        return judge(d, path, sys.argv[3:])
+    given = answers(d, path)
+    if left := [x["id"] for m in d["matches"] for x in m["moments"] if x["id"] not in given]:
+        raise SystemExit(f"{len(left)} turns left to judge first: python jury.py juge {path}")
     with open(sys.argv[3], encoding="utf-8") as f:
         opinion = json.load(f)
-    if sys.argv[1] == "bilan":
+    opinion.update(moments=given, blind=True)            # whatever OPINION said: only the noted answers count
+    if command == "bilan":
         return results(d, opinion)
+    with open(sys.argv[3], "w", encoding="utf-8") as f:
+        json.dump(opinion, f, ensure_ascii=False, indent=1)
     o = read(opinion, [x["name"] for x in d["signals"]])
-    alive, moments = {c["id"] for c in d["configurations"]}, {x["id"]: x["options"] for m in d["matches"] for x in m["moments"]}
-    turns = {x["id"]: x["options"] for m in d["matches"] for x in m.get("turns", [])}
+    alive = {c["id"] for c in d["configurations"]}
     wrong = [f"unknown configuration {i}" for i in {*o["keep"], o["main"], *(c["parent"] for c in o["children"])} - alive]
-    wrong += [f"moment {k}: {v!r} is not one of {moments.get(k) or turns.get(k)}" for k, v in o["moments"].items() if v not in (moments.get(k) or turns.get(k, []))]
-    wrong += [f"more than {MISTAKES} common mistakes in {m['match']}" for m in d["matches"] if sum(x["id"] in o["moments"] for x in m.get("turns", [])) > MISTAKES]
-    wrong += [f"no verdict for {k}" for k in moments if k not in o["moments"]] + [f"no note for {m['match']}" for m in d["matches"] if m["match"] not in o["debates"]]
+    wrong += [f"no note for {m['match']}" for m in d["matches"] if m["match"] not in o["debates"]]
     wrong += [f"{o['main']} cannot be the main one yet"] * (o["main"] not in d["eligible"]) + ["wrong dossier"] * (o["dossier"] != d["dossier"])
     wrong += [f"{len(alive) - len(alive & set(o['keep']))} leave: 6 at most"] * (len(alive - set(o["keep"])) > 6)
     print("\n".join(wrong) or "OK")
@@ -180,4 +224,5 @@ def main():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     main()

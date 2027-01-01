@@ -35,11 +35,18 @@ not with those who passed (40 %), ask players who have just been accused or ques
 spoken least (30 %). Every turn is kept, so a new configuration is graded on the last 30 matches at once.
 
 - After each match (15 minutes without news): at most two configurations leave, if more than 5 points under the median.
-- Once a day, Claude reads the debates and says who should have spoken where the configurations disagree, without knowing who chose what,
-  and where they were all wrong together
-  ([`JURY.md`](JURY.md), [`jury.py`](jury.py)). His verdicts count for half of the grade of these matches. He chooses who stays, the main one and
-  the children; the service refuses what goes beyond its limits. The exchange goes through two branches: `veilleur-debats` (workflow
-  `veilleur-data.yml`, only matches already aired, with the signals of the turns he has judged (`judged`), with the whole match recorded by the arena beside the turns noted here: `jury.py` links the two) and `claude/veilleur-avis`. `VEILLEUR_AVIS=` (empty) does without him.
+- Once a day, Claude judges the debates blind ([`JURY.md`](JURY.md), [`jury.py`](jury.py)): each one stops at the turn to judge, he says
+  who should speak, and only then sees what follows. His answer never changes, and nothing tells him who was asked nor what the configurations
+  wanted. He judges up to 12 turns where they disagree and 6 drawn at random among those where they all agree. His verdicts count for
+  half of the grade of these matches. He chooses who stays, the main one and the children; the service refuses what goes beyond its limits.
+- The verdicts are kept with the mark `blind` (`judged` in the export). Those given before, with hindsight, are kept apart and no longer count
+  once there are blind ones; these matches are offered again, the newest first, 8 at a time.
+- After each opinion, a small network of Awaike learns from the blind verdicts to correct the formula by comparing the candidates. Awaike keeps it
+  only if it does better, 95 times out of 100, on matches it has not seen (30 verdicts from 5 matches at least). It then joins the others as
+  `Apprise N° …`, and is judged only on later matches. The decisions shown on the page say how it did.
+- The exchange goes through two branches: `veilleur-debats` (workflow `veilleur-data.yml`, only matches already aired, with the signals of the
+  turns he has judged, and the whole match recorded by the arena beside the turns noted here: `jury.py` links the two) and
+  `claude/veilleur-avis`. `VEILLEUR_AVIS=` (empty) does without him.
 - Without his opinion for 36 hours, the rules decide every night at 3:00 UTC, once 3 new matches are played: the main one is chosen, then only the best half stays. To become the
   main one, a configuration must be ahead by 3 points on the matches played since its birth, 5 at least, and better in
   two thirds of them. If the debates of a new main one get fewer reactions, the one before it comes back.
@@ -50,7 +57,7 @@ The page `/comparaison` shows them all, and every decision. `--data FOLDER` keep
 `veilleur`); uat is ignored, since it plays at random. `VEILLEUR_EVOLUTION=off` goes back to the starting configuration.
 
 The grade judges choices, not debates, and its three parts are our own idea of a good debate: change them in
-`evolution.py`. The dashboard of Awaike draws the network even when the main configuration uses the formula.
+`evolution.py`.
 
 To tune: change an `importance` in `signals.json` and restart both sides. To add a signal: add it to `signals.json`
 and compute it in `WerewolfFloor.cs`. Then run `python test_veilleur.py path/to/Awaike`.
