@@ -368,8 +368,20 @@ class Evolution:
             value, n = s.real(id)
             notes = [s.state["debates"][m.id]["note"] for m in s._graded() if m.main == id and m.id in s.state["debates"]]
             led.append({"id": id, "matches": n, "reactions": round(100 * value), "note": round(sum(notes) / len(notes)) if notes else None})
-        return {"dossier": round(now), "matches": shown, "main": s.main()["id"], "eligible": s.eligible(), "configurations": L, "led": led,
+        return {"dossier": round(now), "matches": shown, "judged": s.judged(matches), "main": s.main()["id"], "eligible": s.eligible(), "configurations": L, "led": led,
                 "signals": [{"name": n, "label": labels[n], "effect": "up" if u else "down", "start": s.importances[n]} for n, u in zip(s.names, s.up)]}
+
+    def judged(s, matches):
+        """The turns Claude has judged in these matches, with the signals of every candidate: to compare the network and the formula on real choices."""
+        out = []
+        for id, verdicts in s.state["verdicts"].items():
+            m = s.matches.get(id) if id in matches else None
+            for i, name in sorted(verdicts.items(), key=lambda x: int(x[0])) if m else ():
+                if int(i) < len(m.turns):
+                    t = m.turns[int(i)]
+                    out.append({"match": id, "turn": int(i), "choice": None if name == jury.NOBODY else name, "asked": None if t["actual"] is None else m.names.get(t["actual"], "?"),
+                                "players": [m.names.get(p, "?") for p in t["players"]], "S": [round(float(x), 3) for x in t["S"]], "X": [[round(float(v), 3) for v in x] for x in t["X"]]})
+        return out
 
     def apply(s, o, now):
         """Claude decides, within limits: half may leave, the main one must have been tried, and worse debates undo it."""
