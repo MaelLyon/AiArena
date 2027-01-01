@@ -131,6 +131,8 @@ with tempfile.TemporaryDirectory() as folder:
         child = next(g for g in e.state["population"] if g["origin"] == "Claude")
         assert child["importances"]["silent_time"] == 0.7 and child["engine"] == "formula" and child["parents"] == [5]
         assert e.agreement(e.main(), list(e.matches.values())) == 1 and not e.dossier({"prd-0", "prd-1"}, labels)["matches"], "judged once"
+        P = e.read(labels)["population"]
+        assert [x["agreement"] for x in P] == sorted((x["agreement"] for x in P), reverse=True) and {x["id"]: (x["eligible"], x["missing"]) for x in P}[child["id"]] == (False, evolution.JURY_PROOF)
         n = len(e.state["journal"])
         e.tick(late() + evolution.IDLE + 90)
         assert len(e.state["journal"]) == n, "an opinion is applied once"

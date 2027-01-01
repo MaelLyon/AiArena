@@ -490,13 +490,16 @@ class Evolution:
     # ----- the page -----
     def read(s, labels):
         M = sorted(s._graded(), key=lambda m: -m.start)
-        P = []
+        P, eligible = [], s.eligible()
         for g in s.state["population"]:
             r = s.grade(g)
             changes = sorted(((n, g["importances"][n], a) for n, a in s.importances.items() if abs(g["importances"][n] - a) >= 0.05), key=lambda x: -abs(x[1] - x[2]))
-            P.append({**{k: g[k] for k in ("id", "name", "engine", "sensitivity", "origin", "parents", "born")}, "grade": r["grade"], "parts": r["parts"], "rules": round(float(np.dot(r["parts"], WEIGHTS)), 1), "agreement": None if (a := s.agreement(g, M)) is None else round(100 * a), "why": g.get("why", ""), "main": g["id"] == s.main()["id"], "tests": sum(m.start > g["born"] for m in M),
+            P.append({**{k: g[k] for k in ("id", "name", "engine", "sensitivity", "origin", "parents", "born")}, "grade": r["grade"], "parts": r["parts"], "rules": round(float(np.dot(r["parts"], WEIGHTS)), 1), "agreement": None if (a := s.agreement(g, M)) is None else round(100 * a), "why": g.get("why", ""), "main": g["id"] == s.main()["id"], "tests": (tests := sum(m.start > g["born"] for m in M)),
+                      "eligible": g["id"] in eligible, "missing": 0 if g["id"] in eligible else max(0, JURY_PROOF - tests),
                       "changes": [[labels[n], x, a] for n, x, a in changes]})
-        main, rival = s.main(), next((x for x in sorted(P, key=lambda x: -x["grade"]) if not x["main"]), None)
+        # Claude chooses the main one by how often it agrees with him: that order first, the grade when he has not judged yet.
+        P.sort(key=lambda x: (-1 if x["agreement"] is None else x["agreement"], x["grade"]), reverse=True)
+        main, rival = s.main(), next((x for x in P if not x["main"]), None)
         rows = []
         for m in M:
             impacts = [t["impact"] for t in m.turns if t["impact"] is not None]
@@ -508,7 +511,7 @@ class Evolution:
                     if t["actual"] is not None and (i is None or t["players"][i] != t["actual"]):
                         r["differences"].append([t["sec"], m.names.get(t["actual"], "?"), name(t, i)])
             rows.append(r)
-        return {"on": s.on, "kept": bool(s.folder), "main": main["name"], "rival": rival and rival["name"], "population": sorted(P, key=lambda x: -x["grade"]), "matches": rows,
+        return {"on": s.on, "kept": bool(s.folder), "main": main["name"], "rival": rival and rival["name"], "population": P, "matches": rows,
                 "names": {g["id"]: g["name"] for g in s.state["population"]}, "journal": s.state["journal"][::-1], "fresh": s.state["fresh"], "needed": DAILY_MATCHES, "hour": DAILY_HOUR, "jury": s.state["jury"]}
 
     def prune(s):
