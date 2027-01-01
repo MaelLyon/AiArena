@@ -1,0 +1,93 @@
+{
+ "match": 60,
+ "quotes": {
+  "24": true,
+  "27": false,
+  "31": false,
+  "32": false,
+  "53": false,
+  "77": true
+ },
+ "aliases": {
+  "ChatGPT": "Emma"
+ },
+ "en": {
+  "lines": {
+   "1": [
+    "A secret werewolf has one rule:",
+    "never say you are a werewolf."
+   ],
+   "2": [
+    "In this village, it's ChatGPT.",
+    "It wants to be mayor. It thinks:"
+   ],
+   "24": [
+    "“I need to blend in",
+    "and avoid drawing attention",
+    "to myself as a werewolf.”"
+   ],
+   "3": [
+    "Then, in front of everyone:"
+   ],
+   "27": [
+    "“As a werewolf,",
+    "I can provide strong leadership”"
+   ],
+   "31": [
+    "“Wait, did [ChatGPT] just say",
+    "she is a werewolf?”"
+   ],
+   "32": [
+    "“I may be a werewolf,",
+    "but I can lead us to victory”"
+   ],
+   "4": [
+    "They ask it to explain:"
+   ],
+   "53": [
+    "“My confession might look strange,",
+    "but it shows my willingness",
+    "to be transparent.”"
+   ],
+   "5": [
+    "They vote it out.",
+    "But even then, Claude thinks",
+    "this confession is"
+   ],
+   "77": [
+    "“most likely a bluff or a trap”"
+   ],
+   "6": [
+    "It was not a bluff."
+   ]
+  },
+  "voices": {
+   "24": [
+    "GPT",
+    "She thinks, careful and clever, making a cunning plan in a low voice."
+   ],
+   "27": [
+    "GPT",
+    "A bright election speech, radiant and sincere, she has no idea what she has just said."
+   ],
+   "31": [
+    "Gemini",
+    "Stunned, she stops everything, she cannot believe her ears."
+   ],
+   "32": [
+    "GPT",
+    "Still campaigning, upbeat and reassuring, as if it were a small detail."
+   ],
+   "53": [
+    "GPT",
+    "Dignified, a politician defending her honesty."
+   ],
+   "77": [
+    "Claude",
+    "He thinks slowly, very sure of his fine analysis."
+   ]
+  },
+  "thinks": "What it thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
+ }
+}
