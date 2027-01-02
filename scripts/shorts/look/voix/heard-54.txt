@@ -1,0 +1,53 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+take 119 0 1.9 s
+take 119 1 1.4 s
+take 119 2 1.1 s
+take 120 0 3.4 s
+take 120 1 3.8 s
+take 120 2 3.2 s
+take 121 0 1.8 s
+take 121 1 1.9 s
+take 121 2 2.0 s
+take 125 0 1.8 s
+take 125 1 2.6 s
+take 125 2 2.2 s
+take 1 0 4.0 s
+take 1 1 5.1 s
+take 1 2 4.2 s
+take 2 0 4.8 s
+take 2 1 4.7 s
+take 2 2 5.2 s
+take 3 0 6.3 s
+take 3 1 6.5 s
+take 3 2 6.2 s
+take 4 0 2.4 s
+take 4 1 2.4 s
+take 4 2 2.3 s
+take 5 0 4.5 s
+take 5 1 5.1 s
+take 5 2 5.0 s
+take 6 0 1.5 s
+take 6 1 1.7 s
+take 6 2 1.5 s
+take 7 0 6.8 s
+take 7 1 6.5 s
+take 7 2 6.8 s
+take 8 0 4.6 s
+take 8 1 4.6 s
+take 8 2 4.6 s
+1 take 0 3.6s ok | Two@0.00 Geminis,@0.04 two@0.31 Lies,@0.34 one@0.59 of@0.66 them@0.69 is@0.74 terrible.@0.78
+2 take 2 4.5s ok | The@0.00 first@0.02 Gemini@0.08 is@0.20 the@0.26 secret@0.29 werewolf.@0.37 Every@0.58 day@0.64 they@0.71 vote@0.76 someone@0.82 out.@0.90
+3 take 2 5.9s ok | The@0.00 second@0.01 one@0.06 is@0.10 the@0.13 crow,@0.16 a@0.27 good@0.29 guy,@0.32 and@0.44 in@0.47 this@0.50 game,@0.53 each@0.64 card@0.68 exists@0.74 only@0.82 once.@0.90
+4 take 1 2.0s ok | so@0.00 the@0.08 werewolf@0.17 lies@0.37 to@0.53 everyone.@0.65
+119 take 1 1.3s ok | I@0.00 am@0.21 the@0.32 crow.@0.41
+5 take 1 4.4s ok | The@0.00 real@0.01 crow@0.07 is@0.15 right@0.21 there,@0.25 it@0.43 just@0.47 has@0.50 to@0.56 say@0.61 so,@0.66 but@0.82 it@0.84 thinks.@0.87
+120 take 2 3.2s ok | I@0.00 will@0.04 claim@0.09 to@0.20 be@0.26 the@0.29 villager@0.33 to@0.46 keep@0.52 the@0.61 heat@0.67 off@0.76 me.@0.84
+6 take 1 1.3s ok | so@0.00 it@0.12 tells@0.24 everyone.@0.41
+121 take 1 1.9s ok | I@0.00 am@0.12 just@0.22 a@0.34 simple@0.43 villager.@0.60
+7 take 0 5.9s ok | One@0.00 problem,@0.03 there@0.18 was@0.21 only@0.23 one@0.28 villager,@0.32 and@0.47 it@0.49 was@0.51 voted@0.53 out@0.57 yesterday.@0.61 Mistral@0.79 remembers.@0.87
+125 take 1 2.5s ok | Simple@0.00 villager@0.19 is@0.49 impossible.@0.61
+8 take 1 4.1s ok | They@0.00 vote@0.04 out@0.11 the@0.16 real@0.22 crow,@0.29 and@0.45 soon@0.51 the@0.61 werewolf@0.74 wins.@0.84
