@@ -1,0 +1,794 @@
+[
+  {
+    "id": "98f4dace-7ea2-40e2-b717-b97fbae009a8",
+    "number": 75,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 8,
+    "models": [
+      "anthropic:claude-haiku-5-5",
+      "gemini:gemini-3.1-flash-lite",
+      "gemini:gemini-3.1-flash-lite",
+      "deepseek:deepseek-flash",
+      "anthropic:claude-haiku-5-5",
+      "anthropic:claude-haiku-5-5",
+      "gemini:gemini-3.1-flash-lite",
+      "openai:gpt-4o-mini"
+    ],
+    "outcome": "Village",
+    "endedAt": "2027-01-01T20:03:31.308427Z",
+    "broadcastCount": 2
+  },
+  {
+    "id": "51f14ae3-b1f5-4f97-a0ab-5eb86a13bb9a",
+    "number": 74,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 7,
+    "models": [
+      "openai:gpt-4o-mini",
+      "deepseek:deepseek-flash",
+      "gemini:gemini-3.1-flash-lite",
+      "deepseek:deepseek-flash",
+      "deepseek:deepseek-flash",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-small-2603"
+    ],
+    "outcome": "Village",
+    "endedAt": "2027-01-01T20:00:36.047928Z",
+    "broadcastCount": 2
+  },
+  {
+    "id": "ec3e3337-728f-45f4-8d56-eecbcba6046b",
+    "number": 73,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 7,
+    "models": [
+      "anthropic:claude-haiku-5-5",
+      "gemini:gemini-3.1-flash-lite",
+      "deepseek:deepseek-flash",
+      "gemini:gemini-3.1-flash-lite",
+      "anthropic:claude-haiku-5-5",
+      "openai:gpt-4o-mini",
+      "mistral:mistral-5-flash"
+    ],
+    "outcome": "Village",
+    "endedAt": "2027-01-01T19:59:18.884631Z",
+    "broadcastCount": 2
+  },
+  {
+    "id": "d25de02a-bbe6-47b2-a818-990338b1a16e",
+    "number": 72,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 6,
+    "models": [
+      "anthropic:claude-haiku-5-5",
+      "anthropic:claude-haiku-5-5",
+      "anthropic:claude-haiku-5-5",
+      "mistral:mistral-5-flash",
+      "anthropic:claude-haiku-5-5",
+      "mistral:mistral-small-2603"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T19:58:59.481182Z",
+    "broadcastCount": 4
+  },
+  {
+    "id": "6557d07a-376e-49f5-b6d4-c4bf5eda9e35",
+    "number": 71,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 6,
+    "models": [
+      "deepseek:deepseek-flash",
+      "openai:gpt-5.4-mini",
+      "mistral:mistral-small-2603",
+      "gemini:gemini-3.1-flash-lite",
+      "mistral:mistral-small-2603",
+      "deepseek:deepseek-flash"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T19:56:36.88461Z",
+    "broadcastCount": 4
+  },
+  {
+    "id": "9b1297ff-52ed-4a88-bb63-29f31b033190",
+    "number": 70,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 7,
+    "models": [
+      "openai:gpt-4o-mini",
+      "gemini:gemini-3.1-flash-lite",
+      "openai:gpt-5.4-mini",
+      "openai:gpt-5.4-mini",
+      "deepseek:deepseek-flash",
+      "anthropic:claude-haiku-5-5",
+      "deepseek:deepseek-flash"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T19:55:46.260978Z",
+    "broadcastCount": 4
+  },
+  {
+    "id": "0a5ea035-9697-4d88-be54-df35d8fa4f0d",
+    "number": 69,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 6,
+    "models": [
+      "anthropic:claude-haiku-5-5",
+      "anthropic:claude-haiku-5-5",
+      "mistral:mistral-small-2603",
+      "anthropic:claude-haiku-5-5",
+      "gemini:gemini-3.1-flash-lite",
+      "anthropic:claude-haiku-5-5"
+    ],
+    "outcome": "Werewolves",
+    "endedAt": "2026-12-31T15:31:39.160966Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "078119f0-6178-482e-a56d-32933dd2dbd1",
+    "number": 68,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 6,
+    "models": [
+      "openai:gpt-4o-mini",
+      "anthropic:claude-haiku-5-5",
+      "anthropic:claude-haiku-5-5",
+      "anthropic:claude-haiku-5-5",
+      "openai:gpt-5.4-mini",
+      "gemini:gemini-3.1-flash-lite"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T15:22:00.009611Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "a5f9d016-b151-4830-97b9-d3c65d17ff46",
+    "number": 67,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 7,
+    "models": [
+      "deepseek:deepseek-flash",
+      "gemini:gemini-3.1-flash-lite",
+      "anthropic:claude-haiku-5-5",
+      "deepseek:deepseek-flash",
+      "openai:gpt-4o-mini",
+      "anthropic:claude-haiku-5-5",
+      "gemini:gemini-3.1-flash-lite"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T15:21:05.988309Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "9ba150ac-9bd5-4509-aa20-9b4198633cc0",
+    "number": 66,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 6,
+    "models": [
+      "gemini:gemini-3.1-flash-lite",
+      "openai:gpt-4o-mini",
+      "mistral:mistral-5-flash",
+      "openai:gpt-5.4-mini",
+      "openai:gpt-4o-mini",
+      "mistral:mistral-5-flash"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T15:19:58.280128Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "e702f660-7a5c-4fe2-bddb-c9299b768d44",
+    "number": 65,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 6,
+    "models": [
+      "anthropic:claude-haiku-5-5",
+      "deepseek:deepseek-flash",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-5-flash",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-5-flash"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T14:31:51.198577Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "a19530a9-98cf-47ad-acfe-e98670835e22",
+    "number": 64,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 6,
+    "models": [
+      "gemini:gemini-3.1-flash-lite",
+      "mistral:mistral-5-flash",
+      "deepseek:deepseek-flash",
+      "gemini:gemini-3.1-flash-lite",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-small-2603"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T14:17:04.835194Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "45fafb30-7e75-47f3-988c-aeb1d44817aa",
+    "number": 63,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 8,
+    "models": [
+      "mistral:mistral-5-flash",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-small-2603",
+      "anthropic:claude-haiku-5-5",
+      "openai:gpt-5.4-mini",
+      "gemini:gemini-3.1-flash-lite",
+      "anthropic:claude-haiku-5-5",
+      "mistral:mistral-5-flash"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T14:11:55.645583Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "f2945259-81e6-43f2-a2d3-94767b508531",
+    "number": 62,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 8,
+    "models": [
+      "mistral:mistral-5-flash",
+      "gemini:gemini-3.1-flash-lite",
+      "openai:gpt-5.4-mini",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-5-flash",
+      "openai:gpt-5.4-mini",
+      "openai:gpt-5.4-mini",
+      "anthropic:claude-haiku-5-5"
+    ],
+    "outcome": "Werewolves",
+    "endedAt": "2026-12-31T14:04:26.818701Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "909d11ee-6a9a-4f68-8f2f-266c9e7578ab",
+    "number": 61,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 8,
+    "models": [
+      "mistral:mistral-5-flash",
+      "openai:gpt-5.4-mini",
+      "openai:gpt-4o-mini",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-small-2603",
+      "anthropic:claude-haiku-5-5",
+      "anthropic:claude-haiku-5-5",
+      "gemini:gemini-3.1-flash-lite"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T13:58:47.307875Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "1e64418f-334d-4882-b692-ea43b05cbf8b",
+    "number": 60,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 6,
+    "models": [
+      "gemini:gemini-3.1-flash-lite",
+      "mistral:mistral-small-2603",
+      "mistral:mistral-small-2603",
+      "anthropic:claude-haiku-5-5",
+      "openai:gpt-4o-mini",
+      "mistral:mistral-5-flash"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T13:56:13.254606Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "e6e7a597-645f-42fc-ade1-5b15d8014a43",
+    "number": 59,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 6,
+    "models": [
+      "openai:gpt-5.4-mini",
+      "gemini:gemini-3.1-flash-lite",
+      "openai:gpt-4o-mini",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-5-flash",
+      "deepseek:deepseek-flash"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T13:54:33.830038Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "088f2d1d-38c3-4619-8849-a0ab85818675",
+    "number": 58,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 6,
+    "models": [
+      "openai:gpt-5.4-mini",
+      "openai:gpt-4o-mini",
+      "openai:gpt-5.4-mini",
+      "anthropic:claude-haiku-5-5",
+      "mistral:mistral-5-flash",
+      "anthropic:claude-haiku-5-5"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T12:00:23.857755Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "0e68d95f-abe5-4042-9aca-c00f0e7008cc",
+    "number": 57,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 7,
+    "models": [
+      "gemini:gemini-3.1-flash-lite",
+      "gemini:gemini-3.1-flash-lite",
+      "mistral:mistral-small-2603",
+      "gemini:gemini-3.1-flash-lite",
+      "anthropic:claude-haiku-5-5",
+      "anthropic:claude-haiku-5-5",
+      "anthropic:claude-haiku-5-5"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T11:57:03.753074Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "6bfb57cb-456a-45f8-8de9-6fa1e146bfcc",
+    "number": 56,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 7,
+    "models": [
+      "openai:gpt-5.4-mini",
+      "openai:gpt-4o-mini",
+      "anthropic:claude-haiku-5-5",
+      "anthropic:claude-haiku-5-5",
+      "gemini:gemini-3.1-flash-lite",
+      "mistral:mistral-small-2603",
+      "openai:gpt-4o-mini"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T11:54:25.001013Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "6f4dc781-7c26-4368-a32c-2fa8b6b8f04c",
+    "number": 55,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 6,
+    "models": [
+      "openai:gpt-4o-mini",
+      "openai:gpt-4o-mini",
+      "deepseek:deepseek-flash",
+      "gemini:gemini-3.1-flash-lite",
+      "mistral:mistral-5-flash",
+      "deepseek:deepseek-flash"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-31T11:53:20.394786Z",
+    "broadcastCount": 5
+  },
+  {
+    "id": "3adf8926-e380-4ffa-9abd-a22f3088fcf4",
+    "number": 54,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 7,
+    "models": [
+      "gemini:gemini-3.1-flash-lite",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-5-flash",
+      "gemini:gemini-3.1-flash-lite",
+      "gemini:gemini-3.1-flash-lite",
+      "gemini:gemini-3.1-flash-lite",
+      "openai:gpt-4o-mini"
+    ],
+    "outcome": "Werewolves",
+    "endedAt": "2026-12-30T20:02:42.788165Z",
+    "broadcastCount": 7
+  },
+  {
+    "id": "7a9c3d56-b39b-4ac4-a849-802d33d05d31",
+    "number": 53,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 6,
+    "models": [
+      "deepseek:deepseek-flash",
+      "openai:gpt-5.4-mini",
+      "mistral:mistral-small-2603",
+      "gemini:gemini-3.1-flash-lite",
+      "mistral:mistral-small-2603",
+      "deepseek:deepseek-flash"
+    ],
+    "outcome": "Werewolves",
+    "endedAt": "2026-12-30T19:59:08.61754Z",
+    "broadcastCount": 7
+  },
+  {
+    "id": "a296bd5d-2fb1-49c8-8d77-2c5cd9ba92f3",
+    "number": 52,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 6,
+    "models": [
+      "mistral:mistral-small-2603",
+      "openai:gpt-5.4-mini",
+      "mistral:mistral-5-flash",
+      "gemini:gemini-3.1-flash-lite",
+      "deepseek:deepseek-flash",
+      "deepseek:deepseek-flash"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-30T19:56:56.304608Z",
+    "broadcastCount": 7
+  },
+  {
+    "id": "c19bcad3-7a37-434c-a475-e1c7883895ce",
+    "number": 51,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 8,
+    "models": [
+      "openai:gpt-4o-mini",
+      "mistral:mistral-small-2603",
+      "anthropic:claude-haiku-5-5",
+      "mistral:mistral-5-flash",
+      "mistral:mistral-5-flash",
+      "deepseek:deepseek-flash",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-5-flash"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-29T20:07:46.677966Z",
+    "broadcastCount": 11
+  },
+  {
+    "id": "fcef1e43-39e4-4834-8d20-75e067e6fc31",
+    "number": 50,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 8,
+    "models": [
+      "gemini:gemini-3.1-flash-lite",
+      "anthropic:claude-haiku-5-5",
+      "deepseek:deepseek-flash",
+      "deepseek:deepseek-flash",
+      "anthropic:claude-haiku-5-5",
+      "gemini:gemini-3.1-flash-lite",
+      "mistral:mistral-5-flash",
+      "mistral:mistral-small-2603"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-29T20:01:23.000924Z",
+    "broadcastCount": 11
+  },
+  {
+    "id": "56efa6e8-9e8a-405d-914e-9d9c03731fd2",
+    "number": 49,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 6,
+    "models": [
+      "mistral:mistral-5-flash",
+      "mistral:mistral-small-2603",
+      "anthropic:claude-haiku-5-5",
+      "deepseek:deepseek-flash",
+      "openai:gpt-5.4-mini",
+      "deepseek:deepseek-flash"
+    ],
+    "outcome": "Werewolves",
+    "endedAt": "2026-12-29T19:57:49.114654Z",
+    "broadcastCount": 11
+  },
+  {
+    "id": "3e91c96c-f19a-49d8-943b-7a545fa52c7b",
+    "number": 48,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 7,
+    "models": [
+      "deepseek:deepseek-flash",
+      "deepseek:deepseek-flash",
+      "anthropic:claude-haiku-5-5",
+      "gemini:gemini-3.1-flash-lite",
+      "gemini:gemini-3.1-flash-lite",
+      "anthropic:claude-haiku-5-5",
+      "anthropic:claude-haiku-5-5"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-28T19:59:05.711772Z",
+    "broadcastCount": 15
+  },
+  {
+    "id": "b5c5c35c-4cb9-49d0-b42e-44a0e3a6276a",
+    "number": 47,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 7,
+    "models": [
+      "deepseek:deepseek-flash",
+      "mistral:mistral-small-2603",
+      "mistral:mistral-5-flash",
+      "anthropic:claude-haiku-5-5",
+      "mistral:mistral-small-2603",
+      "mistral:mistral-5-flash",
+      "gemini:gemini-3.1-flash-lite"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-28T19:58:50.198594Z",
+    "broadcastCount": 15
+  },
+  {
+    "id": "20327600-6967-4b58-9a55-4cd4544473fd",
+    "number": 46,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 7,
+    "models": [
+      "mistral:mistral-small-2603",
+      "gemini:gemini-3.1-flash-lite",
+      "deepseek:deepseek-flash",
+      "openai:gpt-5.4-mini",
+      "mistral:mistral-small-2603",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-small-2603"
+    ],
+    "outcome": "Werewolves",
+    "endedAt": "2026-12-28T19:57:35.252408Z",
+    "broadcastCount": 15
+  },
+  {
+    "id": "9dfd464b-59c9-4685-8a49-c2077d4a0e91",
+    "number": 45,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 8,
+    "models": [
+      "gemini:gemini-3.1-flash-lite",
+      "openai:gpt-4o-mini",
+      "anthropic:claude-haiku-5-5",
+      "deepseek:deepseek-flash",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-small-2603",
+      "openai:gpt-4o-mini",
+      "gemini:gemini-3.1-flash-lite"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-27T22:01:51.167759Z",
+    "broadcastCount": 18
+  },
+  {
+    "id": "6d4c8a34-2bae-4049-923e-2c9931074dde",
+    "number": 44,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 7,
+    "models": [
+      "gemini:gemini-3.1-flash-lite",
+      "openai:gpt-4o-mini",
+      "deepseek:deepseek-flash",
+      "anthropic:claude-haiku-5-5",
+      "openai:gpt-4o-mini",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-small-2603"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-27T20:02:08.957338Z",
+    "broadcastCount": 19
+  },
+  {
+    "id": "4b9a6202-ef46-41d5-b1fa-f5e6459106c6",
+    "number": 43,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 7,
+    "models": [
+      "anthropic:claude-haiku-5-5",
+      "gemini:gemini-3.1-flash-lite",
+      "openai:gpt-5.4-mini",
+      "gemini:gemini-3.1-flash-lite",
+      "gemini:gemini-3.1-flash-lite",
+      "deepseek:deepseek-flash",
+      "gemini:gemini-3.1-flash-lite"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-27T20:01:02.413623Z",
+    "broadcastCount": 19
+  },
+  {
+    "id": "f835f264-5b39-463c-a774-d593c2b0d129",
+    "number": 42,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 7,
+    "models": [
+      "mistral:mistral-5-flash",
+      "deepseek:deepseek-flash",
+      "anthropic:claude-haiku-5-5",
+      "mistral:mistral-small-2603",
+      "mistral:mistral-5-flash",
+      "openai:gpt-5.4-mini",
+      "openai:gpt-5.4-mini"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-27T19:58:08.046154Z",
+    "broadcastCount": 19
+  },
+  {
+    "id": "eba645a5-27bb-4cdb-86d5-b55c2bfa07b6",
+    "number": 41,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 6,
+    "models": [
+      "deepseek:deepseek-flash",
+      "anthropic:claude-haiku-5-5",
+      "anthropic:claude-haiku-5-5",
+      "mistral:mistral-small-2603",
+      "gemini:gemini-3.1-flash-lite",
+      "deepseek:deepseek-flash"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-26T23:00:35.708914Z",
+    "broadcastCount": 23
+  },
+  {
+    "id": "564d91ea-2b36-4f84-8245-3fa2edbd1c77",
+    "number": 40,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 7,
+    "models": [
+      "mistral:mistral-small-2603",
+      "mistral:mistral-small-2603",
+      "anthropic:claude-haiku-5-5",
+      "mistral:mistral-5-flash",
+      "mistral:mistral-5-flash",
+      "mistral:mistral-small-2603",
+      "gemini:gemini-3.1-flash-lite"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-26T22:49:08.585114Z",
+    "broadcastCount": 23
+  },
+  {
+    "id": "3109af4e-2feb-4b73-bc4f-27483294ea7a",
+    "number": 39,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 8,
+    "models": [
+      "mistral:mistral-small-2603",
+      "gemini:gemini-3.1-flash-lite",
+      "mistral:mistral-small-2603",
+      "mistral:mistral-small-2603",
+      "openai:gpt-5.4-mini",
+      "mistral:mistral-5-flash",
+      "gemini:gemini-3.1-flash-lite",
+      "openai:gpt-4o-mini"
+    ],
+    "outcome": "Werewolves",
+    "endedAt": "2026-12-26T22:25:55.037875Z",
+    "broadcastCount": 23
+  },
+  {
+    "id": "3f1a329d-abe6-4760-ad5b-1bd4f42fc151",
+    "number": 38,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 6,
+    "models": [
+      "mistral:mistral-small-2603",
+      "deepseek:deepseek-flash",
+      "gemini:gemini-3.1-flash-lite",
+      "openai:gpt-4o-mini",
+      "openai:gpt-4o-mini",
+      "deepseek:deepseek-flash"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-26T20:03:56.737756Z",
+    "broadcastCount": 23
+  },
+  {
+    "id": "d08757a6-5e2d-4e45-83b5-fc30f7d1a78d",
+    "number": 37,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": true,
+    "players": 6,
+    "models": [
+      "mistral:mistral-5-flash",
+      "mistral:mistral-5-flash",
+      "mistral:mistral-5-flash",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-5-flash",
+      "anthropic:claude-haiku-5-5"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-26T20:02:38.002397Z",
+    "broadcastCount": 23
+  },
+  {
+    "id": "fe6a48d8-f859-4d32-80fc-10a41dbf5390",
+    "number": 36,
+    "gameType": "werewolf",
+    "status": "Completed",
+    "ranked": false,
+    "players": 8,
+    "models": [
+      "anthropic:claude-haiku-5-5",
+      "openai:gpt-5.4-mini",
+      "gemini:gemini-3.1-flash-lite",
+      "deepseek:deepseek-flash",
+      "deepseek:deepseek-flash",
+      "mistral:mistral-small-2603",
+      "mistral:mistral-5-flash",
+      "mistral:mistral-small-2603"
+    ],
+    "outcome": "Village",
+    "endedAt": "2026-12-26T19:59:21.860656Z",
+    "broadcastCount": 23
+  }
+]
