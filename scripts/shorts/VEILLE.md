@@ -104,6 +104,11 @@ Lu dans les résumés de recherche. Question du jour : pourquoi les vues chutent
 | 01/01, 8 h 50 | 14a | compte à rebours | 34 h | 36 | 1 | pas encore relevée |
 | 01/01, 8 h 50 | 18e | la gaffe | 16 h | 81 | 2 | pas encore relevée |
 | 01/01, 8 h 50 | 16d | conteur | 10 h | 2 | 1 | pas encore relevée |
+| 02/01, 8 h 50 | 15a | la gaffe | 64 h | 292 | 4 | 65 % (27 s), flux 257 |
+| 02/01, 8 h 50 | 15c | ce qu'il dit, ce qu'il pense | 6 j | 103 | 4 | 71 % (27 s), flux 81 |
+| 02/01, 8 h 50 | 18e | la gaffe | 40 h | 97 | 3 | pas encore donnée |
+| 02/01, 8 h 50 | 14a | compte à rebours | 58 h | 45 | 2 | flux 5 au moins |
+| 02/01, 8 h 50 | 16d, 16a | conteur ; la gaffe | 34 h, 16 h | 15, 5 | 2, 2 | pas encore données |
 
 **L'heure et le rythme, au 31/12** (remplace la piste du 30/12). Depuis les deux par jour (25/12) : à 18 h, 2 shorts sur 6 ont vraiment été montrés (15c, 101 vues ; 15a, 276) ; à minuit, aucun sur 6 (22 vues au plus). Avant, à un par jour : 3 sur 3. Le créneau de minuit ne rapporte donc rien pour l'instant. Proposé au propriétaire : un par jour, à 18 h.
 
