@@ -411,10 +411,7 @@ class Evolution:
         for id, name in o["moments"].items():
             match, _, turn = id.rpartition(":")
             if match in s.matches and turn.isdigit():
-                if o["blind"]:
-                    s.state["blind"].setdefault(match, {}).setdefault(turn, name)        # a blind verdict never changes
-                else:
-                    s.state["verdicts"].setdefault(match, {})[turn] = name
+                s.state["blind"].setdefault(match, {}).setdefault(turn, name)        # a blind verdict never changes
         s.state["debates"].update({k: v for k, v in o["debates"].items() if k in s.matches})
         text = s._rollback()
         if not text and o["main"] != s.main()["id"] and o["main"] in s.eligible():

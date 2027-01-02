@@ -39,6 +39,7 @@ spoken least (30 %). Every turn is kept, so a new configuration is graded on the
   who should speak, and only then sees what follows. His answer never changes, and nothing tells him who was asked nor what the configurations
   wanted. He judges up to 12 turns where they disagree and 6 drawn at random among those where they all agree. His verdicts count for
   half of the grade of these matches. He chooses who stays, the main one and the children; the service refuses what goes beyond its limits.
+- An opinion without the mark `blind` is refused: its judge had an old copy of the instructions.
 - The verdicts are kept with the mark `blind` (`judged` in the export). Those given before, with hindsight, are kept apart and no longer count
   once there are blind ones; these matches are offered again, the newest first, 8 at a time.
 - After each opinion, a small network of Awaike learns from the blind verdicts to correct the formula by comparing the candidates. Awaike keeps it

@@ -30,8 +30,10 @@ def read(d, signals):
     """The opinion, reduced to what is known. Raises ValueError when it cannot be used."""
     if not isinstance(d, dict):
         raise ValueError("a JSON object is expected")
+    if d.get("blind") is not True:                       # a judge with an old copy of this file, who saw what follows
+        raise ValueError("blind: this opinion was not given blind")
     group = lambda k, kind: d.get(k) if isinstance(d.get(k), kind) else kind()
-    out = {"blind": d.get("blind") is True, "dossier": int(number(d.get("dossier"), 1, 1e11, "dossier")), "main": int(number(d.get("main"), 0, 1e9, "main")), "why": text(d.get("why"), 600),
+    out = {"blind": True, "dossier": int(number(d.get("dossier"), 1, 1e11, "dossier")), "main": int(number(d.get("main"), 0, 1e9, "main")), "why": text(d.get("why"), 600),
            "keep": [int(number(x, 0, 1e9, "keep")) for x in group("keep", list)][:100],
            "moments": {text(k, 80): text(v, 40) for k, v in list(group("moments", dict).items())[:500] if v},
            "debates": {}, "children": []}

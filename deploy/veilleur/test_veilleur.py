@@ -118,7 +118,7 @@ with tempfile.TemporaryDirectory() as folder:
         opinion = {"blind": True, "dossier": d["dossier"], "moments": {x["id"]: "B" for m in d["matches"] for x in m["moments"]}, "debates": {m["match"]: {"note": 70, "comment": "Vif."} for m in d["matches"]},
                    "keep": [c["id"] for c in d["configurations"] if c["id"] not in (mute["id"], 7)], "main": 5, "children": [{"parent": 5, "engine": "formula", "sensitivity": 0, "importances": {"silent_time": 0.7}, "why": "essai"}], "why": "Raison."}
         assert 5 in d["eligible"]
-        for bad in ({**opinion, "keep": []}, {**opinion, "main": "x"}, {**opinion, "children": [{"parent": 5, "engine": "network", "importances": {"rm": 1}}]}, {**opinion, "debates": {"prd-0": {"note": 900}}}, [], {**opinion, "dossier": True}):
+        for bad in ({**opinion, "blind": False}, {k: v for k, v in opinion.items() if k != "blind"}, {**opinion, "keep": []}, {**opinion, "main": "x"}, {**opinion, "children": [{"parent": 5, "engine": "network", "importances": {"rm": 1}}]}, {**opinion, "debates": {"prd-0": {"note": 900}}}, [], {**opinion, "dossier": True}):
             try:
                 jury.read(bad, names)
                 raise SystemExit(f"accepted: {bad}")
