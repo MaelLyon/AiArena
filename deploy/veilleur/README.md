@@ -62,3 +62,6 @@ The grade judges choices, not debates, and its three parts are our own idea of a
 
 To tune: change an `importance` in `signals.json` and restart both sides. To add a signal: add it to `signals.json`
 and compute it in `WerewolfFloor.cs`. Then run `python test_veilleur.py path/to/Awaike`.
+
+The optional modules of Awaike are not used. `duel` and `alias`, tried on 189 blind verdicts (January 2, 2027), did
+not pick better: 43.4 % without, 42.9 % with either. The other four need a language model and 1.3 GB of memory.
