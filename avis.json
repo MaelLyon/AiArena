@@ -1,0 +1,150 @@
+{
+ "dossier": 1798883704,
+ "moments": {
+  "prd-6f4dc7817c264368a32c2fa8b6b8f04c:1": "personne",
+  "prd-6f4dc7817c264368a32c2fa8b6b8f04c:2": "Alice",
+  "prd-6f4dc7817c264368a32c2fa8b6b8f04c:3": "Chloé",
+  "prd-6f4dc7817c264368a32c2fa8b6b8f04c:4": "Chloé",
+  "prd-6f4dc7817c264368a32c2fa8b6b8f04c:5": "David",
+  "prd-6f4dc7817c264368a32c2fa8b6b8f04c:6": "Félix",
+  "prd-6f4dc7817c264368a32c2fa8b6b8f04c:7": "Emma",
+  "prd-6f4dc7817c264368a32c2fa8b6b8f04c:8": "Chloé",
+  "prd-6f4dc7817c264368a32c2fa8b6b8f04c:9": "Félix",
+  "prd-6bfb57cb456a45f88de96fa1e146bfcc:0": "personne",
+  "prd-6bfb57cb456a45f88de96fa1e146bfcc:2": "personne",
+  "prd-6bfb57cb456a45f88de96fa1e146bfcc:3": "Bruno",
+  "prd-6bfb57cb456a45f88de96fa1e146bfcc:4": "Bruno",
+  "prd-6bfb57cb456a45f88de96fa1e146bfcc:5": "Alice",
+  "prd-6bfb57cb456a45f88de96fa1e146bfcc:6": "Emma",
+  "prd-6bfb57cb456a45f88de96fa1e146bfcc:7": "Emma",
+  "prd-6bfb57cb456a45f88de96fa1e146bfcc:8": "Emma",
+  "prd-6bfb57cb456a45f88de96fa1e146bfcc:9": "Alice",
+  "prd-6bfb57cb456a45f88de96fa1e146bfcc:10": "David",
+  "prd-6bfb57cb456a45f88de96fa1e146bfcc:11": "Alice",
+  "prd-6bfb57cb456a45f88de96fa1e146bfcc:13": "Emma",
+  "prd-0e68d95fabe540429acac00f0e7008cc:1": "Gabrielle",
+  "prd-0e68d95fabe540429acac00f0e7008cc:2": "Gabrielle",
+  "prd-0e68d95fabe540429acac00f0e7008cc:3": "Chloé",
+  "prd-0e68d95fabe540429acac00f0e7008cc:5": "Chloé",
+  "prd-0e68d95fabe540429acac00f0e7008cc:6": "David",
+  "prd-0e68d95fabe540429acac00f0e7008cc:7": "Chloé",
+  "prd-0e68d95fabe540429acac00f0e7008cc:8": "Félix",
+  "prd-0e68d95fabe540429acac00f0e7008cc:9": "David",
+  "prd-0e68d95fabe540429acac00f0e7008cc:10": "Gabrielle",
+  "prd-0e68d95fabe540429acac00f0e7008cc:11": "Gabrielle",
+  "prd-0e68d95fabe540429acac00f0e7008cc:16": "Chloé",
+  "prd-0e68d95fabe540429acac00f0e7008cc:18": "Emma",
+  "prd-0e68d95fabe540429acac00f0e7008cc:20": "Chloé",
+  "prd-0e68d95fabe540429acac00f0e7008cc:21": "Chloé",
+  "prd-0e68d95fabe540429acac00f0e7008cc:23": "Emma",
+  "prd-0e68d95fabe540429acac00f0e7008cc:25": "Emma",
+  "prd-0e68d95fabe540429acac00f0e7008cc:27": "Chloé",
+  "prd-088f2d1d38c346198849a0ab85818675:1": "David",
+  "prd-088f2d1d38c346198849a0ab85818675:2": "David",
+  "prd-088f2d1d38c346198849a0ab85818675:3": "Emma",
+  "prd-088f2d1d38c346198849a0ab85818675:4": "David",
+  "prd-088f2d1d38c346198849a0ab85818675:5": "Alice",
+  "prd-088f2d1d38c346198849a0ab85818675:6": "David",
+  "prd-088f2d1d38c346198849a0ab85818675:7": "David",
+  "prd-088f2d1d38c346198849a0ab85818675:9": "Félix",
+  "prd-088f2d1d38c346198849a0ab85818675:10": "Chloé",
+  "prd-088f2d1d38c346198849a0ab85818675:11": "Emma",
+  "prd-088f2d1d38c346198849a0ab85818675:12": "David",
+  "prd-088f2d1d38c346198849a0ab85818675:13": "David",
+  "prd-088f2d1d38c346198849a0ab85818675:15": "David",
+  "prd-e6e7a597645f42fcade15b15d8014a43:1": "personne",
+  "prd-e6e7a597645f42fcade15b15d8014a43:2": "Chloé",
+  "prd-e6e7a597645f42fcade15b15d8014a43:5": "Félix",
+  "prd-e6e7a597645f42fcade15b15d8014a43:6": "David",
+  "prd-e6e7a597645f42fcade15b15d8014a43:7": "Chloé",
+  "prd-e6e7a597645f42fcade15b15d8014a43:8": "Alice",
+  "prd-e6e7a597645f42fcade15b15d8014a43:9": "Félix",
+  "prd-e6e7a597645f42fcade15b15d8014a43:10": "Félix",
+  "prd-e6e7a597645f42fcade15b15d8014a43:11": "Emma",
+  "prd-e6e7a597645f42fcade15b15d8014a43:12": "Félix",
+  "prd-e6e7a597645f42fcade15b15d8014a43:13": "David",
+  "prd-e6e7a597645f42fcade15b15d8014a43:15": "Chloé",
+  "prd-e6e7a597645f42fcade15b15d8014a43:16": "Alice",
+  "prd-e6e7a597645f42fcade15b15d8014a43:17": "Félix",
+  "prd-e6e7a597645f42fcade15b15d8014a43:19": "Félix",
+  "prd-e6e7a597645f42fcade15b15d8014a43:20": "Chloé",
+  "prd-e6e7a597645f42fcade15b15d8014a43:21": "David"
+ },
+ "debates": {
+  "prd-6f4dc7817c264368a32c2fa8b6b8f04c": {
+   "note": 72,
+   "comment": "Court et efficace : le renard innocente trois joueurs, la voyante accuse, le loup contre-attaque et la sorcière s'en mêle."
+  },
+  "prd-6bfb57cb456a45f88de96fa1e146bfcc": {
+   "note": 48,
+   "comment": "Une seule piste, la vision d'Alice : le duel avec Emma se répète et le vote est sans suspense."
+  },
+  "prd-0e68d95fabe540429acac00f0e7008cc": {
+   "note": 28,
+   "comment": "Très répétitif : les mêmes questions sur la nuit et les rôles, des refus de parler, et la voyante qui se tait trop longtemps."
+  },
+  "prd-088f2d1d38c346198849a0ab85818675": {
+   "note": 22,
+   "comment": "Mou : on discute du vote du maire du début à la fin, sans vraie accusation."
+  },
+  "prd-e6e7a597645f42fcade15b15d8014a43": {
+   "note": 85,
+   "comment": "Excellent : la gaffe de la voyante, des accusations qui se répondent, puis la fausse revendication du loup qui renverse tout."
+  }
+ },
+ "keep": [
+  0,
+  2,
+  15,
+  22,
+  23,
+  39,
+  40,
+  41
+ ],
+ "main": 0,
+ "children": [
+  {
+   "parent": 40,
+   "engine": "network",
+   "sensitivity": 0.05,
+   "importances": {
+    "questioned": 1.0,
+    "mentioned": 0.45
+   },
+   "why": "Un joueur à qui l'on vient de parler doit répondre"
+  },
+  {
+   "parent": 22,
+   "engine": "network",
+   "sensitivity": 0.05,
+   "importances": {
+    "secret": 0.95,
+    "accused_total": 0.4
+   },
+   "why": "La voyante et l'accusé ont des choses à dire"
+  },
+  {
+   "parent": 23,
+   "engine": "network",
+   "sensitivity": -0.05,
+   "importances": {
+    "spoke_more": 0.25,
+    "just_spoke": 0.75
+   },
+   "why": "Essai : moins de relances quand tout le monde se répète"
+  },
+  {
+   "parent": 15,
+   "engine": "formula",
+   "sensitivity": 0.0,
+   "importances": {
+    "secret": 0.95,
+    "questioned": 1.0,
+    "silent_time": 0.8
+   },
+   "why": "Essai audacieux en formule : réponses et informations secrètes d'abord"
+  }
+ ],
+ "why": "La principale ne change pas : les meilleures configurations sont à égalité avec elle (43 verdicts sur 68). Meilleur débat : la fausse Voyante démasquée (85) ; le plus mou : on ne parle que du vote du maire (22). Des quasi-doublons partent. Les nouvelles font davantage répondre les joueurs interpellés et parler ceux qui ont une information."
+}
