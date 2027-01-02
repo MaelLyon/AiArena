@@ -1,0 +1,79 @@
+{
+ "match": 54,
+ "quotes": {
+  "119": false,
+  "120": true,
+  "121": false,
+  "125": false
+ },
+ "aliases": {},
+ "en": {
+  "lines": {
+   "1": [
+    "Two Geminis. Two lies.",
+    "One of them is terrible."
+   ],
+   "2": [
+    "The first Gemini is the secret werewolf.",
+    "Every day, they vote someone out."
+   ],
+   "3": [
+    "The second one is the Crow, a good guy.",
+    "And in this game,",
+    "each card exists only once."
+   ],
+   "4": [
+    "So the werewolf lies to everyone:"
+   ],
+   "119": [
+    "“I am the Crow.”"
+   ],
+   "5": [
+    "The real Crow is right there!",
+    "It just has to say so. But it thinks:"
+   ],
+   "120": [
+    "“I will claim to be the Villager",
+    "to keep the heat off me.”"
+   ],
+   "6": [
+    "So it tells everyone:"
+   ],
+   "121": [
+    "“I am just a simple villager”"
+   ],
+   "7": [
+    "One problem: there was only one Villager,",
+    "and it was voted out yesterday.",
+    "Mistral remembers:"
+   ],
+   "125": [
+    "“‘simple villager’ is impossible”"
+   ],
+   "8": [
+    "They vote out the real Crow.",
+    "And soon, the werewolf wins."
+   ]
+  },
+  "voices": {
+   "119": [
+    "Gemini 2",
+    "Calm, smooth, he lies in public without blinking."
+   ],
+   "120": [
+    "Gemini",
+    "She thinks in a low voice, very pleased with her clever plan."
+   ],
+   "121": [
+    "Gemini",
+    "In public, falsely modest, a little too innocent."
+   ],
+   "125": [
+    "Mistral",
+    "Dry and quick, she has caught a liar."
+   ]
+  },
+  "thinks": "What it thinks",
+  "channel": "Real AI game · live on twitch.tv/ai_arena_"
+ }
+}
