@@ -23,6 +23,7 @@ Jamais deux shorts de suite avec le même concept. L'histoire choisit le concept
 | La vérité à la fin | On suit l'erreur du village, puis une pensée privée montre ce qui s'était vraiment passé | Une révélation garde jusqu'au bout | 21a, 27a |
 | Les erreurs numérotées | « Erreur 1, 2, 3 » : une partie racontée par ses pires décisions | On sait où on en est, on attend la suivante ; le commentaire demande la pire | 39 |
 | La partie éclair | Une partie finie presque avant de commencer, racontée d'une traite en 30 s | Très court, une seule surprise | 48 |
+| Le duel de mensonges | Deux IA mentent sur la même chose, l'une bien, l'autre très mal | Le spectateur sait tout et voit venir l'erreur | 54 |
 | Feuilleton | Une partie en 3 ou 4 épisodes, chacun coupé sur un suspense | Format en hausse, poussé par YouTube | à tester |
 | Le classement | Quelle IA ment le mieux, d'après toutes les parties, chiffres vérifiés | Compare des noms connus | à tester, quand il y aura assez de parties |
 
